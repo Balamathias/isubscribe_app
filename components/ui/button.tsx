@@ -1,0 +1,33 @@
+import { Tap } from '@/components/ui/tap'
+import { useTokens } from '@/hooks/useTokens'
+import React from 'react'
+import { ActivityIndicator, StyleProp, Text, ViewStyle } from 'react-native'
+
+/** Solid brand button (no gradients). `variant="soft"` is the quiet secondary. */
+export function Button({ label, onPress, loading, disabled, variant = 'solid', style }: {
+  label: string
+  onPress: () => void
+  loading?: boolean
+  disabled?: boolean
+  variant?: 'solid' | 'soft'
+  style?: StyleProp<ViewStyle>
+}) {
+  const t = useTokens()
+  const solid = variant === 'solid'
+  const inactive = disabled || loading
+  return (
+    <Tap
+      disabled={inactive}
+      haptic="light"
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      wrapStyle={{ alignSelf: 'stretch' }}
+      style={[{ height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: solid ? t.primary : t.fill, opacity: disabled ? 0.45 : 1 }, style]}
+    >
+      {loading ? <ActivityIndicator color={solid ? '#fff' : t.primary} /> : (
+        <Text style={{ color: solid ? '#fff' : t.text, fontSize: 17, fontWeight: '600' }}>{label}</Text>
+      )}
+    </Tap>
+  )
+}

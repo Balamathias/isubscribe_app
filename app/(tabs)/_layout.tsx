@@ -2,10 +2,8 @@ import { NativeTabs } from 'expo-router/unstable-native-tabs'
 import React from 'react'
 import { DynamicColorIOS, Platform } from 'react-native'
 
-const accent = Platform.select({
-  ios: DynamicColorIOS({ light: '#7c3aed', dark: '#a78bfa' }),
-  default: '#7c3aed',
-})
+// NOTE: Platform.select evaluates BOTH branches eagerly, and DynamicColorIOS throws on Android, so branch explicitly.
+const accent = Platform.OS === 'ios' ? DynamicColorIOS({ light: '#7c3aed', dark: '#a78bfa' }) : '#7c3aed'
 
 /**
  * Native tab bar: Liquid Glass floating bar on iOS 26+, Material 3 navigation bar on Android.

@@ -210,6 +210,10 @@ export const formatDate = (date: string) => {
 };
 
 export const getItemConfig = (item: Tables<'history'>) => {
+  if ((item.type as string) === 'fee') {
+    return { icon: 'receipt', iconColor: '#f97316' }
+  }
+
   if (item.type === EVENT_TYPE.airtime_topup) {
     return {
       icon: 'wifi',

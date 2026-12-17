@@ -5,7 +5,7 @@ import { Markdown } from '@/components/krona/markdown'
 import { GlassSurface } from '@/components/ui/glass-surface'
 import { useThemedColors } from '@/hooks/useThemedColors'
 import { getKronaConversation, getKronaConversations, KronaAction, KronaMsg, sendKronaMessage, toAppHref } from '@/services/krona'
-import { SymbolView } from 'expo-symbols'
+import { Icon } from '@/components/ui/icon'
 import * as Haptics from 'expo-haptics'
 import { router } from 'expo-router'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
@@ -122,11 +122,11 @@ export default function KronaChat() {
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: colors.background }}>
       <View style={{ paddingTop: insets.top + 6, paddingHorizontal: 18, paddingBottom: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <Pressable onPress={() => { Haptics.selectionAsync(); setHistoryOpen(true) }} hitSlop={10} accessibilityLabel="Chat history">
-          <SymbolView name="clock.arrow.circlepath" tintColor={colors.foreground} size={22} fallback={<Text style={{ color: colors.foreground }}>History</Text>} />
+          <Icon sf="clock.arrow.circlepath" ion="time-outline" color={colors.foreground} size={22} />
         </Pressable>
         <Text style={{ color: colors.foreground, fontSize: 17, fontWeight: '700' }}>Krona</Text>
         <Pressable onPress={newChat} hitSlop={10} accessibilityLabel="New chat">
-          <SymbolView name="square.and.pencil" tintColor={colors.foreground} size={22} fallback={<Text style={{ color: colors.foreground }}>New</Text>} />
+          <Icon sf="square.and.pencil" ion="create-outline" color={colors.foreground} size={22} />
         </Pressable>
       </View>
 
@@ -181,7 +181,7 @@ export default function KronaChat() {
             accessibilityLabel="Send"
             style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: text.trim() && !sending ? colors.primary : colors.mutedForeground + '55', alignItems: 'center', justifyContent: 'center' }}
           >
-            {sending ? <ActivityIndicator color="#fff" size="small" /> : <SymbolView name="arrow.up" tintColor="#fff" size={18} weight="bold" fallback={<Text style={{ color: '#fff' }}>↑</Text>} />}
+            {sending ? <ActivityIndicator color="#fff" size="small" /> : <Icon sf="arrow.up" ion="arrow-up" color="#fff" size={18} weight="bold" />}
           </Pressable>
         </GlassSurface>
       </View>

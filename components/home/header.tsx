@@ -29,7 +29,7 @@ const Header = () => {
           <Text numberOfLines={1} style={{ color: t.text, fontSize: 26, fontWeight: '700', letterSpacing: -0.4 }}>{first || 'Welcome'}</Text>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <GlassIconButton name="bell" label="Notifications" badge={unread} onPress={() => setOpen(true)} />
+          <GlassIconButton name="bell" ion="notifications-outline" label="Notifications" badge={unread} onPress={() => setOpen(true)} />
           <Avatar
             size={44}
             onPress={() => router.push('/profile-update')}

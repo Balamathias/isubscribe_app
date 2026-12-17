@@ -1,555 +1,177 @@
-import { COLORS } from '@/constants/colors';
-import { useThemedColors } from '@/hooks/useThemedColors';
-import {
-  EducationService,
-  VerifyEducationMerchantResponse,
-} from '@/services/api';
-import {
-  useGetWalletBalance,
-  useListEducationServices,
-  useVerifyEducationMerchant,
-} from '@/services/api-hooks';
-import { formatNigerianNaira } from '@/utils/format-naira';
-import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from '@/components/ui/solid-gradient';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  ActivityIndicator,
-  ScrollView,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  useColorScheme,
-  View,
-} from 'react-native';
-import Animated, {
-  FadeIn,
-  FadeInDown,
-  FadeInLeft,
-  FadeInRight,
-  FadeOut,
-  Layout,
-} from 'react-native-reanimated';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import Toast from 'react-native-toast-message';
-import StackHeader from '../header.stack';
-import { useSession } from '../session-context';
-import EducationConfirmationModal from './education-confirmation-modal';
-import ProfileVerificationCard from './profile-verification-card';
-import QuantitySelector from './quantity-selector';
-import ServiceSelector from './service-selector';
-import ServiceTypeTabs, { ServiceType } from './service-type-tabs';
+import { FieldLabel, GlassCard, PageHeader, PhoneField } from '@/components/purchase/fields'
+import PurchaseSheet, { type PurchaseSpec } from '@/components/purchase/purchase-sheet'
+import { useSession } from '@/components/session-context'
+import { Button } from '@/components/ui/button'
+import { Tap } from '@/components/ui/tap'
+import { useTokens } from '@/hooks/useTokens'
+import { formatNaira } from '@/lib/purchase/money'
+import { phoneState, toLocalPhone } from '@/lib/purchase/phone'
+import { EducationService } from '@/services/api'
+import { useListEducationServices, useVerifyEducationMerchant } from '@/services/api-hooks'
+import { Ionicons } from '@expo/vector-icons'
+import * as Clipboard from 'expo-clipboard'
+import * as Haptics from 'expo-haptics'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import Toast from 'react-native-toast-message'
+import { NumberField } from '@/components/purchase/fields'
 
-const BuyEducationScreen = () => {
-  const colorScheme = useColorScheme();
-  const theme = colorScheme === 'dark' ? 'dark' : 'light';
-  const appColors = COLORS[theme];
-  const { colors } = useThemedColors();
-  const { user, profile } = useSession();
+type ServiceType = 'jamb' | 'waec' | 'de'
+const TYPES: { id: ServiceType; name: string; sub: string; icon: keyof typeof Ionicons.glyphMap; color: string }[] = [
+  { id: 'jamb', name: 'JAMB', sub: 'UTME registration', icon: 'school', color: '#3b82f6' },
+  { id: 'waec', name: 'WAEC', sub: 'Result checker', icon: 'document-text', color: '#8b5cf6' },
+  { id: 'de', name: 'Direct Entry', sub: 'DE registration', icon: 'book', color: '#ec4899' },
+]
 
-  // State
-  const [serviceType, setServiceType] = useState<ServiceType>('jamb');
-  const [selectedService, setSelectedService] = useState<EducationService | null>(null);
-  const [quantity, setQuantity] = useState(1);
-  const [profileId, setProfileId] = useState('');
-  const [phone, setPhone] = useState('');
-  const [verificationData, setVerificationData] = useState<VerifyEducationMerchantResponse | null>(null);
-  const [verificationError, setVerificationError] = useState<string | null>(null);
-  const [isModalVisible, setIsModalVisible] = useState(false);
-  const verifyDebounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+/** Education PINs (JAMB / WAEC / DE): same kit as every other purchase. JAMB and DE verify the profile first. */
+export default function BuyEducation() {
+  const t = useTokens()
+  const insets = useSafeAreaInsets()
+  const { profile } = useSession()
+  const { data: servicesData, isLoading } = useListEducationServices()
+  const { mutateAsync: verifyProfile } = useVerifyEducationMerchant()
 
-  // API Hooks
-  const { data: servicesData, isLoading: loadingServices } = useListEducationServices();
-  const { data: walletData, isLoading: loadingBalance } = useGetWalletBalance();
-  const { mutateAsync: verifyProfile, isPending: isVerifying } = useVerifyEducationMerchant();
+  const [type, setType] = useState<ServiceType>('jamb')
+  const [service, setService] = useState<EducationService | null>(null)
+  const [quantity, setQuantity] = useState(1)
+  const [profileId, setProfileId] = useState('')
+  const [phone, setPhone] = useState(() => toLocalPhone(profile?.phone || ''))
+  const [verified, setVerified] = useState<string | null>(null)
+  const [verifyError, setVerifyError] = useState<string | null>(null)
+  const [verifying, setVerifying] = useState(false)
+  const [open, setOpen] = useState(false)
+  const seq = useRef(0)
 
-  const walletBalance = walletData?.data;
+  const services = useMemo(() => servicesData?.data?.[type] ?? [], [servicesData, type])
+  const needsProfile = type === 'jamb' || type === 'de'
+  const total = (service?.price ?? 0) * quantity
 
-  // Get services for current type
-  const services = useMemo(() => {
-    if (!servicesData?.data) return [];
-    return servicesData.data[serviceType] || [];
-  }, [servicesData, serviceType]);
+  useEffect(() => { setService(null); setQuantity(1); setProfileId(''); setVerified(null); setVerifyError(null) }, [type])
 
-  // Check if verification is required (JAMB/DE only)
-  const requiresVerification = serviceType === 'jamb' || serviceType === 'de';
-
-  // Calculate prices
-  const basePrice = selectedService?.price || 0;
-  const totalBasePrice = basePrice * quantity;
-  const totalAmount = totalBasePrice;
-  const dataBonus = totalAmount * 0.025; // 2.5% data bonus
-
-  // Balance check
-  const canAfford = useMemo(() => {
-    if (!walletBalance || loadingBalance) return false;
-    return walletBalance.balance >= totalAmount;
-  }, [walletBalance, loadingBalance, totalAmount]);
-
-  // Handle service type change
-  const handleServiceTypeChange = (type: ServiceType) => {
-    setServiceType(type);
-    setSelectedService(null);
-    setQuantity(1);
-    setProfileId('');
-    setVerificationData(null);
-    setVerificationError(null);
-  };
-
-  // Handle service selection
-  const handleServiceSelect = (service: EducationService) => {
-    setSelectedService(service);
-    // Re-verify if we have a profile ID
-    if (requiresVerification && profileId.length >= 8) {
-      handleProfileVerification(profileId, service);
-    }
-  };
-
-  // Profile verification
-  const handleProfileVerification = useCallback(
-    async (id: string, service?: EducationService) => {
-      const targetService = service || selectedService;
-      if (!targetService || id.length < 8) {
-        setVerificationData(null);
-        setVerificationError(null);
-        return;
-      }
-
-      // Clear existing timer
-      if (verifyDebounceTimer.current) {
-        clearTimeout(verifyDebounceTimer.current);
-      }
-
-      verifyDebounceTimer.current = setTimeout(async () => {
-        try {
-          setVerificationError(null);
-          const result = await verifyProfile({
-            serviceID: serviceType as 'jamb' | 'de',
-            billersCode: id,
-            variation_code: targetService.variation_code || '',
-          });
-
-          if (result.error || !result.data) {
-            setVerificationError(result.message || 'Failed to verify Profile ID');
-            setVerificationData(null);
-          } else {
-            setVerificationData(result.data);
-            setVerificationError(null);
-          }
-        } catch (error: any) {
-          setVerificationError(error.message || 'Failed to verify Profile ID');
-          setVerificationData(null);
-        }
-      }, 600);
-    },
-    [selectedService, serviceType, verifyProfile]
-  );
-
-  // Handle profile ID change
-  const handleProfileIdChange = (value: string) => {
-    const cleanValue = value.replace(/[^0-9a-zA-Z]/g, '').toUpperCase();
-    setProfileId(cleanValue);
-    if (cleanValue.length >= 8 && selectedService) {
-      handleProfileVerification(cleanValue);
-    } else {
-      setVerificationData(null);
-      setVerificationError(null);
-    }
-  };
-
-  // Handle phone change
-  const handlePhoneChange = (value: string) => {
-    const cleanValue = value.replace(/[^0-9]/g, '');
-    setPhone(cleanValue);
-  };
-
-  // Clear verification
-  const handleClearVerification = () => {
-    setVerificationData(null);
-    setVerificationError(null);
-    setProfileId('');
-  };
-
-  // Form submission
-  const handleSubmit = () => {
-    if (!selectedService) {
-      Toast.show({ type: 'error', text1: 'Please select a service' });
-      return;
-    }
-
-    if (requiresVerification && !verificationData) {
-      Toast.show({ type: 'error', text1: 'Please verify your Profile ID' });
-      return;
-    }
-
-    if (phone.length < 11) {
-      Toast.show({ type: 'error', text1: 'Please enter a valid phone number' });
-      return;
-    }
-
-    if (!canAfford && user) {
-      Toast.show({ type: 'error', text1: 'Insufficient balance' });
-      return;
-    }
-
-    if (!user) {
-      Toast.show({ type: 'error', text1: 'Please login to continue' });
-      return;
-    }
-
-    setIsModalVisible(true);
-  };
-
-  // Handle successful purchase
-  const handlePurchaseSuccess = () => {
-    setSelectedService(null);
-    setQuantity(1);
-    setProfileId('');
-    setPhone('');
-    setVerificationData(null);
-    setVerificationError(null);
-    setIsModalVisible(false);
-  };
-
-  // Clean up timer on unmount
   useEffect(() => {
-    return () => {
-      if (verifyDebounceTimer.current) {
-        clearTimeout(verifyDebounceTimer.current);
-      }
-    };
-  }, []);
+    setVerified(null); setVerifyError(null)
+    if (!needsProfile || !service || profileId.length < 8) return
+    const id = ++seq.current
+    setVerifying(true)
+    const timer = setTimeout(async () => {
+      try {
+        const r: any = await verifyProfile({ serviceID: type as 'jamb' | 'de', billersCode: profileId, variation_code: service.variation_code || '' })
+        if (id !== seq.current) return
+        if (r.error || !r.data) setVerifyError(r.message || 'We could not verify that Profile ID')
+        else setVerified(r.data.Customer_Name || 'Verified')
+      } catch (e: any) { if (id === seq.current) setVerifyError(e?.message || 'Verification failed') }
+      finally { if (id === seq.current) setVerifying(false) }
+    }, 500)
+    return () => clearTimeout(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profileId, service?.variation_code, type])
 
-  // Set phone from profile
-  useEffect(() => {
-    if (profile?.phone && !phone) {
-      const formattedPhone = profile.phone.replace('+234', '0');
-      setPhone(formattedPhone);
+  const ready = !!service && phoneState(phone) === 'valid' && (!needsProfile || !!verified)
+
+  const spec: PurchaseSpec | null = useMemo(() => {
+    if (!ready || !service) return null
+    const p = toLocalPhone(phone)
+    return {
+      channel: 'education',
+      title: service.name || service.variation_code,
+      amount: total,
+      cashback: total,
+      allowCashback: true,
+      rows: [
+        { label: 'Service', value: service.name || service.variation_code },
+        { label: 'Quantity', value: `${quantity} ${quantity === 1 ? 'PIN' : 'PINs'}` },
+        ...(needsProfile ? [{ label: 'Profile', value: `${profileId}${verified && verified !== 'Verified' ? ` · ${verified}` : ''}` }] : []),
+        { label: 'Phone', value: p },
+      ],
+      buildBody: (method) => ({
+        channel: 'education', service_type: type, variation_code: service.variation_code, phone: p, quantity, payment_method: method, amount: total,
+        ...(needsProfile ? { billers_code: profileId, profile_id: profileId } : {}),
+      }),
+      renderResult: (row) => {
+        const pins: string[] = row?.pins ?? row?.meta_data?.pins ?? []
+        const cards: { Serial: string; Pin: string }[] = row?.cards ?? row?.meta_data?.cards ?? []
+        const text = pins.length ? pins.join('\n') : cards.map((c) => `${c.Serial} / ${c.Pin}`).join('\n')
+        if (!text) return <Text style={{ color: t.muted, fontSize: 12, marginTop: 8 }}>Your PIN will appear in your receipt shortly.</Text>
+        return (
+          <Tap haptic="light" onPress={async () => { await Clipboard.setStringAsync(text); Toast.show({ type: 'success', text1: 'Copied' }) }} style={{ marginTop: 12, borderRadius: 18, padding: 12, backgroundColor: t.primary + '1a', gap: 4 }}>
+            <Text style={{ color: t.muted, fontSize: 12, textAlign: 'center' }}>Your {type.toUpperCase()} PIN{(pins.length || cards.length) > 1 ? 's' : ''} (tap to copy)</Text>
+            <Text selectable style={{ color: t.text, fontSize: 16, fontWeight: '700', letterSpacing: 1, textAlign: 'center', fontVariant: ['tabular-nums'] }}>{text}</Text>
+          </Tap>
+        )
+      },
     }
-  }, [profile, phone]);
-
-  // Form validation
-  const isFormValid = useMemo(() => {
-    if (!selectedService) return false;
-    if (phone.length < 11) return false;
-    if (requiresVerification && !verificationData) return false;
-    return true;
-  }, [selectedService, phone, requiresVerification, verificationData]);
+  }, [ready, service, phone, total, quantity, needsProfile, profileId, verified, type, t])
 
   return (
-    <SafeAreaView edges={['bottom']} className="flex-1 bg-background">
-      <StackHeader title="Education" />
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: t.bg }}>
+      <ScrollView contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 20, paddingBottom: 130, gap: 20 }}>
+        <PageHeader title="Education" subtitle="WAEC, JAMB and Direct Entry PINs." />
 
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        className="flex-1"
-        contentContainerStyle={{ paddingBottom: 32 }}
-      >
-        {/* Hero Header */}
-        <Animated.View
-          entering={FadeInDown.duration(400)}
-          className="mx-4 mt-3 rounded-2xl overflow-hidden"
-        >
-          <LinearGradient
-            colors={['#3b82f6', '#8b5cf6', '#a855f7']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={{ padding: 24, position: 'relative' }}
-          >
-            {/* Decorative circles */}
-            <View className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2" />
-            <View className="absolute bottom-0 left-0 w-24 h-24 bg-white/10 rounded-full translate-y-1/2 -translate-x-1/2" />
-            <View className="absolute top-4 right-4">
-              <Ionicons name="sparkles" size={24} color="rgba(255,255,255,0.3)" />
-            </View>
-
-            <View className="flex-row items-center">
-              <View className="w-14 h-14 rounded-xl bg-white/20 items-center justify-center">
-                <Ionicons name="school" size={28} color="white" />
-              </View>
-              <View className="ml-4">
-                <Text className="text-2xl font-bold text-white">Education</Text>
-                <Text className="text-sm text-white/80">WAEC, JAMB & DE PINs</Text>
-              </View>
-            </View>
-          </LinearGradient>
-        </Animated.View>
-
-        {/* Quick Stats Grid */}
-        <View className="flex-row gap-3 mx-4 mt-4">
-          {/* Wallet Balance */}
-          <Animated.View
-            entering={FadeInLeft.delay(100).duration(400)}
-            className="flex-1 p-4 rounded-2xl bg-secondary  "
-          >
-            <View className="flex-row items-center">
-              <View className="w-10 h-10 rounded-xl bg-blue-500/10 items-center justify-center">
-                <Ionicons name="wallet" size={20} color="#3b82f6" />
-              </View>
-              <View className="ml-3 flex-1">
-                <Text className="text-xs text-muted-foreground">Balance</Text>
-                <Text className="text-base font-bold text-foreground" numberOfLines={1}>
-                  {loadingBalance ? '...' : formatNigerianNaira(walletBalance?.balance || 0)}
-                </Text>
-              </View>
-            </View>
-          </Animated.View>
-
-          {/* Data Bonus */}
-          <Animated.View
-            entering={FadeInRight.delay(150).duration(400)}
-            className="flex-1 p-4 rounded-2xl bg-secondary  "
-          >
-            <View className="flex-row items-center">
-              <View className="w-10 h-10 rounded-xl bg-emerald-500/10 items-center justify-center">
-                <Ionicons name="gift" size={20} color="#10b981" />
-              </View>
-              <View className="ml-3 flex-1">
-                <Text className="text-xs text-muted-foreground">Data Bonus</Text>
-                <Text className="text-base font-bold text-emerald-500" numberOfLines={1}>
-                  {walletBalance?.data_bonus || '0MB'}
-                </Text>
-              </View>
-            </View>
-          </Animated.View>
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          {TYPES.map((x) => {
+            const on = type === x.id
+            return (
+              <Tap key={x.id} haptic="selection" scaleTo={0.96} wrapStyle={{ flex: 1 }} onPress={() => setType(x.id)}
+                style={{ alignItems: 'center', gap: 7, paddingVertical: 14, paddingHorizontal: 4, borderRadius: 18, borderCurve: 'continuous', backgroundColor: on ? x.color + '24' : t.fill, borderWidth: 1, borderColor: on ? x.color + '73' : t.hair }}>
+                <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: x.color + '26', alignItems: 'center', justifyContent: 'center' }}><Ionicons name={x.icon} size={21} color={x.color} /></View>
+                <Text style={{ color: t.text, fontSize: 13.5, fontWeight: '600' }}>{x.name}</Text>
+                <Text numberOfLines={1} style={{ color: t.muted, fontSize: 11 }}>{x.sub}</Text>
+              </Tap>
+            )
+          })}
         </View>
 
-        {/* Service Type Tabs */}
-        <Animated.View
-          entering={FadeInDown.delay(200).duration(400)}
-          className="mx-4 mt-4 p-5 rounded-2xl bg-secondary  "
-        >
-          <View className="flex-row items-center mb-4">
-            <Ionicons name="school" size={18} color="#3b82f6" />
-            <Text className="text-base font-bold text-foreground ml-2">Select Service Type</Text>
-          </View>
-          <ServiceTypeTabs
-            value={serviceType}
-            onChange={handleServiceTypeChange}
-            disabled={loadingServices}
-          />
-        </Animated.View>
-
-        {/* Service Selection */}
-        <Animated.View
-          entering={FadeInDown.delay(250).duration(400)}
-          className="mx-4 mt-4 p-5 rounded-2xl bg-secondary  "
-        >
-          <Text className="text-base font-bold text-foreground mb-4">Choose Service</Text>
-          <ServiceSelector
-            services={services}
-            selectedService={selectedService}
-            onSelect={handleServiceSelect}
-            isLoading={loadingServices}
-          />
-        </Animated.View>
-
-        {/* Details Section - Shows when service selected */}
-        {selectedService && (
-          <Animated.View
-            entering={FadeIn.duration(300)}
-            exiting={FadeOut.duration(200)}
-            layout={Layout.springify()}
-            className="mx-4 mt-4 p-5 rounded-2xl bg-secondary  "
-          >
-            {/* Quantity Selector */}
-            <View className="items-center mb-4">
-              <QuantitySelector
-                value={quantity}
-                onChange={setQuantity}
-                min={1}
-                max={10}
-              />
-            </View>
-
-            {/* Profile ID Input (JAMB/DE only) */}
-            {requiresVerification && (
-              <View className="mb-4">
-                <Text className="text-sm font-semibold text-muted-foreground mb-2">
-                  Profile ID
-                </Text>
-                <View className="relative">
-                  <View className="absolute left-4 top-1/2 -translate-y-1/2 z-10">
-                    <Ionicons name="keypad" size={18} color={appColors.mutedForeground} />
-                  </View>
-                  <TextInput
-                    placeholder="Enter your JAMB Profile ID"
-                    value={profileId}
-                    onChangeText={handleProfileIdChange}
-                    placeholderTextColor={appColors.mutedForeground}
-                    autoCapitalize="characters"
-                    maxLength={20}
-                    className={`bg-secondary/50  rounded-xl pl-12 pr-12 py-4 text-base font-mono text-foreground ${verificationData ? ' bg-emerald-500/5' : ''
-                      }`}
-                  />
-                  {isVerifying && (
-                    <View className="absolute right-4 top-1/2 -translate-y-1/2">
-                      <ActivityIndicator size="small" color={appColors.primary} />
+        <View>
+          <FieldLabel>Choose a service</FieldLabel>
+          {isLoading ? <ActivityIndicator color={t.primary} style={{ padding: 28 }} /> : services.length === 0 ? (
+            <View style={{ padding: 24, borderRadius: 20, backgroundColor: t.fill, alignItems: 'center' }}><Text style={{ color: t.muted }}>No services available right now.</Text></View>
+          ) : (
+            <View style={{ gap: 8 }}>
+              {services.map((s) => {
+                const on = service?.id === s.id
+                return (
+                  <Tap key={s.id} haptic="selection" scaleTo={0.985} onPress={() => setService(s)}
+                    style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingHorizontal: 16, paddingVertical: 14, borderRadius: 18, borderCurve: 'continuous', backgroundColor: on ? t.primary + '24' : t.fill, borderWidth: 1, borderColor: on ? t.primary + '73' : t.hair }}>
+                    <View style={{ flex: 1 }}>
+                      <Text numberOfLines={1} style={{ color: t.text, fontSize: 16, fontWeight: '600' }}>{s.name}</Text>
+                      <Text style={{ color: t.muted, fontSize: 12.5 }}>per PIN</Text>
                     </View>
-                  )}
-                </View>
-              </View>
-            )}
-
-            {/* Verification Card */}
-            {requiresVerification && (
-              <View className="mb-4">
-                <ProfileVerificationCard
-                  verificationData={verificationData}
-                  isVerifying={isVerifying}
-                  error={verificationError}
-                  onClear={handleClearVerification}
-                />
-              </View>
-            )}
-
-            {/* Phone Number Input */}
-            <View>
-              <Text className="text-sm font-semibold text-muted-foreground mb-2">
-                Phone Number (for PIN notification)
-              </Text>
-              <View className="relative">
-                <View className="absolute left-4 top-1/2 -translate-y-1/2 z-10">
-                  <Ionicons name="call" size={18} color={appColors.mutedForeground} />
-                </View>
-                <TextInput
-                  placeholder="08012345678"
-                  value={phone}
-                  onChangeText={handlePhoneChange}
-                  placeholderTextColor={appColors.mutedForeground}
-                  keyboardType="phone-pad"
-                  maxLength={14}
-                  className="bg-secondary/50   rounded-xl pl-12 pr-4 py-4 text-base text-foreground"
-                />
-              </View>
+                    <Text style={{ color: t.text, fontSize: 17, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{formatNaira(s.price)}</Text>
+                  </Tap>
+                )
+              })}
             </View>
-          </Animated.View>
-        )}
-
-        {/* Transaction Summary */}
-        {selectedService && (
-          <Animated.View
-            entering={FadeIn.duration(300)}
-            exiting={FadeOut.duration(200)}
-            layout={Layout.springify()}
-            className="mx-4 mt-4"
-          >
-            <LinearGradient
-              colors={['rgba(59, 130, 246, 0.05)', 'rgba(139, 92, 246, 0.05)']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={{ padding: 20, borderRadius: 16, borderWidth: 1, borderColor: 'rgba(59, 130, 246, 0.2)' }}
-            >
-              <Text className="text-sm font-bold text-foreground mb-3">Transaction Summary</Text>
-              <View className="gap-y-2">
-                <View className="flex-row justify-between">
-                  <Text className="text-sm text-muted-foreground">
-                    {quantity} x {selectedService.name || selectedService.variation_code}
-                  </Text>
-                  <Text className="text-sm font-semibold text-foreground">
-                    {formatNigerianNaira(totalBasePrice)}
-                  </Text>
-                </View>
-                <View className="flex-row justify-between">
-                  <Text className="text-sm text-muted-foreground">Service Charge (0%)</Text>
-                  <Text className="text-sm font-semibold text-foreground">
-                    {formatNigerianNaira(0)}
-                  </Text>
-                </View>
-                <View className="flex-row justify-between">
-                  <Text className="text-sm text-muted-foreground">Data Bonus</Text>
-                  <Text className="text-sm font-semibold text-emerald-500">
-                    +{(dataBonus / 1000).toFixed(1)}MB
-                  </Text>
-                </View>
-                <View className="h-px bg-border/50 my-2" />
-                <View className="flex-row justify-between items-center">
-                  <Text className="font-bold text-foreground">Total</Text>
-                  <Text className="text-lg font-bold text-blue-500">
-                    {formatNigerianNaira(totalAmount)}
-                  </Text>
-                </View>
-              </View>
-            </LinearGradient>
-          </Animated.View>
-        )}
-
-        {/* Insufficient Balance Warning */}
-        {user && selectedService && !canAfford && (
-          <Animated.View
-            entering={FadeIn.duration(200)}
-            exiting={FadeOut.duration(200)}
-            className="mx-4 mt-4 p-3 bg-red-500/10 rounded-xl flex-row items-center"
-          >
-            <Ionicons name="alert-circle" size={18} color="#ef4444" />
-            <Text className="text-xs text-red-500 font-medium ml-2 flex-1">
-              Insufficient balance. You need{' '}
-              {formatNigerianNaira(totalAmount - (walletBalance?.balance || 0))} more.
-            </Text>
-          </Animated.View>
-        )}
-
-        {/* Submit Button */}
-        <View className="mx-4 mt-6">
-          <TouchableOpacity
-            onPress={handleSubmit}
-            disabled={!isFormValid || isVerifying || !user}
-            className="rounded-2xl overflow-hidden shadow-lg"
-            activeOpacity={0.8}
-          >
-            <LinearGradient
-              colors={
-                !isFormValid || isVerifying || !user
-                  ? ['#9ca3af', '#6b7280']
-                  : ['#3b82f6', '#8b5cf6', '#a855f7']
-              }
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
-              style={{ paddingVertical: 20, alignItems: 'center', justifyContent: 'center' }}
-            >
-              <View className="flex-row items-center">
-                {isVerifying ? (
-                  <>
-                    <ActivityIndicator color="white" size="small" />
-                    <Text className="text-white font-bold text-lg ml-2">Verifying...</Text>
-                  </>
-                ) : (
-                  <>
-                    <Ionicons name="school" size={22} color="white" />
-                    <Text className="text-white font-bold text-lg mx-2">Buy PIN</Text>
-                    <Ionicons name="arrow-forward" size={20} color="white" />
-                  </>
-                )}
-              </View>
-            </LinearGradient>
-          </TouchableOpacity>
-
-          {/* Login prompt for guests */}
-          {!user && (
-            <Text className="text-center text-xs text-muted-foreground mt-3">
-              Please login to purchase education PINs
-            </Text>
           )}
         </View>
 
-        {/* Confirmation Modal */}
-        <EducationConfirmationModal
-          isVisible={isModalVisible}
-          onClose={() => setIsModalVisible(false)}
-          serviceType={serviceType}
-          service={selectedService}
-          quantity={quantity}
-          phone={phone}
-          profileId={requiresVerification ? profileId : undefined}
-          profileName={verificationData?.Customer_Name}
-          totalAmount={totalAmount}
-          basePrice={basePrice}
-          dataBonus={dataBonus}
-          onSuccess={handlePurchaseSuccess}
-        />
-      </ScrollView>
-    </SafeAreaView>
-  );
-};
+        {needsProfile && !!service && (
+          <View style={{ gap: 10 }}>
+            <NumberField label="Profile ID" icon="id-card-outline" value={profileId} onChange={setProfileId} placeholder="Enter your profile ID" maxLength={16} />
+            {verifying && <View style={{ height: 60, borderRadius: 18, backgroundColor: t.fill, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator color={t.primary} /></View>}
+            {!!verified && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: 18, backgroundColor: '#10b9811a' }}><Ionicons name="checkmark-circle" size={22} color="#10b981" /><Text style={{ color: t.text, fontSize: 16, fontWeight: '600', flex: 1 }}>{verified}</Text></View>}
+            {!!verifyError && <View style={{ flexDirection: 'row', gap: 8, padding: 14, borderRadius: 18, backgroundColor: '#ef44441a' }}><Ionicons name="alert-circle" size={18} color="#ef4444" /><Text style={{ color: t.text, fontSize: 14, flex: 1 }}>{verifyError}</Text></View>}
+          </View>
+        )}
 
-export default BuyEducationScreen;
+        {!!service && type === 'waec' && (
+          <GlassCard style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 14 }}>
+            <Text style={{ color: t.text, fontSize: 16, fontWeight: '600' }}>Quantity</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+              <Tap haptic="selection" onPress={() => setQuantity((q) => Math.max(1, q - 1))} style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: t.fill, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="remove" size={20} color={t.text} /></Tap>
+              <Text style={{ color: t.text, fontSize: 20, fontWeight: '700', minWidth: 24, textAlign: 'center', fontVariant: ['tabular-nums'] }}>{quantity}</Text>
+              <Tap haptic="selection" onPress={() => setQuantity((q) => Math.min(5, q + 1))} style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: t.fill, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="add" size={20} color={t.text} /></Tap>
+            </View>
+          </GlassCard>
+        )}
+
+        <PhoneField value={phone} onChange={setPhone} network={null} />
+      </ScrollView>
+
+      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 20, paddingTop: 10, paddingBottom: insets.bottom + 10, backgroundColor: t.bg }}>
+        <Button label={ready ? `Continue · ${formatNaira(total)}` : !service ? 'Choose a service' : needsProfile && !verified ? 'Verify your profile ID' : 'Continue'} disabled={!ready} onPress={() => { Haptics.selectionAsync(); setOpen(true) }} />
+      </View>
+      <PurchaseSheet open={open} onClose={() => setOpen(false)} spec={spec} />
+    </KeyboardAvoidingView>
+  )
+}

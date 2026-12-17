@@ -25,7 +25,7 @@ import { captureRef } from 'react-native-view-shot'
 export type PayMethod = 'wallet' | 'cashback'
 
 export interface PurchaseSpec {
-  channel: 'airtime' | 'data_bundle' | 'electricity' | 'tv' | 'education'
+  channel: 'airtime' | 'data_bundle' | 'electricity' | 'tv' | 'education' | 'transfer'
   title: string
   /** What the customer pays (the price shown). Sent as expected_price. */
   amount: number
@@ -114,6 +114,8 @@ export default function PurchaseSheet({ open, onClose, spec }: { open: boolean; 
   const canAfford = !loadingBalance && balance >= price
 
   const finish = useCallback((r: ResultState) => {
+    // transfers answer with transaction_id; the receipt route wants `id`
+    if (r.row && r.row.id == null && r.row.transaction_id != null) r = { ...r, row: { ...r.row, id: r.row.transaction_id } }
     setResult(r)
     setStage(r.kind === 'pending' ? 'pending' : 'result')
     if (r.kind === 'success') { Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); spec?.onSuccess?.() }

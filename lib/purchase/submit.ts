@@ -5,7 +5,7 @@ import { classifyPurchase, type Outcome, type RawPurchaseResult } from './outcom
 export { classifyPurchase }
 export type { Outcome }
 
-export const purchaseEndpointFor = (channel: string) => (channel === 'electricity' ? '/mobile/gsub-electricity/' : '/mobile/process-transactions/')
+export const purchaseEndpointFor = (channel: string) => (channel === 'electricity' ? '/mobile/gsub-electricity/' : channel === 'transfer' ? '/mobile/transfer/initiate/' : '/mobile/process-transactions/')
 
 /**
  * POSTs a purchase and returns the raw HTTP result WITHOUT throwing, so the sheet can map 402/409/503 and keep the

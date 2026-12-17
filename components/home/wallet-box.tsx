@@ -10,6 +10,7 @@ import { router } from 'expo-router'
 import React, { useEffect, useRef, useState } from 'react'
 import { ActivityIndicator, AppState, Pressable, Text, View } from 'react-native'
 import { useTokens } from '@/hooks/useTokens'
+import { Tap } from '@/components/ui/tap'
 import Toast from 'react-native-toast-message'
 import { useSession } from '../session-context'
 import FundWalletBottomSheet from './fund-wallet-sheet'
@@ -226,20 +227,21 @@ const WalletBox = ({}: Props) => {
           </Pressable>
         </View>
         {user && wallet?.balance ? (
-          <Pressable onPress={() => router.push('/services/data?use_bonus=true')} style={({ pressed }) => ({ backgroundColor: solidWhite, borderRadius: 999, paddingHorizontal: 16, height: 40, flexDirection: 'row', alignItems: 'center', gap: 4, opacity: pressed ? 0.7 : 1 })}>
+          <Tap haptic="light" onPress={() => router.push('/services/data?use_bonus=true')} style={{ backgroundColor: solidWhite, borderRadius: 999, paddingHorizontal: 16, height: 40, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
             <Text style={{ color: '#fff', fontSize: 15, fontWeight: '600' }}>Use bonus</Text>
             <Ionicons name="chevron-forward" size={16} color="#fff" />
-          </Pressable>
+          </Tap>
         ) : null}
       </View>
 
-      <Pressable
-        onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); user ? handleFundWalletPress() : router.push('/auth/login') }}
-        style={({ pressed }) => ({ backgroundColor: '#fff', height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6, opacity: pressed ? 0.9 : 1, transform: [{ scale: pressed ? 0.985 : 1 }] })}
+      <Tap
+        haptic="light"
+        onPress={() => { user ? handleFundWalletPress() : router.push('/auth/login') }}
+        style={{ backgroundColor: '#fff', height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6 }}
       >
         <Ionicons name="add" size={22} color="#7c3aed" />
         <Text style={{ color: '#7c3aed', fontSize: 17, fontWeight: '700' }}>{user ? 'Fund wallet' : 'Sign in'}</Text>
-      </Pressable>
+      </Tap>
 
       <FundWalletBottomSheet isVisible={showFundWalletBottomSheet} onClose={handleCloseBottomSheet} />
     </View>

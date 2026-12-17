@@ -6,15 +6,14 @@ import { useTokens } from '@/hooks/useTokens'
 import { useGetNotifications } from '@/services/api-hooks'
 import { getGreeting } from '@/utils'
 import { format } from 'date-fns'
-import { Linking, ScrollView, Text, Pressable, View } from 'react-native'
+import { Linking, ScrollView, Text, View } from 'react-native'
+import { Tap } from '@/components/ui/tap'
 import { router } from 'expo-router'
 import React, { useState } from 'react'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 /** Greeting row + notifications sheet. A plain component (the old one drove a Tabs header, which a native tab bar has none of). */
 const Header = () => {
   const t = useTokens()
-  const insets = useSafeAreaInsets()
   const { user, profile } = useSession()
   const [open, setOpen] = useState(false)
   const { data } = useGetNotifications()
@@ -24,7 +23,7 @@ const Header = () => {
 
   return (
     <>
-      <View style={{ paddingTop: insets.top + 10, paddingBottom: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+      <View style={{ paddingTop: 6, paddingBottom: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <View style={{ flex: 1, paddingRight: 12 }}>
           <Text style={{ color: t.muted, fontSize: 14 }}>{getGreeting()}</Text>
           <Text numberOfLines={1} style={{ color: t.text, fontSize: 26, fontWeight: '700', letterSpacing: -0.4 }}>{first || 'Welcome'}</Text>
@@ -58,12 +57,14 @@ const Header = () => {
             ))
           )}
         </ScrollView>
-        <Pressable
+        <Tap
+          haptic="light"
           onPress={() => Linking.openURL('https://chat.whatsapp.com/FtUv7tE95Bt4vPbZ3DbNLS').catch(() => {})}
-          style={({ pressed }) => ({ margin: 16, height: 52, borderRadius: 26, backgroundColor: t.primary, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.85 : 1 })}
+          wrapStyle={{ margin: 16 }}
+          style={{ height: 52, borderRadius: 26, backgroundColor: t.primary, alignItems: 'center', justifyContent: 'center' }}
         >
           <Text style={{ color: '#fff', fontSize: 16, fontWeight: '600' }}>Join our WhatsApp group</Text>
-        </Pressable>
+        </Tap>
       </BottomSheet>
     </>
   )

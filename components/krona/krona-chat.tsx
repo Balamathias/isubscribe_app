@@ -1,4 +1,5 @@
 import { useSession } from '@/components/session-context'
+import { Tap } from '@/components/ui/tap'
 import { KronaMark } from '@/components/krona/krona-mark'
 import { Markdown } from '@/components/krona/markdown'
 import { GlassSurface } from '@/components/ui/glass-surface'
@@ -28,10 +29,11 @@ const ActionCard = ({ a }: { a: KronaAction }) => {
   const { colors } = useThemedColors()
   const target = toAppHref(a.href)
   return (
-    <Pressable
+    <Tap
       disabled={!target}
-      onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); if (target) router.push(target as any) }}
-      style={({ pressed }) => ({ backgroundColor: colors.muted, borderRadius: 18, borderCurve: 'continuous', padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12, opacity: pressed ? 0.8 : 1 })}
+      haptic="light"
+      onPress={() => { if (target) router.push(target as any) }}
+      style={{ backgroundColor: colors.muted, borderRadius: 18, borderCurve: 'continuous', padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 }}
     >
       <View style={{ flex: 1 }}>
         <Text style={{ color: colors.foreground, fontSize: 16, fontWeight: '700' }}>{a.title}</Text>
@@ -40,7 +42,7 @@ const ActionCard = ({ a }: { a: KronaAction }) => {
       <View style={{ backgroundColor: colors.primary, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 }}>
         <Text style={{ color: '#fff', fontSize: 14, fontWeight: '600' }}>{a.cta}</Text>
       </View>
-    </Pressable>
+    </Tap>
   )
 }
 
@@ -138,9 +140,9 @@ export default function KronaChat() {
             </Text>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 18 }}>
               {QUICK.map((q) => (
-                <Pressable key={q} onPress={() => send(q)} style={({ pressed }) => ({ backgroundColor: colors.muted, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 10, opacity: pressed ? 0.7 : 1 })}>
+                <Tap key={q} onPress={() => send(q)} haptic="selection" style={{ backgroundColor: colors.muted, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 10 }}>
                   <Text style={{ color: colors.foreground, fontSize: 14, fontWeight: '500' }}>{q}</Text>
-                </Pressable>
+                </Tap>
               ))}
             </View>
           </View>
@@ -200,9 +202,9 @@ function HistorySheet({ visible, onClose, onPick }: { visible: boolean; onClose:
             contentContainerStyle={{ paddingHorizontal: 20, gap: 4 }}
             ListEmptyComponent={<Text style={{ color: colors.mutedForeground, textAlign: 'center', marginTop: 40 }}>No chats yet.</Text>}
             renderItem={({ item }) => (
-              <Pressable onPress={() => onPick(item.id)} style={({ pressed }) => ({ paddingVertical: 14, opacity: pressed ? 0.6 : 1 })}>
+              <Tap onPress={() => onPick(item.id)} style={{ paddingVertical: 14 }}>
                 <Text numberOfLines={1} style={{ color: colors.foreground, fontSize: 16 }}>{item.title || 'New chat'}</Text>
-              </Pressable>
+              </Tap>
             )}
           />
         )}

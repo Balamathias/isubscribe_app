@@ -1,6 +1,6 @@
 import { useSession } from '@/components/session-context'
 import { useThemedColors } from '@/hooks/useThemedColors'
-import * as Haptics from 'expo-haptics'
+import { Tap } from '@/components/ui/tap'
 import React from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -16,12 +16,14 @@ export const ConnectionProblem = () => {
         <Text style={{ color: colors.mutedForeground, fontSize: 15, lineHeight: 22, textAlign: 'center', marginTop: 10 }}>
           Check your connection and try again. Your account and wallet are safe.
         </Text>
-        <Pressable
-          onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); retryProfile() }}
-          style={({ pressed }) => ({ marginTop: 28, height: 52, alignSelf: 'stretch', borderRadius: 26, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.85 : 1 })}
+        <Tap
+          haptic="light"
+          onPress={retryProfile}
+          wrapStyle={{ alignSelf: 'stretch', marginTop: 28 }}
+          style={{ height: 52, borderRadius: 26, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}
         >
           <Text style={{ color: '#fff', fontSize: 16, fontWeight: '600' }}>Try again</Text>
-        </Pressable>
+        </Tap>
         <Pressable onPress={signOut} hitSlop={12} style={{ marginTop: 18 }}>
           <Text style={{ color: colors.mutedForeground, fontSize: 14 }}>Sign out</Text>
         </Pressable>

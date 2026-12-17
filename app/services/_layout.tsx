@@ -28,10 +28,15 @@ const Layout = () => {
         />
         <Stack.Screen
             name='airtime'
-            options={{ 
-              headerShown: false,
-              gestureEnabled: true,
-              gestureDirection: 'horizontal'
+            options={{
+              headerShown: true,
+              title: 'Airtime',
+              headerShadowVisible: false,
+              headerBackButtonDisplayMode: 'minimal',
+              headerStyle: { backgroundColor: colors.background },
+              headerTitleStyle: { color: colors.foreground },
+              headerTintColor: colors.foreground,
+              animation: 'default',
             }}
         />
         <Stack.Screen

@@ -79,7 +79,7 @@ const TransactionDetail = () => {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
   const colors = COLORS[isDark ? 'dark' : 'light'];
-  const viewShotRef = useRef<ViewShot>(null);
+  const viewShotRef = useRef<React.ComponentRef<typeof ViewShot>>(null);
   const [isCapturing, setIsCapturing] = useState(false);
 
   const { data, isLoading } = useGetTransaction(id as string);

@@ -33,7 +33,6 @@ const Avatar: React.FC<AvatarProps> = ({
           style={{ width: '100%', height: '100%' }}
           contentFit="cover"
           transition={200}
-          resizeMode={resizeMode}
         />
       ) : (
         <View className="w-full h-full items-center justify-center">

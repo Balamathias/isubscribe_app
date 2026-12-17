@@ -11,7 +11,12 @@ import { Appearance, AppState } from 'react-native';
 import { SessionProvider } from '@/components/session-context';
 import toastConfig from '@/config/toast-config';
 import { useThemedColors } from '@/hooks/useThemedColors';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { queryClient } from '@/lib/query-client';
+import { useSession } from '@/components/session-context';
+import SplashScreen from '@/components/splash-screen';
+import { ConnectionProblem } from '@/components/auth/connection-problem';
+import { StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import Toast from 'react-native-toast-message';
 
@@ -23,25 +28,6 @@ import { useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { colorScheme as nwColorScheme } from 'nativewind';
 
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      // Consider data stale after 10 seconds
-      staleTime: 10 * 1000,
-      // Keep cache for 5 minutes
-      gcTime: 5 * 60 * 1000,
-      // Refetch when app comes to foreground
-      refetchOnWindowFocus: true,
-      // Refetch when network reconnects
-      refetchOnReconnect: true,
-      // Retry failed requests 2 times
-      retry: 2,
-      // Always refetch on mount for critical data
-      refetchOnMount: true,
-    },
-  },
-});
-
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
     shouldShowAlert: true,
@@ -51,6 +37,68 @@ Notifications.setNotificationHandler({
     shouldShowList: true,
   }),
 });
+
+/**
+ * Every "where should this person be?" decision lives here and ONLY here, driven by `status` from the session provider.
+ * Screens never redirect on their own; when the status changes the router moves the user to the first allowed screen.
+ */
+function Routes() {
+  const { status, introSeen } = useSession()
+
+  useEffect(() => {
+    if (status !== 'loading') import('expo-splash-screen').then((m) => m.hideAsync()).catch(() => {})
+  }, [status])
+
+  const signedOut = status === 'signed-out'
+  const ready = status === 'ready'
+
+  return (
+    <>
+      <Stack screenOptions={{ headerShown: false, animation: 'slide_from_right', animationTypeForReplace: 'pop' }}>
+        {/* Signed in and set up */}
+        <Stack.Protected guard={ready}>
+          <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
+          <Stack.Screen name="services" />
+          <Stack.Screen name="transactions" />
+          <Stack.Screen name="accounts" />
+          <Stack.Screen name="reset-pin" />
+          <Stack.Screen name="profile-update" />
+          <Stack.Screen name="coming-soon" />
+        </Stack.Protected>
+
+        {/* Signed in, PIN not created yet */}
+        <Stack.Protected guard={status === 'onboarding'}>
+          <Stack.Screen name="onboarding" options={{ animation: 'fade', gestureEnabled: false }} />
+        </Stack.Protected>
+
+        {/* Verified a reset code: only the new-password screen */}
+        <Stack.Protected guard={status === 'recovery'}>
+          <Stack.Screen name="reset-password" options={{ gestureEnabled: false }} />
+        </Stack.Protected>
+
+        {/* Signed out */}
+        <Stack.Protected guard={signedOut}>
+          <Stack.Screen name="auth" options={{ animation: 'fade' }} />
+        </Stack.Protected>
+
+        {/* Always reachable (legal / help are linked from sign-up too) */}
+        <Stack.Screen name="help" />
+        <Stack.Screen name="faq" />
+        <Stack.Screen name="privacy" />
+        <Stack.Screen name="about" />
+        <Stack.Screen name="terms" />
+        <Stack.Screen name="+not-found" />
+      </Stack>
+
+      {status === 'error' && (
+        <View style={StyleSheet.absoluteFill}><ConnectionProblem /></View>
+      )}
+      {status === 'loading' && (
+        <View style={StyleSheet.absoluteFill}><SplashScreen /></View>
+      )}
+    </>
+  )
+}
 
 function AppContent() {
   const { theme, colors } = useThemedColors();
@@ -95,30 +143,7 @@ function AppContent() {
         <NotificationProvider>
           <GestureHandlerRootView style={{ flex: 1 }}>
             <SessionProvider>
-                <Stack
-                  screenOptions={{
-                    animation: 'slide_from_right',
-                    animationDuration: 500,
-                    headerShown: false,
-                    animationTypeForReplace: 'pop',
-                  }}
-                >
-                  <Stack.Screen name="(tabs)" />
-                  <Stack.Screen name="auth" />
-                  <Stack.Screen name="services" />
-                  <Stack.Screen name="transactions" />
-                  <Stack.Screen name="reset-password" />
-                  <Stack.Screen name="help" />
-                  <Stack.Screen name="coming-soon" />
-                  <Stack.Screen name="accounts" />
-                  <Stack.Screen name="faq" />
-                  <Stack.Screen name="reset-pin" />
-                  <Stack.Screen name="privacy" />
-                  <Stack.Screen name="about" />
-                  <Stack.Screen name="terms" />
-                  <Stack.Screen name="profile-update" />
-                  <Stack.Screen name="+not-found" />
-                </Stack>
+                <Routes />
                 <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
                 <Toast config={toastConfig} />
             </SessionProvider>

@@ -1,3 +1,4 @@
+import { useSession } from '@/components/session-context';
 import { useThemedColors } from '@/hooks/useThemedColors';
 import { useUpdateAuthUser } from '@/services/auth-hooks';
 import { Ionicons } from '@expo/vector-icons';
@@ -88,19 +89,8 @@ const ResetPasswordForm = () => {
     },
   });
 
+  const { endRecovery } = useSession();
   const { mutate: updatePassword, isPending } = useUpdateAuthUser();
-
-  // Check if we have a validated token
-  React.useEffect(() => {
-    if (!validated || !token || !email) {
-      Toast.show({
-        type: 'error',
-        text1: 'Access Denied',
-        text2: 'Please verify your email first',
-      });
-      router.replace('/auth/forgot-password');
-    }
-  }, [validated, token, email]);
 
   const password = watch('password');
 
@@ -131,7 +121,6 @@ const ResetPasswordForm = () => {
   const onSubmit = (data: ResetPasswordFormInputs) => {
     updatePassword({
       password: data.password,
-      metadata: { email: email as string }
     }, {
       onSuccess: () => {
         Toast.show({
@@ -139,8 +128,7 @@ const ResetPasswordForm = () => {
           text1: 'Success!',
           text2: 'Your password has been reset successfully',
         });
-        // Navigate to login screen
-        router.replace('/(tabs)');
+        endRecovery(); // the guards move the user on (home, or PIN setup if not done yet)
       },
       onError: (error: any) => {
         Toast.show({
@@ -265,7 +253,7 @@ const ResetPasswordForm = () => {
 
         {/* Reset Password Button */}
         <TouchableOpacity
-          onPress={handleSubmit(onSubmit)}
+          onPress={() => handleSubmit(onSubmit)()}
           disabled={isPending}
           className="w-full rounded-2xl overflow-hidden mb-8 active:scale-98"
           style={{

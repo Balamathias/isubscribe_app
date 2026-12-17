@@ -443,7 +443,7 @@ const RegisterForm = () => {
                 </Text>
 
                 {/* Submit */}
-                <TouchableOpacity onPress={handleSubmit(onSubmit)} disabled={isPending} activeOpacity={0.9}>
+                <TouchableOpacity onPress={() => handleSubmit(onSubmit)()} disabled={isPending} activeOpacity={0.9}>
                   <LinearGradient
                     colors={isPending ? ['#9ca3af', '#9ca3af'] : ['#7B2FF2', '#9333ea', '#F357A8']}
                     start={{ x: 0, y: 0 }}

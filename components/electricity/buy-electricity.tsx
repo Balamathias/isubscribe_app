@@ -769,7 +769,7 @@ const BuyElectricityScreen = () => {
           className="mx-4 mt-2"
         >
           <TouchableOpacity
-            onPress={handleSubmit(onSubmit)}
+            onPress={() => handleSubmit(onSubmit)()}
             activeOpacity={0.8}
             disabled={
               verificationStatus !== 'success' ||

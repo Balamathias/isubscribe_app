@@ -1,4 +1,4 @@
-import useFirstLaunch from '@/hooks/useFirstLaunch';
+import { useSession } from '@/components/session-context';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
@@ -204,7 +204,8 @@ const FeatureItem: React.FC<FeatureItemProps> = ({
 const IntroScreen = () => {
     const colorScheme = useColorScheme();
     const isDark = colorScheme === 'dark';
-    const { markAsSeen, isLoading } = useFirstLaunch();
+    const { markIntroSeen: markAsSeen } = useSession();
+    const isLoading = false;
 
     // Main content animations
     const logoFade = useRef(new Animated.Value(0)).current;

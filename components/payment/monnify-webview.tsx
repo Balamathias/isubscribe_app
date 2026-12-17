@@ -354,7 +354,7 @@ const MonnifyWebView: React.FC<MonnifyWebViewProps> = ({
                 // Allow all URLs to load within the WebView
                 originWhitelist={['*']}
                 // Handle SSL errors gracefully in production
-                onShouldStartLoadWithRequest={(request) => {
+                onShouldStartLoadWithRequest={(request: any) => {
                   // Allow all requests - Monnify handles redirects internally
                   return true;
                 }}

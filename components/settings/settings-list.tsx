@@ -1,7 +1,6 @@
 import { COLORS } from '@/constants/colors';
 import { useLocalAuth } from '@/hooks/useLocalAuth';
 import { supabase } from '@/lib/supabase';
-import { useSignOut } from '@/services/auth-hooks';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useQueryClient } from '@tanstack/react-query';
@@ -23,8 +22,8 @@ export function SettingsList() {
   const colors = COLORS[isDark ? 'dark' : 'light'];
 
   const { isBiometricSupported, isBiometricEnabled, toggleBiometric } = useLocalAuth();
-  const { mutate: logout, isPending: loggingOut } = useSignOut();
-  const { user, refetchTransactions } = useSession();
+  const { user, signOut } = useSession();
+  const [loggingOut, setLoggingOut] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
 
@@ -61,33 +60,12 @@ export function SettingsList() {
     }
   };
 
-  const handleLogout = () => {
-    logout(undefined, {
-      onSuccess: () => {
-
-        queryClient.clear();
-        supabase.removeAllChannels();
-        refetchTransactions();
-
-        Toast.show({
-          type: 'success',
-          text1: 'Signed out successfully.'
-        });
-
-        setTimeout(() => {
-          router.replace('/(tabs)');
-        }, 150);
-      },
-      onError: (error) => {
-        Toast.show({
-          type: 'error',
-          text1: 'Sign out failed!',
-          text2: error?.message
-        });
-      }
-    });
+  const handleLogout = async () => {
+    setLoggingOut(true);
+    await signOut();                       // clears the session and every cached byte; the route guards go to sign-in
+    supabase.removeAllChannels();
+    Toast.show({ type: 'success', text1: 'Signed out' });
   };
-
   const settingsData = [
     {
       id: 'biometric',

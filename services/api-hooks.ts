@@ -110,7 +110,8 @@ export const useGetUserProfile = () => useQuery({
     queryFn: getUserProfile,
 })
 
-export const useGetWalletBalance = () => useQuery({
+export const useGetWalletBalance = (enabled: boolean = true) => useQuery({
+    enabled,
     queryKey: [QUERY_KEYS.getWalletBalance],
     queryFn: getWalletBalance,
     // Wallet balance should be considered fresh for only 5 seconds
@@ -123,7 +124,8 @@ export const useGetWalletBalance = () => useQuery({
     refetchOnReconnect: 'always',
 })
 
-export const useGetLatestTransactions = () => useQuery({
+export const useGetLatestTransactions = (enabled: boolean = true) => useQuery({
+    enabled,
     queryKey: [QUERY_KEYS.getLatestTransactions],
     queryFn: getLatestTransactions,
     // Transactions should be considered fresh for only 5 seconds
@@ -194,7 +196,8 @@ export const useGetNotifications = () => useQuery({
     refetchOnMount: true
 })
 
-export const useGetBeneficiaries = (limit: number = 5) => useQuery({
+export const useGetBeneficiaries = (limit: number = 5, enabled: boolean = true) => useQuery({
+    enabled,
     queryKey: [QUERY_KEYS.getBeneficiaries, limit],
     queryFn: () => getBeneficiaries(limit),
 })

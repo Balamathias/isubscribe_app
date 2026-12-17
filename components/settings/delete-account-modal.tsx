@@ -36,7 +36,7 @@ const DeleteAccountModal: React.FC<DeleteAccountModalProps> = ({
   const [confirmText, setConfirmText] = useState('');
   const [countdown, setCountdown] = useState(5);
   const [canDelete, setCanDelete] = useState(false);
-  const { user } = useSession();
+  const { user, signOut } = useSession();
   const { mutateAsync: deleteAccount, isPending } = useDeleteAccount();
 
   const colorScheme = useColorScheme();
@@ -143,9 +143,8 @@ const DeleteAccountModal: React.FC<DeleteAccountModalProps> = ({
           text1: 'Account Deleted',
           text2: 'Your account has been permanently removed',
         });
-        await supabase.auth.signOut();
         handleClose();
-        router.replace('/auth/login');
+        await signOut();   // guards take the user to sign-in
       } else {
         throw new Error(result.message || 'Failed to delete account');
       }

@@ -262,10 +262,7 @@ const OnboardingScreen = () => {
     }
   }
 
-  if (!session) {
-    router.replace('/auth/login')
-    return null
-  }
+  if (!session) return null // the route guards move signed-out users to sign-in
 
   return (
     <SafeAreaView className={`flex-1 bg-background ${theme}`} edges={['bottom']}>

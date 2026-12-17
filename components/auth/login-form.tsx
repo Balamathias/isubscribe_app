@@ -1,5 +1,5 @@
 import { useThemedColors } from '@/hooks/useThemedColors';
-import { performOAuth } from '@/services/auth';
+import { friendlyAuthError, performOAuth, resendOtp } from '@/services/auth';
 import { useSignIn } from '@/services/auth-hooks';
 import { Ionicons } from '@expo/vector-icons';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -259,11 +259,17 @@ const LoginForm = () => {
   const onSubmit = (data: LoginFormInputs) => {
     signIn(data, {
       onSuccess: () => {
-        router.replace('/');
+        // No navigation here: the route guards move a signed-in user to the right screen.
         Toast.show({ type: 'success', text1: 'Welcome back!', text2: 'Signed in successfully' });
       },
-      onError: (error) => {
-        Toast.show({ type: 'error', text1: 'Sign in failed', text2: error?.message });
+      onError: (error: any) => {
+        if (error?.code === 'email_not_confirmed' || /not confirmed/i.test(error?.message ?? '')) {
+          resendOtp({ email: data.email }).catch(() => {});
+          Toast.show({ type: 'info', text1: 'Verify your email', text2: 'We sent you a new code.' });
+          router.push({ pathname: '/auth/verify-otp', params: { email: data.email } });
+          return;
+        }
+        Toast.show({ type: 'error', text1: 'Sign in failed', text2: friendlyAuthError(error) });
       },
     });
   };
@@ -401,7 +407,7 @@ const LoginForm = () => {
 
                 {/* Sign In Button */}
                 <TouchableOpacity
-                  onPress={handleSubmit(onSubmit)}
+                  onPress={() => handleSubmit(onSubmit)()}
                   disabled={isPending}
                   activeOpacity={0.9}
                 >

@@ -137,7 +137,7 @@ const ForgotPasswordForm = () => {
 
         {/* Send OTP Button */}
         <TouchableOpacity
-          onPress={handleSubmit(onSubmit)}
+          onPress={() => handleSubmit(onSubmit)()}
           disabled={isPending}
           className="w-full rounded-2xl overflow-hidden mb-8 active:scale-98"
           style={{

@@ -1,3 +1,4 @@
+import { useSession } from '@/components/session-context';
 import { useThemedColors } from '@/hooks/useThemedColors';
 import { useRequestPasswordResetOTP, useResendOtp, useValidateResetPasswordOTP, useVerifyOtp } from '@/services/auth-hooks';
 import { Ionicons } from '@expo/vector-icons';
@@ -97,6 +98,7 @@ type VerifyOtpFormInputs = z.infer<typeof verifyOtpSchema>;
 const VerifyOtpForm = () => {
 
   const { email, action } = useLocalSearchParams()
+  const { beginRecovery, endRecovery } = useSession()
   const { mutate: verifyOTP, isPending } = useVerifyOtp()
   const { mutate: resendOTP, isPending: isResending } = useResendOtp()
   const { mutate: validateResetOTP, isPending: isValidatingReset } = useValidateResetPasswordOTP()
@@ -173,13 +175,15 @@ const VerifyOtpForm = () => {
 
   const onSubmit = (data: VerifyOtpFormInputs) => {
     if (isPasswordReset) {
-      // Handle password reset OTP validation
+      // Verifying a recovery code signs the user in; arm "recovery" first so the route guards allow ONLY the new-password screen.
+      beginRecovery();
       validateResetOTP({
         token: data.otp,
         email: email as string
       }, {
         onSuccess: (response) => {
           if (response?.error) {
+            endRecovery();
             Toast.show({
               type: 'error',
               text1: 'Error!',
@@ -195,16 +199,10 @@ const VerifyOtpForm = () => {
             text1: 'Success',
             text2: 'Code verified! Set your new password.',
           })
-          router.push({
-            pathname: '/reset-password',
-            params: { 
-              email: email as string,
-              token: data.otp,
-              validated: 'true'
-            }
-          })
+          // The guards now present the new-password screen (status === 'recovery'); nothing to navigate here.
         },
         onError: (error) => {
+          endRecovery();
           Toast.show({
             type: 'error',
             text1: 'Error!',
@@ -224,7 +222,7 @@ const VerifyOtpForm = () => {
             text1: 'Success',
             text2: 'Email verified successfully!',
           })
-          router.replace('/(tabs)')
+          // The guards send the user to PIN setup.
         },
         onError: (error) => {
           Toast.show({
@@ -284,7 +282,7 @@ const VerifyOtpForm = () => {
 
         {/* Verify Button */}
         <TouchableOpacity 
-          onPress={handleSubmit(onSubmit)} 
+          onPress={() => handleSubmit(onSubmit)()} 
           className="w-full rounded-2xl overflow-hidden mb-8 active:scale-98"
           disabled={isPending || isValidatingReset}
           style={{ 

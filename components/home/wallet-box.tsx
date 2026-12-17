@@ -6,10 +6,10 @@ import { Ionicons } from '@expo/vector-icons'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { useQueryClient } from '@tanstack/react-query'
 import * as Haptics from 'expo-haptics'
-import { LinearGradient } from 'expo-linear-gradient'
-import { Link, router } from 'expo-router'
+import { router } from 'expo-router'
 import React, { useEffect, useRef, useState } from 'react'
-import { ActivityIndicator, AppState, Text, TouchableOpacity, View } from 'react-native'
+import { ActivityIndicator, AppState, Pressable, Text, View } from 'react-native'
+import { useTokens } from '@/hooks/useTokens'
 import Toast from 'react-native-toast-message'
 import { useSession } from '../session-context'
 import FundWalletBottomSheet from './fund-wallet-sheet'
@@ -198,115 +198,51 @@ const WalletBox = ({}: Props) => {
     refetchBalance();
   };
 
+  const t = useTokens()
+  const balance = user ? (localWalletBalance !== null ? localWalletBalance : (wallet?.balance || 0)) : 0
+  const solidWhite = 'rgba(255,255,255,0.18)'
+
   return (
-    <LinearGradient
-      colors={['#740faa', '#a13ae1']}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
-      style={{
-        borderRadius: 16,
-        padding: 20,
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'flex-start',
-        minHeight: 120,
-        overflow: 'hidden',
-      }}
-    >
-      <View style={{ flex: 1 }}>
-        <Text style={{ color: 'rgba(255,255,255,0.8)', fontSize: 12, marginBottom: 4 }}>Wallet Balance</Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 16 }}>
+    <View style={{ backgroundColor: t.dark ? '#6d28d9' : '#7c3aed', borderRadius: 28, borderCurve: 'continuous', padding: 22, gap: 20 }}>
+      <View>
+        <Text style={{ color: 'rgba(255,255,255,0.75)', fontSize: 14 }}>Wallet balance</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 4 }}>
           {isPending ? (
-            <ActivityIndicator size={13} color="#fff" style={{ marginRight: 2 }} />
+            <ActivityIndicator color="#fff" style={{ height: 44 }} />
           ) : (
-            <Text style={{ color: '#fff', fontWeight: 'bold', fontSize: 16, marginRight: 4 }}>
-              {formatNumber(user ? (localWalletBalance !== null ? localWalletBalance : (wallet?.balance || 0)) : 0)}
-            </Text>
+            <Text style={{ color: '#fff', fontSize: 38, fontWeight: '700', letterSpacing: -0.8, fontVariant: ['tabular-nums'] }}>{formatNumber(balance)}</Text>
           )}
-          <TouchableOpacity onPress={toggleBalance}>
-            <Ionicons
-              name={showBalance ? "eye-outline" : "eye-off-outline"}
-              size={18}
-              color="#fff"
-              style={{ opacity: 0.7 }}
-            />
-          </TouchableOpacity>
+          <Pressable onPress={() => { Haptics.selectionAsync(); toggleBalance() }} hitSlop={10} accessibilityLabel={showBalance ? 'Hide balance' : 'Show balance'}>
+            <Ionicons name={showBalance ? 'eye-outline' : 'eye-off-outline'} size={22} color="rgba(255,255,255,0.8)" />
+          </Pressable>
         </View>
-        <TouchableOpacity
-          activeOpacity={0.6}
-          style={{
-            backgroundColor: '#fff',
-            borderRadius: 9999,
-            paddingHorizontal: 16,
-            paddingVertical: 8,
-            flexDirection: 'row',
-            alignItems: 'center',
-            alignSelf: 'flex-start',
-            shadowColor: '#000',
-            shadowOpacity: 0.08,
-            shadowRadius: 2,
-            elevation: 1,
-          }}
-          onPress={
-            user
-              ? handleFundWalletPress
-              : () => router.push('/auth/login')
-          }
-        >
-          <Ionicons name={user ? "add-outline" : "log-in-outline"} size={18} color="#7B2FF2" style={{ marginRight: 2 }} />
-          <Text style={{ color: '#7B2FF2', fontWeight: '600', fontSize: 16 }}>{user ? 'Fund Wallet' : 'Login'}</Text>
-        </TouchableOpacity>
       </View>
 
-      <View style={{ flex: 1, alignItems: 'flex-end', justifyContent: 'space-between' }}>
-        <Text style={{ color: 'rgba(255,255,255,0.8)', fontSize: 12, marginBottom: 4 }}>Data Bonus</Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 16 }}>
-          {isPending ? (
-            <ActivityIndicator size={13} color="#fff" style={{ marginRight: 2 }} />
-          ) : (
-            <Text style={{ color: '#fff', fontWeight: 'bold', fontSize: 16, marginRight: 4 }}>
-              {formatBonus(user ? wallet?.data_bonus ?? '0.00 MB' : '0.00 MB')}
-            </Text>
-          )}
-          <TouchableOpacity onPress={toggleBonus}>
-            <Ionicons
-              name={showBonus ? "eye-outline" : "eye-off-outline"}
-              size={18}
-              color="#fff"
-              style={{ opacity: 0.7 }}
-            />
-          </TouchableOpacity>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <View>
+          <Text style={{ color: 'rgba(255,255,255,0.75)', fontSize: 13 }}>Data bonus</Text>
+          <Pressable onPress={() => { Haptics.selectionAsync(); toggleBonus() }} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 }}>
+            <Text style={{ color: '#fff', fontSize: 17, fontWeight: '600', fontVariant: ['tabular-nums'] }}>{formatBonus(user ? wallet?.data_bonus ?? '0.00 MB' : '0.00 MB')}</Text>
+          </Pressable>
         </View>
-
-        {user ? (
-          <TouchableOpacity
-            style={{
-              borderRadius: 9999,
-              paddingHorizontal: 16,
-              paddingVertical: 8,
-              flexDirection: 'row',
-              alignItems: 'center',
-              alignSelf: 'flex-end',
-              backgroundColor: 'rgba(255,255,255,0.18)',
-            }}
-            disabled={!wallet || !wallet?.balance}
-            onPress={() => router.push(`/services/data?use_bonus=true`)}
-          >
-            <Text style={{ color: '#fff', fontWeight: '600', fontSize: 16 }}>Use bonus</Text>
-            <Ionicons name="chevron-forward-outline" size={18} color="#fff" style={{ marginLeft: 2 }} />
-          </TouchableOpacity>
-        ) : (
-          <Link
-            href={`/auth/register`}
-            style={{ alignSelf: 'flex-end', marginTop: 8, color: '#fff', fontWeight: '500' }}
-          >
-            Register
-          </Link>
-        )}
+        {user && wallet?.balance ? (
+          <Pressable onPress={() => router.push('/services/data?use_bonus=true')} style={({ pressed }) => ({ backgroundColor: solidWhite, borderRadius: 999, paddingHorizontal: 16, height: 40, flexDirection: 'row', alignItems: 'center', gap: 4, opacity: pressed ? 0.7 : 1 })}>
+            <Text style={{ color: '#fff', fontSize: 15, fontWeight: '600' }}>Use bonus</Text>
+            <Ionicons name="chevron-forward" size={16} color="#fff" />
+          </Pressable>
+        ) : null}
       </View>
+
+      <Pressable
+        onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); user ? handleFundWalletPress() : router.push('/auth/login') }}
+        style={({ pressed }) => ({ backgroundColor: '#fff', height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6, opacity: pressed ? 0.9 : 1, transform: [{ scale: pressed ? 0.985 : 1 }] })}
+      >
+        <Ionicons name="add" size={22} color="#7c3aed" />
+        <Text style={{ color: '#7c3aed', fontSize: 17, fontWeight: '700' }}>{user ? 'Fund wallet' : 'Sign in'}</Text>
+      </Pressable>
 
       <FundWalletBottomSheet isVisible={showFundWalletBottomSheet} onClose={handleCloseBottomSheet} />
-    </LinearGradient>
+    </View>
   )
 }
 

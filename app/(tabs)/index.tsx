@@ -16,7 +16,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Platform, RefreshControl, ScrollView, Text, useColorScheme, View } from "react-native";
 import PromoCarousel from "@/components/home/promo-carousel";
 import QuickDataBuy from "@/components/data/quick-data-buy";
-import { useThemedColors } from "@/hooks/useThemedColors";
+import { useTokens } from "@/hooks/useTokens";
 
 
 export default function Index() {
@@ -29,7 +29,6 @@ export default function Index() {
 
   const { refetchBalance, loadingBalance, refetchTransactions, loadingTransactions, profile, user } = useSession()
   const [showRatingsModal, setShowRatingsModal] = useState(false);
-  const colors = useThemedColors().colors
 
   const handleRefresh = useCallback(() => {
     refetchTransactions()
@@ -55,45 +54,24 @@ export default function Index() {
 
   const getUserInitials = () => user?.user_metadata?.full_name?.split(' ')[0] || user?.email?.split(`@`)[0]
 
+  const t = useTokens()
   return (
     <>
       <ScrollView
-        className={`${theme} flex-1 bg-background/90 dark:bg-background p-4 py-2 min-h-full`}
+        style={{ flex: 1, backgroundColor: t.bg }}
+        contentInsetAdjustmentBehavior="automatic"
+        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 140, gap: 8 }}
         showsVerticalScrollIndicator={false}
-        refreshControl={
-          <RefreshControl
-            refreshing={loadingTransactions || loadingBalance}
-            onRefresh={handleRefresh}
-            colors={[COLORS.light.primary]}
-            style={{ backgroundColor: 'transparent' }}
-          />
-        }
+        refreshControl={<RefreshControl refreshing={loadingTransactions || loadingBalance} onRefresh={handleRefresh} tintColor={t.primary} colors={[t.primary]} />}
       >
         <Header />
-
-        <View className="flex flex-col gap-y-3 pb-8">
-          <View className="flex flex-col">
-            <View className="flex flex-row items-center">
-              <Text className="text-lg text-muted-foreground">{getGreeting()}, </Text>
-              <Text className="text-lg font-medium dark:text-amber-400">{getUserInitials() ? getUserInitials() : 'Guest'}.</Text>
-            </View>
-            <Text className="text-sm text-muted-foreground mt-1">What would you like to subscribe today?</Text>
-          </View>
-
-          <WalletBox />
-
-          <QuickActions />
-
-          <QuickDataBuy />
-
-          <PromoCarousel />
-
-          <RecentTransactions />
-
-          <CustomerReviewsCard onPress={() => setShowRatingsModal(true)} />
-
-          <SocialHandles />
-        </View>
+        <WalletBox />
+        <QuickActions />
+        <QuickDataBuy />
+        <PromoCarousel />
+        <RecentTransactions />
+        <CustomerReviewsCard onPress={() => setShowRatingsModal(true)} />
+        <SocialHandles />
       </ScrollView>
 
       <UpdateModal />

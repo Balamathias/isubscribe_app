@@ -1,114 +1,69 @@
-import { COLORS } from '@/constants/colors'
+import { GlassIconButton } from '@/components/ui/glass-icon-button'
+import { useSession } from '@/components/session-context'
+import Avatar from '@/components/ui/avatar'
+import BottomSheet from '@/components/ui/bottom-sheet'
+import { useTokens } from '@/hooks/useTokens'
 import { useGetNotifications } from '@/services/api-hooks'
-import { Ionicons } from '@expo/vector-icons'
+import { getGreeting } from '@/utils'
 import { format } from 'date-fns'
-import { router, Tabs } from 'expo-router'
+import { Linking, ScrollView, Text, Pressable, View } from 'react-native'
+import { router } from 'expo-router'
 import React, { useState } from 'react'
-import { ScrollView, Text, TouchableOpacity, useColorScheme, View } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
-import { useSession } from '../session-context'
-import Avatar from '../ui/avatar'
-import BottomSheet from '../ui/bottom-sheet'
-import { LinearGradient } from 'expo-linear-gradient'
-import { Image } from 'react-native'
-import { useThemedColors } from '@/hooks/useThemedColors'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-
+/** Greeting row + notifications sheet. A plain component (the old one drove a Tabs header, which a native tab bar has none of). */
 const Header = () => {
-  const colorScheme = useColorScheme()
-  const { colors, theme } = useThemedColors()
-  const [showNotifications, setShowNotifications] = useState(false)
-  const { data: notificationsData } = useGetNotifications()
-
-  const { user } = useSession()
-
-  const notifications = notificationsData?.data || []
-
-  const hasUnreadNotifications = notifications?.some(n => n.published)
+  const t = useTokens()
+  const insets = useSafeAreaInsets()
+  const { user, profile } = useSession()
+  const [open, setOpen] = useState(false)
+  const { data } = useGetNotifications()
+  const notifications = data?.data || []
+  const unread = notifications.some((n) => n.published)
+  const first = (profile?.full_name || user?.user_metadata?.full_name || user?.email?.split('@')[0] || '').trim().split(' ')[0]
 
   return (
     <>
-      <Tabs.Screen 
-          options={{
-              headerShown: true,
-              header: () => (
-                  <View className={`${theme} flex-row bg-background`}>
-                      <SafeAreaView edges={['top']} className="flex-row items-center justify-between px-3 w-full py-4">
-                        <View className="flex-row items-center justify-center">
-                            <Image
-                                source={require('@/assets/images/logo-icon.png')}
-                                className="w-11 h-11 mr-0.5"
-                                style={{ tintColor: theme === 'dark' ? colors.foreground : colors.primary }}
-                            />
-                            <Text className="text-2xl font-semibold text-primary dark:text-foreground">isubscribe</Text>
-                        </View>
+      <View style={{ paddingTop: insets.top + 10, paddingBottom: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <View style={{ flex: 1, paddingRight: 12 }}>
+          <Text style={{ color: t.muted, fontSize: 14 }}>{getGreeting()}</Text>
+          <Text numberOfLines={1} style={{ color: t.text, fontSize: 26, fontWeight: '700', letterSpacing: -0.4 }}>{first || 'Welcome'}</Text>
+        </View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <GlassIconButton name="bell" label="Notifications" badge={unread} onPress={() => setOpen(true)} />
+          <Avatar
+            size={44}
+            onPress={() => router.push('/profile-update')}
+            fallback={first ? first.charAt(0).toUpperCase() : undefined}
+            source={user?.user_metadata?.picture ? { uri: user.user_metadata.picture } : undefined}
+          />
+        </View>
+      </View>
 
-                          <View className="flex-row items-center gap-x-4">
-                              <TouchableOpacity onPress={() => router.push('/help')}>
-                                  <Ionicons name="headset-outline" color={colors.foreground} size={24} />
-                              </TouchableOpacity>
-                              <TouchableOpacity onPress={() => setShowNotifications(true)}>
-                                  <View>
-                                      <Ionicons name="notifications-outline" color={colors.foreground} size={24} />
-                                      {hasUnreadNotifications && (
-                                          <View className="absolute -top-1 -right-1 w-2 h-2 bg-primary rounded-full" />
-                                      )}
-                                  </View>
-                              </TouchableOpacity>
-                              <Avatar onPress={user ? () => router.push('/profile-update') : undefined} fallback={user ? user?.user_metadata?.full_name?.at(0)?.toUpperCase() : undefined} source={user ? { uri: user?.user_metadata?.picture || '' } : undefined} size={30}/>
-                          </View>
-                      </SafeAreaView>
-                  </View>
-              ),
-          }}
-      />
-
-      <BottomSheet
-          isVisible={showNotifications}
-          onClose={() => setShowNotifications(false)}
-          title="Notifications"
-      >
-          <ScrollView className="flex-1">
-              {notifications?.length === 0 ? (
-                  <View className="flex-1 items-center justify-center py-8">
-                      <Text className="text-foreground/60">No notifications yet</Text>
-                  </View>
-              ) : (
-                  notifications?.map((notification, index) => (
-                      <View 
-                          key={notification.id} 
-                          className={`p-4 border-b border-border ${!notification.published ? 'bg-primary/5' : ''}`}
-                      >
-                          <View className="flex-row justify-between items-start mb-2">
-                              <Text className="text-foreground text-xl font-medium flex-1">
-                                  {notification.title}
-                              </Text>
-                              <Text className="text-foreground/60 text-xs">
-                                  {format(new Date(notification.created_at), 'MMM d, h:mm a')}
-                              </Text>
-                          </View>
-                          <Text className="text-foreground/80 text-lg">
-                              {notification.description}
-                          </Text>
-                      </View>
-                  ))
-              )}
-          </ScrollView>
-
-          <TouchableOpacity 
-              onPress={() => router.navigate('https://chat.whatsapp.com/FtUv7tE95Bt4vPbZ3DbNLS' as any)}
-              className="mx-4 mb-4 bg-primary rounded-full p-4 flex-row items-center justify-center gap-x-2 mt-4 overflow-hidden"
-              activeOpacity={0.6}
-          >
-             <LinearGradient
-                colors={[colors.primary, '#f96ccf']}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 0 }}
-                style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 16 }}
-                          />
-              <Ionicons name="logo-whatsapp" size={24} color="white" />
-              <Text className="text-white font-semibold text-base">Join our WhatsApp group for updates</Text>
-          </TouchableOpacity>
+      <BottomSheet isVisible={open} onClose={() => setOpen(false)} title="Notifications">
+        <ScrollView style={{ flex: 1 }}>
+          {notifications.length === 0 ? (
+            <View style={{ alignItems: 'center', paddingVertical: 40 }}>
+              <Text style={{ color: t.muted }}>No notifications yet</Text>
+            </View>
+          ) : (
+            notifications.map((n) => (
+              <View key={n.id} style={{ padding: 16, borderRadius: 18, marginBottom: 8, backgroundColor: n.published ? t.fill : 'transparent' }}>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
+                  <Text style={{ color: t.text, fontSize: 16, fontWeight: '600', flex: 1 }}>{n.title}</Text>
+                  <Text style={{ color: t.muted, fontSize: 12 }}>{format(new Date(n.created_at), 'MMM d, h:mm a')}</Text>
+                </View>
+                <Text style={{ color: t.muted, fontSize: 15, lineHeight: 21, marginTop: 6 }}>{n.description}</Text>
+              </View>
+            ))
+          )}
+        </ScrollView>
+        <Pressable
+          onPress={() => Linking.openURL('https://chat.whatsapp.com/FtUv7tE95Bt4vPbZ3DbNLS').catch(() => {})}
+          style={({ pressed }) => ({ margin: 16, height: 52, borderRadius: 26, backgroundColor: t.primary, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.85 : 1 })}
+        >
+          <Text style={{ color: '#fff', fontSize: 16, fontWeight: '600' }}>Join our WhatsApp group</Text>
+        </Pressable>
       </BottomSheet>
     </>
   )

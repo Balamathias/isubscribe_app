@@ -63,7 +63,9 @@ function Routes() {
       recovery: '/reset-password',
       'signed-out': introSeen ? '/auth/login' : '/auth/intro',
     }
-    const to = destination[status]
+    // Dev-only: lets screenshots/QA open a specific screen without tapping (ignored in release builds).
+    const debugRoute = __DEV__ ? process.env.EXPO_PUBLIC_DEBUG_ROUTE : undefined
+    const to = debugRoute && status !== 'loading' ? debugRoute : destination[status]
     if (to) router.replace(to as any)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status, navReady])

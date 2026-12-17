@@ -9,7 +9,7 @@ import { SymbolView } from 'expo-symbols'
 import * as Haptics from 'expo-haptics'
 import { router } from 'expo-router'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { ActivityIndicator, FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native'
+import { ActivityIndicator, FlatList, Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native'
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -78,6 +78,12 @@ export default function KronaChat() {
   const [text, setText] = useState('')
   const [sending, setSending] = useState(false)
   const [historyOpen, setHistoryOpen] = useState(false)
+  const [kbOpen, setKbOpen] = useState(false)
+  useEffect(() => {
+    const a = Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow', () => setKbOpen(true))
+    const b = Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide', () => setKbOpen(false))
+    return () => { a.remove(); b.remove() }
+  }, [])
   const scroller = useRef<React.ComponentRef<typeof ScrollView>>(null)
 
   const first = (profile?.full_name || '').trim().split(' ')[0]
@@ -156,7 +162,8 @@ export default function KronaChat() {
         )}
       </ScrollView>
 
-      <View style={{ paddingHorizontal: 14, paddingBottom: 10, paddingTop: 6 }}>
+      {/* iOS: the native tab bar floats over the content, so clear it while the keyboard is closed. */}
+      <View style={{ paddingHorizontal: 14, paddingBottom: Platform.OS === 'ios' && !kbOpen ? 96 : 10, paddingTop: 6 }}>
         <GlassSurface radius={26} style={{ flexDirection: 'row', alignItems: 'flex-end', paddingLeft: 16, paddingRight: 6, paddingVertical: 6, gap: 8 }}>
           <TextInput
             value={text}

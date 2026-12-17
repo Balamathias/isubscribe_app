@@ -1,6 +1,6 @@
 import { DarkTheme, DefaultTheme, ThemeProvider as NavigationThemeProvider } from '@react-navigation/native';
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { Stack, router, useRootNavigationState } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
 import '../globals.css';
@@ -16,7 +16,7 @@ import { queryClient } from '@/lib/query-client';
 import { useSession } from '@/components/session-context';
 import SplashScreen from '@/components/splash-screen';
 import { ConnectionProblem } from '@/components/auth/connection-problem';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import Toast from 'react-native-toast-message';
 
@@ -51,6 +51,23 @@ function Routes() {
 
   const signedOut = status === 'signed-out'
   const ready = status === 'ready'
+
+  // The guards decide what is ALLOWED; this decides where to GO whenever the status changes (including cold start).
+  // (The router's own "first allowed screen" fallback is not reliable enough to leave to chance.)
+  const navReady = !!useRootNavigationState()?.key
+  useEffect(() => {
+    if (!navReady) return
+    const destination: Partial<Record<typeof status, string>> = {
+      ready: '/(tabs)',
+      onboarding: '/onboarding',
+      recovery: '/reset-password',
+      'signed-out': introSeen ? '/auth/login' : '/auth/intro',
+    }
+    const to = destination[status]
+    if (to) router.replace(to as any)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [status, navReady])
+
 
   return (
     <>
@@ -90,11 +107,11 @@ function Routes() {
         <Stack.Screen name="+not-found" />
       </Stack>
 
-      {status === 'error' && (
-        <View style={StyleSheet.absoluteFill}><ConnectionProblem /></View>
-      )}
       {status === 'loading' && (
         <View style={StyleSheet.absoluteFill}><SplashScreen /></View>
+      )}
+      {status === 'error' && (
+        <View style={StyleSheet.absoluteFill}><ConnectionProblem /></View>
       )}
     </>
   )

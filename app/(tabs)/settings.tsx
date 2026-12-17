@@ -1,17 +1,13 @@
 import { SettingsList } from '@/components/settings/settings-list'
-import TabHeader from '@/components/ui/tab-header'
-import { useThemedColors } from '@/hooks/useThemedColors'
+import { useTokens } from '@/hooks/useTokens'
 import React from 'react'
 import { View } from 'react-native'
 
-const Settings = () => {
-  const { theme } = useThemedColors()
-
+export default function Settings() {
+  const t = useTokens()
   return (
-    <View className={'flex-1 bg-background/60 min-h-full' + ` ${theme}`}>
-      <TabHeader title="Settings" />
+    <View style={{ flex: 1, backgroundColor: t.bg }}>
       <SettingsList />
     </View>
   )
 }
-export default Settings

@@ -12,6 +12,8 @@ import Animated, {
   useSharedValue,
   withSequence
 } from 'react-native-reanimated';
+import { Tap } from '@/components/ui/tap';
+import { tintBg, useTokens } from '@/hooks/useTokens';
 import { useSession } from '../session-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { COLORS } from '@/constants/colors';
@@ -79,62 +81,35 @@ const SkeletonTransactionItem = () => {
   );
 };
 
+const STATUS: Record<string, string> = { success: '#16a34a', failed: '#ef4444', pending: '#f59e0b' }
+
+/** Borderless row: tinted icon disc, title + date, amount and a quiet status word. Shared by Home and Activity. */
 export const TransactionItem: React.FC<TransactionItemProps> = ({
   icon, iconColor, title, date, status, amount, type, data_bonus, id
 }) => {
-  const getStatusColor = (status: string) => {
-    switch (status?.toLowerCase()) {
-      case 'success':
-        return '#11c028';
-      case 'failed':
-        return '#ef4444';
-      case 'pending':
-        return '#f59e0b';
-      default:
-        return '#6b7280';
-    }
-  };
-
+  const t = useTokens()
+  const color = STATUS[status?.toLowerCase()] ?? t.muted
   return (
-    <TouchableOpacity
-      activeOpacity={0.7}
-      className="bg-card p-5 rounded-3xl mb-4 flex-row items-center justify-between border border-border/50"
-      onPress={() => router.push({
-        pathname: '/transactions/[id]',
-        params: { id }
-      })}
+    <Tap
+      haptic="selection"
+      onPress={() => router.push({ pathname: '/transactions/[id]', params: { id } })}
+      wrapStyle={{ marginBottom: 10 }}
+      style={{ backgroundColor: t.fill, borderRadius: 22, borderCurve: 'continuous', padding: 14, flexDirection: 'row', alignItems: 'center', gap: 14 }}
     >
-      <View className="flex-row items-center flex-1">
-        <View
-          className="w-12 h-12 rounded-full items-center justify-center mr-4"
-          style={{ backgroundColor: iconColor + '15' }}
-        >
-          <Ionicons name={icon as any} size={22} color={iconColor} />
-        </View>
-        <View className="flex-1">
-          <Text className="text-foreground font-semibold text-base mb-1" numberOfLines={1}>{title}</Text>
-          <Text className="text-muted-foreground text-xs">{date}</Text>
-        </View>
+      <View style={{ width: 46, height: 46, borderRadius: 16, borderCurve: 'continuous', backgroundColor: tintBg(iconColor, t.dark), alignItems: 'center', justifyContent: 'center' }}>
+        <Ionicons name={icon as any} size={22} color={iconColor} />
       </View>
-      <View className="items-end ml-3">
-        <View
-          className="px-3 py-1.5 rounded-full mb-2"
-          style={{ backgroundColor: `${getStatusColor(status)}15` }}
-        >
-          <Text
-            className="text-xs font-semibold capitalize"
-            style={{ color: getStatusColor(status) }}
-          >
-            {status}
-          </Text>
-        </View>
-        <Text className="text-foreground font-bold text-sm">
-          {type === 'cashback' ? (data_bonus || amount) : amount}
-        </Text>
+      <View style={{ flex: 1, gap: 3 }}>
+        <Text numberOfLines={1} style={{ color: t.text, fontSize: 16, fontWeight: '600' }}>{title}</Text>
+        <Text style={{ color: t.muted, fontSize: 13 }}>{date}</Text>
       </View>
-    </TouchableOpacity>
-  );
-};
+      <View style={{ alignItems: 'flex-end', gap: 3 }}>
+        <Text style={{ color: t.text, fontSize: 16, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{type === 'cashback' ? (data_bonus || amount) : amount}</Text>
+        <Text style={{ color, fontSize: 13, fontWeight: '600', textTransform: 'capitalize' }}>{status}</Text>
+      </View>
+    </Tap>
+  )
+}
 
 interface TransactionProps {
 

@@ -103,7 +103,7 @@ const HelpScreen = () => {
           </Animated.View>
         </View>
 
-        <Animated.View entering={FadeIn.delay(600)} className="mt-auto py-5">
+        <Animated.View entering={FadeIn.delay(600)} style={{ marginTop: 'auto', paddingVertical: 20 }}>
           <Text className="text-muted-foreground text-sm text-center">
             Our support team is available Monday to Friday, 9:00 AM - 5:00 PM WAT
           </Text>

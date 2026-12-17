@@ -6,7 +6,7 @@ import useFirstLaunch from '@/hooks/useFirstLaunch';
 import { Ionicons } from '@expo/vector-icons';
 import { Redirect, Tabs } from 'expo-router';
 import React from 'react';
-import { useColorScheme } from 'react-native';
+import { StyleSheet, useColorScheme, View } from 'react-native';
 
 const Layout = () => {
     const colorScheme = useColorScheme();
@@ -15,27 +15,25 @@ const Layout = () => {
     const { profile, session, isLoading } = useSession();
     const { isFirstLaunch, isLoading: isFirstLaunchLoading } = useFirstLaunch();
 
-    // Show splash while checking first launch and session status
-    if (isLoading || isFirstLaunchLoading) {
-        return <SplashScreen />;
-    }
+    const stillLoading = isLoading || isFirstLaunchLoading;
 
     // Redirect to intro screen for first-time users who aren't logged in
-    if (!session && isFirstLaunch) {
+    if (!stillLoading && !session && isFirstLaunch) {
         return <Redirect href="/auth/intro" />;
     }
 
     // Redirect to login for returning users who aren't logged in
-    if (!session) {
+    if (!stillLoading && !session) {
         return <Redirect href="/auth/login" />;
     }
 
     // Redirect to onboarding (PIN setup) for logged-in users who haven't completed onboarding
-    if (session && profile && profile?.onboarded !== true) {
+    if (!stillLoading && session && profile && profile?.onboarded !== true) {
         return <Redirect href="/auth/onboarding" />;
     }
 
     return (
+        <>
         <Tabs
             screenOptions={{
                 tabBarActiveTintColor: theme.primary,
@@ -84,6 +82,12 @@ const Layout = () => {
                 }}
             />
         </Tabs>
+        {stillLoading && (
+            <View style={StyleSheet.absoluteFill}>
+                <SplashScreen />
+            </View>
+        )}
+        </>
     );
 };
 

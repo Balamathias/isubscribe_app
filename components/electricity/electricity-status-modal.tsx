@@ -150,7 +150,7 @@ const ElectricityStatusModal: React.FC<ElectricityStatusModalProps> = ({
       <BottomSheet isVisible={isVisible} onClose={handleClose} title={config?.title}>
         <View className="flex items-center justify-center py-4">
           {/* Status Icon */}
-          <Animated.View style={animatedStyle} className="mb-4">
+          <Animated.View style={[animatedStyle, { marginBottom: 16 }]}>
             <View className={`w-20 h-20 rounded-full items-center justify-center ${
               status === 'success' ? 'bg-amber-500/10' :
               status === 'error' ? 'bg-red-500/10' :

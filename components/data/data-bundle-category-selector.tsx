@@ -45,7 +45,7 @@ const CategoryTab: React.FC<{
           : 'transparent',
       }}
     >
-      <Animated.View style={animatedStyle} className="flex-row items-center">
+      <Animated.View style={[animatedStyle, { flexDirection: 'row', alignItems: 'center' }]}>
         <Text className="mr-1.5 text-base">{category.emoji}</Text>
         <Text
           className="font-semibold text-sm"

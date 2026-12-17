@@ -47,7 +47,7 @@ const AboutScreen = () => {
           showsVerticalScrollIndicator={false}
         >
           {/* Hero Section */}
-          <Animated.View entering={FadeInDown.duration(600)} className="items-center mb-8">
+          <Animated.View entering={FadeInDown.duration(600)} style={{ alignItems: 'center', marginBottom: 32 }}>
             <View className="bg-primary/5 rounded-2xl p-6 w-full">
               <View className="items-center">
                 <Image 
@@ -64,7 +64,7 @@ const AboutScreen = () => {
           </Animated.View>
 
           {/* Mission */}
-          <Animated.View entering={FadeInDown.duration(600).delay(200)} className="mb-8">
+          <Animated.View entering={FadeInDown.duration(600).delay(200)} style={{ marginBottom: 32 }}>
             <View className="bg-secondary/70 rounded-xl p-4 border border-border">
               <Text className="text-foreground font-bold text-lg mb-2">Our Mission</Text>
               <Text className="text-muted-foreground text-sm leading-6">
@@ -75,7 +75,7 @@ const AboutScreen = () => {
           </Animated.View>
 
           {/* Services Grid */}
-          <Animated.View entering={FadeInDown.duration(600).delay(400)} className="mb-8">
+          <Animated.View entering={FadeInDown.duration(600).delay(400)} style={{ marginBottom: 32 }}>
             <Text className="text-foreground font-bold text-lg mb-4">Our Services</Text>
             <View className="flex-row flex-wrap justify-between">
               {features.map((feature, index) => (
@@ -95,7 +95,7 @@ const AboutScreen = () => {
           </Animated.View>
 
           {/* Stats */}
-          <Animated.View entering={FadeInDown.duration(600).delay(600)} className="mb-8">
+          <Animated.View entering={FadeInDown.duration(600).delay(600)} style={{ marginBottom: 32 }}>
             <View className="bg-primary/5 rounded-xl p-6">
               <Text className="text-foreground font-bold text-lg mb-4 text-center">
                 Trusted by Thousands
@@ -118,7 +118,7 @@ const AboutScreen = () => {
           </Animated.View>
 
           {/* Contact */}
-          <Animated.View entering={FadeInDown.duration(600).delay(800)} className="mb-8">
+          <Animated.View entering={FadeInDown.duration(600).delay(800)} style={{ marginBottom: 32 }}>
             <View className="bg-secondary/70 rounded-xl p-4 border border-border">
               <Text className="text-foreground font-bold text-lg mb-3">Get in Touch</Text>
               <Text className="text-muted-foreground text-sm mb-2">📧 hello@isubscribe.ng</Text>
@@ -140,7 +140,7 @@ const AboutScreen = () => {
           </Animated.View>
 
           {/* Version */}
-          <Animated.View entering={FadeInDown.duration(600).delay(1000)} className="mb-8">
+          <Animated.View entering={FadeInDown.duration(600).delay(1000)} style={{ marginBottom: 32 }}>
             <View className="bg-secondary rounded-xl p-4">
               <Text className="text-center text-muted-foreground text-xs">
                 Version {appConfig?.app_version || APP_VERSION} • Built with ❤️ in Nigeria

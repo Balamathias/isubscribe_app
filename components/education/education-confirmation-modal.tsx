@@ -237,7 +237,7 @@ const EducationConfirmationModal: React.FC<EducationConfirmationModalProps> = ({
             </TouchableOpacity>
 
             {showDetails && (
-              <Animated.View entering={FadeIn.duration(200)} className="gap-y-2">
+              <Animated.View entering={FadeIn.duration(200)} style={{ rowGap: 8 }}>
                 {/* Service */}
                 <View className="flex-row justify-between p-3 bg-secondary/30 rounded-xl">
                   <Text className="text-muted-foreground text-sm">Service</Text>

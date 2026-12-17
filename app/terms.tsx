@@ -163,7 +163,7 @@ We aim to respond to all inquiries within 24 hours.`
           showsVerticalScrollIndicator={false}
         >
           {/* Introduction */}
-          <Animated.View entering={FadeIn.delay(200)} className="mb-6">
+          <Animated.View entering={FadeIn.delay(200)} style={{ marginBottom: 24 }}>
             <View className="bg-primary/10 rounded-xl p-4 mb-4">
               <View className="flex-row items-center mb-2">
                 <Ionicons name="document-text" size={24} color={colors.primary} />
@@ -180,7 +180,7 @@ We aim to respond to all inquiries within 24 hours.`
           </Animated.View>
 
           {/* Important Notice */}
-          <Animated.View entering={FadeIn.delay(300)} className="mb-6">
+          <Animated.View entering={FadeIn.delay(300)} style={{ marginBottom: 24 }}>
             <View className="bg-orange-500/10 border border-orange-500/20 rounded-xl p-4">
               <View className="flex-row items-center mb-2">
                 <Ionicons name="warning" size={20} color="#f97316" />
@@ -200,7 +200,7 @@ We aim to respond to all inquiries within 24 hours.`
             <Animated.View
               key={section.title}
               entering={FadeIn.delay(400 + index * 50)}
-              className="mb-6"
+              style={{ marginBottom: 24 }}
             >
               <View className="bg-secondary/80 rounded-xl p-4 border border-border">
                 <Text className="text-foreground font-bold text-base mb-3">
@@ -214,7 +214,7 @@ We aim to respond to all inquiries within 24 hours.`
           ))}
 
           {/* Agreement Confirmation */}
-          <Animated.View entering={FadeIn.delay(1000)} className="mb-6">
+          <Animated.View entering={FadeIn.delay(1000)} style={{ marginBottom: 24 }}>
             <View className="bg-green-500/10 border border-border rounded-xl p-4">
               <View className="flex-row items-center mb-2">
                 <Ionicons name="checkmark-circle" size={20} color="#22c55e" />
@@ -230,7 +230,7 @@ We aim to respond to all inquiries within 24 hours.`
           </Animated.View>
 
           {/* Footer */}
-          <Animated.View entering={FadeIn.delay(1200)} className="mb-8">
+          <Animated.View entering={FadeIn.delay(1200)} style={{ marginBottom: 32 }}>
             <View className="bg-secondary rounded-xl p-4">
               <Text className="text-center text-muted-foreground text-xs">
                 These Terms & Conditions are governed by the laws of the Federal Republic of Nigeria. 

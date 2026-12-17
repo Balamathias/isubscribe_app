@@ -90,7 +90,7 @@ const SplashScreen = () => {
 
       {/* Main Content */}
       <View className="flex-1 items-center justify-center">
-        <Animated.View style={logoAnimatedStyle} className="items-center">
+        <Animated.View style={[logoAnimatedStyle, { alignItems: 'center' }]}>
           {/* Logo Container */}
           <View
             className="w-24 h-24 rounded-3xl items-center justify-center mb-6"
@@ -105,7 +105,7 @@ const SplashScreen = () => {
         </Animated.View>
 
         {/* Brand Name */}
-        <Animated.View style={textAnimatedStyle} className="items-center">
+        <Animated.View style={[textAnimatedStyle, { alignItems: 'center' }]}>
           <Text
             className="text-3xl font-bold tracking-tight"
             style={{ color: isDark ? '#fff' : '#111' }}
@@ -120,7 +120,7 @@ const SplashScreen = () => {
       </View>
 
       {/* Tagline */}
-      <Animated.View style={taglineAnimatedStyle} className="mb-12 items-center">
+      <Animated.View style={[taglineAnimatedStyle, { marginBottom: 48, alignItems: 'center' }]}>
         <Text
           className="text-sm font-medium"
           style={{ color: isDark ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.45)' }}

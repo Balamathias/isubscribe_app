@@ -4,7 +4,6 @@ import { useGetAppConfig, useGetBeneficiaries, useGetLatestTransactions, useGetU
 import { Tables } from '@/types/database'
 import { Session, User } from '@supabase/supabase-js'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
-import SplashScreen from './splash-screen'
 
 interface SessionContextType {
   session: Session | null
@@ -199,29 +198,13 @@ export const SessionProvider = ({ children }: { children: React.ReactNode }) => 
     loadingAppConfig
   ]);
 
-  const [splash, setSplash] = useState<null | typeof import('expo-splash-screen')>(null)
-
   useEffect(() => {
-    let mounted = true
-    import('expo-splash-screen')
-      .then(mod => {
-        if (!mounted) return
-        setSplash(mod)
-        mod.preventAutoHideAsync().catch(() => {})
-      })
-      .catch(() => {})
-    return () => {
-      mounted = false
+    if (!isLoading) {
+      import('expo-splash-screen')
+        .then(mod => mod.hideAsync())
+        .catch(() => {})
     }
-  }, [])
-
-  useEffect(() => {
-    if (!isLoading && splash) {
-      splash.hideAsync().catch(() => {})
-    }
-  }, [isLoading, splash])
-
-  if (isLoading) return <SplashScreen />
+  }, [isLoading])
 
   return (
     <SessionContext.Provider value={contextValue}>

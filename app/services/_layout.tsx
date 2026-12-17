@@ -1,12 +1,14 @@
 import { Stack } from 'expo-router'
-import React from 'react'
+import React, { useEffect } from 'react'
 import * as SystemUI from 'expo-system-ui'
 import { useThemedColors } from '@/hooks/useThemedColors'
 
 const Layout = () => {
   const { colors } = useThemedColors()
-  
-  SystemUI.setBackgroundColorAsync(colors.background);
+
+  useEffect(() => {
+    SystemUI.setBackgroundColorAsync(colors.background);
+  }, [colors.background]);
 
   return (
     <Stack

@@ -238,7 +238,7 @@ const TransferConfirmModal: React.FC<TransferConfirmModalProps> = ({
             </TouchableOpacity>
 
             {showDetails && (
-              <Animated.View entering={FadeIn.duration(200)} className="gap-y-2">
+              <Animated.View entering={FadeIn.duration(200)} style={{ rowGap: 8 }}>
                 {/* Recipient */}
                 <View className="flex-row justify-between p-3 bg-secondary/30 rounded-xl">
                   <Text className="text-muted-foreground text-sm">Recipient</Text>

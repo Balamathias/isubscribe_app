@@ -360,7 +360,7 @@ const FAQScreen = () => {
             )}
           </Animated.View>
 
-          <Animated.View entering={FadeIn.delay(300)} className="mb-4">
+          <Animated.View entering={FadeIn.delay(300)} style={{ marginBottom: 16 }}>
             <FlatList
               data={categories}
               renderItem={renderCategoryItem}
@@ -373,7 +373,7 @@ const FAQScreen = () => {
             />
           </Animated.View>
 
-          <Animated.View entering={FadeIn.delay(400)} className="mb-4">
+          <Animated.View entering={FadeIn.delay(400)} style={{ marginBottom: 16 }}>
             <Text className="text-muted-foreground text-sm">
               {filteredFAQs.length} {filteredFAQs.length === 1 ? 'question' : 'questions'} found
             </Text>

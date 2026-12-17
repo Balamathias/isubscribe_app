@@ -90,7 +90,7 @@ We will respond to your inquiry within 30 days.`
           className="flex-1 p-4"
           showsVerticalScrollIndicator={false}
         >
-          <Animated.View entering={FadeIn.delay(200)} className="mb-6">
+          <Animated.View entering={FadeIn.delay(200)} style={{ marginBottom: 24 }}>
             <View className="bg-primary/10 rounded-xl p-4 mb-4">
               <View className="flex-row items-center mb-2">
                 <Ionicons name="shield-checkmark" size={24} color={colors.primary} />
@@ -109,7 +109,7 @@ We will respond to your inquiry within 30 days.`
             <Animated.View
               key={section.title}
               entering={FadeIn.delay(300 + index * 100)}
-              className="mb-6"
+              style={{ marginBottom: 24 }}
             >
               <View className="bg-secondary/80 rounded-xl p-4 border border-border">
                 <Text className="text-foreground font-bold text-base mb-3">
@@ -122,7 +122,7 @@ We will respond to your inquiry within 30 days.`
             </Animated.View>
           ))}
 
-          <Animated.View entering={FadeIn.delay(1000)} className="mb-8">
+          <Animated.View entering={FadeIn.delay(1000)} style={{ marginBottom: 32 }}>
             <View className="bg-secondary rounded-xl p-4">
               <Text className="text-center text-muted-foreground text-xs">
                 This Privacy Policy is effective as of the last updated date above and will remain in effect except with respect to any changes in its provisions in the future.

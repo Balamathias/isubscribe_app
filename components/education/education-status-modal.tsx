@@ -162,7 +162,7 @@ const EducationStatusModal: React.FC<EducationStatusModalProps> = ({
         <ScrollView className="max-h-[500px]" showsVerticalScrollIndicator={false}>
           <View className="flex items-center justify-center py-4">
             {/* Status Icon */}
-            <Animated.View style={animatedStyle} className="mb-4">
+            <Animated.View style={[animatedStyle, { marginBottom: 16 }]}>
               <View
                 className={`w-20 h-20 rounded-full items-center justify-center ${
                   status === 'success'

@@ -108,7 +108,7 @@ const ActionItem: React.FC<ActionItemProps> = ({ action }) => {
   }, [action.href]);
 
   return (
-    <Animated.View style={animatedStyle} className="w-1/4 items-center mb-4">
+    <Animated.View style={[animatedStyle, { width: '25%', alignItems: 'center', marginBottom: 16 }]}>
       <TouchableOpacity
         activeOpacity={0.9}
         onPressIn={handlePressIn}

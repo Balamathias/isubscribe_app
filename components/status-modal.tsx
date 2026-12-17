@@ -127,7 +127,7 @@ const StatusModal: React.FC<StatusModalProps> = ({
         <ScrollView showsVerticalScrollIndicator={false} className="max-h-[500px]">
           <View className="items-center pb-4">
             {/* Status Icon */}
-            <Animated.View style={animatedStyle} className="mb-4">
+            <Animated.View style={[animatedStyle, { marginBottom: 16 }]}>
               <View
                 className="w-20 h-20 rounded-full items-center justify-center"
                 style={{ backgroundColor: config?.bgColor }}

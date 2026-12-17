@@ -16,7 +16,7 @@ export function Tap({ style, wrapStyle, children, scaleTo = 0.97, haptic, onPres
   haptic?: 'light' | 'selection' | 'medium'
 }) {
   const p = useSharedValue(0)
-  const anim = useAnimatedStyle(() => ({ transform: [{ scale: 1 - p.value * (1 - scaleTo) }], opacity: 1 - p.value * 0.12 }))
+  const anim = useAnimatedStyle(() => ({ transform: [{ scale: 1 - p.value * (1 - scaleTo) }], opacity: (rest.disabled ? 0.45 : 1) * (1 - p.value * 0.12) }))
   return (
     <Pressable
       {...rest}

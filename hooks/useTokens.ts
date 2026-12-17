@@ -14,6 +14,10 @@ export const useTokens = () => {
     onPrimary: '#ffffff',
     fill: dark ? 'rgba(255,255,255,0.07)' : 'rgba(15,23,42,0.04)',
     fillStrong: dark ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.08)',
+    /** The web's --glass-border: hairline around pills/cards. */
+    hair: dark ? 'rgba(255,255,255,0.10)' : 'rgba(15,23,42,0.08)',
+    /** The web's --glass-bg-strong: focused fields, ticket cards. */
+    strong: dark ? 'rgba(20,20,28,0.86)' : 'rgba(255,255,255,0.86)',
     text: colors.foreground,
     muted: colors.mutedForeground,
     bg: colors.background,

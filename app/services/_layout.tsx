@@ -20,17 +20,21 @@ const Layout = () => {
     >
         <Stack.Screen
             name='data'
-            options={{ 
-              headerShown: false,
-              animationTypeForReplace: 'pop',
-              gestureDirection: 'horizontal',
+            options={{
+              headerShown: true,
+              title: '',
+              headerShadowVisible: false,
+              headerBackButtonDisplayMode: 'minimal',
+              headerStyle: { backgroundColor: colors.background },
+              headerTintColor: colors.foreground,
+              animation: 'default',
             }}
         />
         <Stack.Screen
             name='airtime'
             options={{
               headerShown: true,
-              title: 'Airtime',
+              title: '',
               headerShadowVisible: false,
               headerBackButtonDisplayMode: 'minimal',
               headerStyle: { backgroundColor: colors.background },

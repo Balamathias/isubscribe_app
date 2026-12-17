@@ -1,522 +1,84 @@
-import { useSession } from '@/components/session-context';
-import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from '@/components/ui/solid-gradient';
-import { router } from 'expo-router';
-import React, { useEffect, useRef } from 'react';
-import {
-    Animated,
-    Dimensions,
-    Image,
-    ScrollView,
-    Text,
-    TouchableOpacity,
-    View,
-    useColorScheme,
-    ActivityIndicator,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSession } from '@/components/session-context'
+import { Button } from '@/components/ui/button'
+import { Tap } from '@/components/ui/tap'
+import { tintBg, useTokens } from '@/hooks/useTokens'
+import { Ionicons } from '@expo/vector-icons'
+import * as Haptics from 'expo-haptics'
+import { router } from 'expo-router'
+import React, { useEffect } from 'react'
+import { Image, Text, View, useWindowDimensions } from 'react-native'
+import Animated, { Easing, FadeInDown, FadeInUp, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming } from 'react-native-reanimated'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-const { width, height } = Dimensions.get('window');
+type Tile = { icon: keyof typeof Ionicons.glyphMap; color: string; label: string; x: number; y: number; size: number; rotate: number; delay: number }
 
-// Floating orb component for premium background effect
-const FloatingOrb: React.FC<{
-    size: number;
-    color: string;
-    initialX: number;
-    initialY: number;
-    delay: number;
-}> = ({ size, color, initialX, initialY, delay }) => {
-    const translateY = useRef(new Animated.Value(0)).current;
-    const translateX = useRef(new Animated.Value(0)).current;
-    const scale = useRef(new Animated.Value(1)).current;
-
-    useEffect(() => {
-        const animate = () => {
-            Animated.loop(
-                Animated.sequence([
-                    Animated.parallel([
-                        Animated.timing(translateY, {
-                            toValue: 25,
-                            duration: 4000 + delay,
-                            useNativeDriver: true,
-                        }),
-                        Animated.timing(translateX, {
-                            toValue: 15,
-                            duration: 3500 + delay,
-                            useNativeDriver: true,
-                        }),
-                        Animated.timing(scale, {
-                            toValue: 1.15,
-                            duration: 4000 + delay,
-                            useNativeDriver: true,
-                        }),
-                    ]),
-                    Animated.parallel([
-                        Animated.timing(translateY, {
-                            toValue: 0,
-                            duration: 4000 + delay,
-                            useNativeDriver: true,
-                        }),
-                        Animated.timing(translateX, {
-                            toValue: 0,
-                            duration: 3500 + delay,
-                            useNativeDriver: true,
-                        }),
-                        Animated.timing(scale, {
-                            toValue: 1,
-                            duration: 4000 + delay,
-                            useNativeDriver: true,
-                        }),
-                    ]),
-                ])
-            ).start();
-        };
-        animate();
-    }, [delay, translateY, translateX, scale]);
-
-    return (
-        <Animated.View
-            style={{
-                position: 'absolute',
-                left: initialX,
-                top: initialY,
-                width: size,
-                height: size,
-                borderRadius: size / 2,
-                backgroundColor: color,
-                opacity: 0.5,
-                transform: [{ translateY }, { translateX }, { scale }],
-            }}
-        />
-    );
-};
-
-// Feature item with animated checkmark
-interface FeatureItemProps {
-    icon: keyof typeof Ionicons.glyphMap;
-    title: string;
-    description: string;
-    delay: number;
-    isDark: boolean;
+/** One floating service tile: springs in, then drifts gently (the same flat tinted rounded squares as the Home quick actions). */
+const FloatingTile = ({ tile, dark }: { tile: Tile; dark: boolean }) => {
+  const enter = useSharedValue(0)
+  const drift = useSharedValue(0)
+  useEffect(() => {
+    enter.value = withDelay(tile.delay, withSpring(1, { damping: 14, stiffness: 120 }))
+    drift.value = withDelay(tile.delay, withRepeat(withSequence(withTiming(1, { duration: 2600 + tile.delay, easing: Easing.inOut(Easing.sin) }), withTiming(0, { duration: 2600 + tile.delay, easing: Easing.inOut(Easing.sin) })), -1))
+  }, [drift, enter, tile.delay])
+  const style = useAnimatedStyle(() => ({
+    opacity: enter.value,
+    transform: [{ translateY: (1 - enter.value) * 24 + drift.value * -7 }, { scale: 0.7 + enter.value * 0.3 }, { rotate: `${tile.rotate}deg` }],
+  }))
+  return (
+    <Animated.View style={[{ position: 'absolute', left: tile.x, top: tile.y, alignItems: 'center', gap: 8 }, style]}>
+      <View style={{ width: tile.size, height: tile.size, borderRadius: tile.size * 0.34, borderCurve: 'continuous', backgroundColor: tintBg(tile.color, dark), alignItems: 'center', justifyContent: 'center', boxShadow: `0 14px 30px -14px ${tile.color}66` }}>
+        <Ionicons name={tile.icon} size={tile.size * 0.44} color={tile.color} />
+      </View>
+    </Animated.View>
+  )
 }
 
-const FeatureItem: React.FC<FeatureItemProps> = ({
-    icon,
-    title,
-    description,
-    delay,
-    isDark,
-}) => {
-    const fadeAnim = useRef(new Animated.Value(0)).current;
-    const slideAnim = useRef(new Animated.Value(20)).current;
-    const checkScale = useRef(new Animated.Value(0)).current;
-    const checkPulse = useRef(new Animated.Value(1)).current;
+export default function Intro() {
+  const t = useTokens()
+  const insets = useSafeAreaInsets()
+  const { width } = useWindowDimensions()
+  const { markIntroSeen } = useSession()
 
-    useEffect(() => {
-        const timeout = setTimeout(() => {
-            Animated.parallel([
-                Animated.timing(fadeAnim, {
-                    toValue: 1,
-                    duration: 500,
-                    useNativeDriver: true,
-                }),
-                Animated.spring(slideAnim, {
-                    toValue: 0,
-                    tension: 50,
-                    friction: 8,
-                    useNativeDriver: true,
-                }),
-            ]).start(() => {
-                // Animate checkmark after item appears
-                Animated.spring(checkScale, {
-                    toValue: 1,
-                    tension: 100,
-                    friction: 6,
-                    useNativeDriver: true,
-                }).start(() => {
-                    // Add subtle pulse animation to checkmark
-                    Animated.loop(
-                        Animated.sequence([
-                            Animated.timing(checkPulse, {
-                                toValue: 1.1,
-                                duration: 1500,
-                                useNativeDriver: true,
-                            }),
-                            Animated.timing(checkPulse, {
-                                toValue: 1,
-                                duration: 1500,
-                                useNativeDriver: true,
-                            }),
-                        ])
-                    ).start();
-                });
-            });
-        }, delay);
+  const cx = width / 2
+  const tiles: Tile[] = [
+    { icon: 'cellular', color: '#10b981', label: 'Data', x: cx - 150, y: 40, size: 76, rotate: -8, delay: 150 },
+    { icon: 'call', color: '#3b82f6', label: 'Airtime', x: cx + 62, y: 8, size: 68, rotate: 7, delay: 280 },
+    { icon: 'bulb', color: '#f59e0b', label: 'Electricity', x: cx - 168, y: 168, size: 64, rotate: 6, delay: 410 },
+    { icon: 'tv', color: '#8b5cf6', label: 'TV', x: cx + 86, y: 150, size: 80, rotate: -6, delay: 540 },
+    { icon: 'school', color: '#ec4899', label: 'Education', x: cx - 40, y: 250, size: 60, rotate: 4, delay: 670 },
+  ]
 
-        return () => clearTimeout(timeout);
-    }, [delay, fadeAnim, slideAnim, checkScale, checkPulse]);
+  const go = async (to: '/auth/register' | '/auth/login') => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+    await markIntroSeen()
+    router.replace(to)
+  }
 
-    return (
-        <Animated.View
-            style={{
-                opacity: fadeAnim,
-                transform: [{ translateX: slideAnim }],
-            }}
-            className="flex-row items-center py-4 px-2"
-        >
-            {/* Icon container */}
-            <View
-                className="w-12 h-12 rounded-2xl items-center justify-center mr-4"
-                style={{
-                    backgroundColor: isDark ? 'rgba(123, 47, 242, 0.15)' : 'rgba(123, 47, 242, 0.1)',
-                }}
-            >
-                <Ionicons name={icon} size={22} color="#7B2FF2" />
-            </View>
-
-            {/* Text content */}
-            <View className="flex-1">
-                <Text className="text-foreground dark:text-white font-semibold text-base mb-0.5">
-                    {title}
-                </Text>
-                <Text className="text-muted-foreground text-sm">
-                    {description}
-                </Text>
-            </View>
-
-            {/* Animated checkmark */}
-            <Animated.View
-                style={{
-                    transform: [{ scale: checkScale }, { scale: checkPulse }],
-                }}
-            >
-                <View
-                    className="w-6 h-6 rounded-full items-center justify-center"
-                    style={{ backgroundColor: '#10b981' }}
-                >
-                    <Ionicons name="checkmark" size={14} color="white" />
-                </View>
-            </Animated.View>
-        </Animated.View>
-    );
-};
-
-const IntroScreen = () => {
-    const colorScheme = useColorScheme();
-    const isDark = colorScheme === 'dark';
-    const { markIntroSeen: markAsSeen } = useSession();
-    const isLoading = false;
-
-    // Main content animations
-    const logoFade = useRef(new Animated.Value(0)).current;
-    const logoScale = useRef(new Animated.Value(0.8)).current;
-    const contentFade = useRef(new Animated.Value(0)).current;
-    const contentSlide = useRef(new Animated.Value(40)).current;
-    const buttonFade = useRef(new Animated.Value(0)).current;
-    const buttonSlide = useRef(new Animated.Value(30)).current;
-
-    useEffect(() => {
-        // Staggered entrance animations
-        Animated.sequence([
-            // Logo appears first
-            Animated.parallel([
-                Animated.timing(logoFade, {
-                    toValue: 1,
-                    duration: 600,
-                    useNativeDriver: true,
-                }),
-                Animated.spring(logoScale, {
-                    toValue: 1,
-                    tension: 50,
-                    friction: 8,
-                    useNativeDriver: true,
-                }),
-            ]),
-            // Then content
-            Animated.parallel([
-                Animated.timing(contentFade, {
-                    toValue: 1,
-                    duration: 500,
-                    useNativeDriver: true,
-                }),
-                Animated.spring(contentSlide, {
-                    toValue: 0,
-                    tension: 50,
-                    friction: 8,
-                    useNativeDriver: true,
-                }),
-            ]),
-            // Then button
-            Animated.parallel([
-                Animated.timing(buttonFade, {
-                    toValue: 1,
-                    duration: 400,
-                    useNativeDriver: true,
-                }),
-                Animated.spring(buttonSlide, {
-                    toValue: 0,
-                    tension: 50,
-                    friction: 8,
-                    useNativeDriver: true,
-                }),
-            ]),
-        ]).start();
-    }, [logoFade, logoScale, contentFade, contentSlide, buttonFade, buttonSlide]);
-
-    const handleGetStarted = async () => {
-        await markAsSeen();
-        router.replace('/auth/register');
-    };
-
-    const handleSignIn = async () => {
-        await markAsSeen();
-        router.replace('/auth/login');
-    };
-
-    const handleNeedHelp = () => {
-        router.push('/help');
-    };
-
-    if (isLoading) {
-        return (
-            <View className="flex-1 bg-background items-center justify-center">
-                <ActivityIndicator size="large" color="#7B2FF2" />
-            </View>
-        );
-    }
-
-    return (
-        <View className="flex-1">
-            {/* Premium gradient background */}
-            <LinearGradient
-                colors={
-                    isDark
-                        ? ['#0a0a0a', '#1a0a2e', '#0f0f1a', '#0a0a0a']
-                        : ['#faf5ff', '#f3e8ff', '#fdf4ff', '#ffffff']
-                }
-                style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-            />
-
-            {/* Floating orbs for visual depth */}
-            <FloatingOrb
-                size={250}
-                color={isDark ? 'rgba(123,47,242,0.12)' : 'rgba(123,47,242,0.08)'}
-                initialX={-80}
-                initialY={80}
-                delay={0}
-            />
-            <FloatingOrb
-                size={180}
-                color={isDark ? 'rgba(243,87,168,0.12)' : 'rgba(243,87,168,0.08)'}
-                initialX={width - 80}
-                initialY={180}
-                delay={800}
-            />
-            <FloatingOrb
-                size={120}
-                color={isDark ? 'rgba(123,47,242,0.1)' : 'rgba(123,47,242,0.06)'}
-                initialX={30}
-                initialY={height - 350}
-                delay={1500}
-            />
-
-            <SafeAreaView className="flex-1">
-                <ScrollView
-                    contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 24 }}
-                    showsVerticalScrollIndicator={false}
-                >
-                    {/* Logo Section */}
-                    <Animated.View
-                        style={{
-                            opacity: logoFade,
-                            transform: [{ scale: logoScale }],
-                        }}
-                        className="items-center mt-12 mb-6"
-                    >
-                        {/* Logo with glow effect */}
-                        <View
-                        >
-                            <Image
-                                source={require('@/assets/images/logo-icon.png')}
-                                className="w-24 h-24"
-                                style={{ tintColor: '#7B2FF2' }}
-                            />
-                        </View>
-
-                        {/* App name */}
-                        <Text
-                            className="text-4xl font-bold mt-4 tracking-tight"
-                            style={{ color: isDark ? '#ffffff' : '#1a1a2e' }}
-                        >
-                            isubscribe
-                        </Text>
-
-                        {/* Tagline badge */}
-                        <View
-                            className="mt-4 px-5 py-2.5 rounded-full"
-                            style={{
-                                backgroundColor: isDark
-                                    ? 'rgba(123, 47, 242, 0.15)'
-                                    : 'rgba(123, 47, 242, 0.1)',
-                                borderColor: isDark
-                                    ? 'rgba(123, 47, 242, 0.3)'
-                                    : 'rgba(123, 47, 242, 0.2)',
-                            }}
-                        >
-                            <Text
-                                className="text-sm font-medium"
-                                style={{ color: '#7B2FF2' }}
-                            >
-                                Your all-in-one payment solution
-                            </Text>
-                        </View>
-                    </Animated.View>
-
-                    {/* Description */}
-                    <Animated.View
-                        style={{
-                            opacity: contentFade,
-                            transform: [{ translateY: contentSlide }],
-                        }}
-                    >
-                        <Text
-                            className="text-center text-base leading-6 mb-8 px-4"
-                            style={{
-                                color: isDark ? 'rgba(255,255,255,0.7)' : 'rgba(0,0,0,0.6)',
-                            }}
-                        >
-                            Pay for airtime, data, electricity, and cable TV all in one place
-                            with instant delivery and secure transactions.
-                        </Text>
-
-                        {/* Features Card - Glassmorphism effect */}
-                        <View
-                            className="rounded-3xl p-4 mb-8"
-                            style={{
-                                backgroundColor: isDark
-                                    ? 'rgba(255,255,255,0.03)'
-                                    : 'rgba(255,255,255,0.8)',
-                                borderColor: isDark
-                                    ? 'rgba(255,255,255,0.08)'
-                                    : 'rgba(123, 47, 242, 0.1)',
-                            }}
-                        >
-                            <FeatureItem
-                                icon="flash"
-                                title="Instant Recharge"
-                                description="Buy airtime and data in seconds"
-                                delay={800}
-                                isDark={isDark}
-                            />
-                            <View
-                                className="h-px mx-2"
-                                style={{
-                                    backgroundColor: isDark
-                                        ? 'rgba(255,255,255,0.06)'
-                                        : 'rgba(0,0,0,0.05)',
-                                }}
-                            />
-                            <FeatureItem
-                                icon="bulb"
-                                title="Pay Bills Easily"
-                                description="Electricity, cable TV, and more"
-                                delay={1000}
-                                isDark={isDark}
-                            />
-                            <View
-                                className="h-px mx-2"
-                                style={{
-                                    backgroundColor: isDark
-                                        ? 'rgba(255,255,255,0.06)'
-                                        : 'rgba(0,0,0,0.05)',
-                                }}
-                            />
-                            <FeatureItem
-                                icon="shield-checkmark"
-                                title="Secure Transactions"
-                                description="Bank-level security for all payments"
-                                delay={1200}
-                                isDark={isDark}
-                            />
-                        </View>
-                    </Animated.View>
-
-                    {/* CTA Buttons */}
-                    <Animated.View
-                        style={{
-                            opacity: buttonFade,
-                            transform: [{ translateY: buttonSlide }],
-                        }}
-                        className="mb-6"
-                    >
-                        {/* Get Started Button */}
-                        <TouchableOpacity
-                            onPress={handleGetStarted}
-                            activeOpacity={0.9}
-                            className="mb-5"
-                        >
-                            <LinearGradient
-                                colors={['#7B2FF2', '#9333ea', '#F357A8']}
-                                start={{ x: 0, y: 0 }}
-                                end={{ x: 1, y: 0 }}
-                                style={{
-                                    borderRadius: 16,
-                                    paddingVertical: 18,
-                                    flexDirection: 'row',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                }}
-                            >
-                                <Text className="text-white font-bold text-lg mr-2">
-                                    Get Started
-                                </Text>
-                                <Ionicons name="arrow-forward" size={20} color="white" />
-                            </LinearGradient>
-                        </TouchableOpacity>
-
-                        {/* Sign In Link */}
-                        <View className="flex-row justify-center items-center mb-8">
-                            <Text
-                                className="text-base"
-                                style={{
-                                    color: isDark ? 'rgba(255,255,255,0.6)' : 'rgba(0,0,0,0.5)',
-                                }}
-                            >
-                                Already have an account?{' '}
-                            </Text>
-                            <TouchableOpacity onPress={handleSignIn}>
-                                <Text className="text-primary font-bold text-base">
-                                    Sign In
-                                </Text>
-                            </TouchableOpacity>
-                        </View>
-
-                        {/* Need Help Link */}
-                        <TouchableOpacity
-                            onPress={handleNeedHelp}
-                            className="flex-row justify-center items-center pb-4"
-                        >
-                            <Ionicons
-                                name="help-circle-outline"
-                                size={20}
-                                color={isDark ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.4)'}
-                            />
-                            <Text
-                                className="text-base font-medium ml-2"
-                                style={{
-                                    color: isDark ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.4)',
-                                }}
-                            >
-                                Need Help?
-                            </Text>
-                        </TouchableOpacity>
-                    </Animated.View>
-                </ScrollView>
-            </SafeAreaView>
+  return (
+    <View style={{ flex: 1, backgroundColor: t.bg }}>
+      {/* Hero: the mark in the middle of drifting service tiles */}
+      <View style={{ flex: 1, paddingTop: insets.top + 24 }}>
+        <View style={{ height: 340, marginTop: 28 }}>
+          <Animated.View entering={FadeInUp.delay(80).springify().damping(16)} style={{ position: 'absolute', left: cx - 44, top: 96, width: 88, height: 88, borderRadius: 30, borderCurve: 'continuous', backgroundColor: t.primary, alignItems: 'center', justifyContent: 'center', boxShadow: `0 22px 44px -16px ${t.primary}99` }}>
+            <Image source={require('@/assets/images/logo-icon.png')} style={{ width: 46, height: 46, tintColor: '#fff' }} resizeMode="contain" />
+          </Animated.View>
+          {tiles.map((tile) => <FloatingTile key={tile.label} tile={tile} dark={t.dark} />)}
         </View>
-    );
-};
+      </View>
 
-export default IntroScreen;
+      <View style={{ paddingHorizontal: 24, paddingBottom: insets.bottom + 18, gap: 22 }}>
+        <Animated.View entering={FadeInDown.delay(250).springify().damping(18)} style={{ gap: 12 }}>
+          <Text style={{ color: t.text, fontSize: 38, fontWeight: '800', letterSpacing: -1.2, lineHeight: 42 }}>Everything you pay for. One tap.</Text>
+          <Text style={{ color: t.muted, fontSize: 17, lineHeight: 25 }}>Airtime, data, electricity, TV and more, delivered in seconds and refunded automatically if anything fails.</Text>
+        </Animated.View>
+
+        <Animated.View entering={FadeInDown.delay(380).springify().damping(18)} style={{ gap: 12 }}>
+          <Button label="Get started" onPress={() => go('/auth/register')} />
+          <Tap haptic="selection" onPress={() => go('/auth/login')} wrapStyle={{ alignSelf: 'center' }} style={{ paddingVertical: 8, paddingHorizontal: 16 }}>
+            <Text style={{ color: t.muted, fontSize: 16 }}>Already have an account? <Text style={{ color: t.primary, fontWeight: '700' }}>Sign in</Text></Text>
+          </Tap>
+        </Animated.View>
+      </View>
+    </View>
+  )
+}

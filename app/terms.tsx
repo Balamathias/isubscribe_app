@@ -181,7 +181,7 @@ We aim to respond to all inquiries within 24 hours.`
 
           {/* Important Notice */}
           <Animated.View entering={FadeIn.delay(300)} style={{ marginBottom: 24 }}>
-            <View className="bg-orange-500/10 border border-orange-500/20 rounded-xl p-4">
+            <View className="bg-orange-500/10   rounded-xl p-4">
               <View className="flex-row items-center mb-2">
                 <Ionicons name="warning" size={20} color="#f97316" />
                 <Text className="text-orange-600 dark:text-orange-400 font-semibold ml-2">
@@ -202,7 +202,7 @@ We aim to respond to all inquiries within 24 hours.`
               entering={FadeIn.delay(400 + index * 50)}
               style={{ marginBottom: 24 }}
             >
-              <View className="bg-secondary/80 rounded-xl p-4 border border-border">
+              <View className="bg-secondary/80 rounded-xl p-4  ">
                 <Text className="text-foreground font-bold text-base mb-3">
                   {index + 1}. {section.title}
                 </Text>
@@ -215,7 +215,7 @@ We aim to respond to all inquiries within 24 hours.`
 
           {/* Agreement Confirmation */}
           <Animated.View entering={FadeIn.delay(1000)} style={{ marginBottom: 24 }}>
-            <View className="bg-green-500/10 border border-border rounded-xl p-4">
+            <View className="bg-green-500/10   rounded-xl p-4">
               <View className="flex-row items-center mb-2">
                 <Ionicons name="checkmark-circle" size={20} color="#22c55e" />
                 <Text className="text-green-600 dark:text-green-400 font-semibold ml-2">

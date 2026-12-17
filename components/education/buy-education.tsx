@@ -11,7 +11,7 @@ import {
 } from '@/services/api-hooks';
 import { formatNigerianNaira } from '@/utils/format-naira';
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
+import { LinearGradient } from '@/components/ui/solid-gradient';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -280,7 +280,7 @@ const BuyEducationScreen = () => {
           {/* Wallet Balance */}
           <Animated.View
             entering={FadeInLeft.delay(100).duration(400)}
-            className="flex-1 p-4 rounded-2xl bg-card border border-border/30"
+            className="flex-1 p-4 rounded-2xl bg-secondary  "
           >
             <View className="flex-row items-center">
               <View className="w-10 h-10 rounded-xl bg-blue-500/10 items-center justify-center">
@@ -298,7 +298,7 @@ const BuyEducationScreen = () => {
           {/* Data Bonus */}
           <Animated.View
             entering={FadeInRight.delay(150).duration(400)}
-            className="flex-1 p-4 rounded-2xl bg-card border border-border/30"
+            className="flex-1 p-4 rounded-2xl bg-secondary  "
           >
             <View className="flex-row items-center">
               <View className="w-10 h-10 rounded-xl bg-emerald-500/10 items-center justify-center">
@@ -317,7 +317,7 @@ const BuyEducationScreen = () => {
         {/* Service Type Tabs */}
         <Animated.View
           entering={FadeInDown.delay(200).duration(400)}
-          className="mx-4 mt-4 p-5 rounded-2xl bg-card border border-border/30"
+          className="mx-4 mt-4 p-5 rounded-2xl bg-secondary  "
         >
           <View className="flex-row items-center mb-4">
             <Ionicons name="school" size={18} color="#3b82f6" />
@@ -333,7 +333,7 @@ const BuyEducationScreen = () => {
         {/* Service Selection */}
         <Animated.View
           entering={FadeInDown.delay(250).duration(400)}
-          className="mx-4 mt-4 p-5 rounded-2xl bg-card border border-border/30"
+          className="mx-4 mt-4 p-5 rounded-2xl bg-secondary  "
         >
           <Text className="text-base font-bold text-foreground mb-4">Choose Service</Text>
           <ServiceSelector
@@ -350,7 +350,7 @@ const BuyEducationScreen = () => {
             entering={FadeIn.duration(300)}
             exiting={FadeOut.duration(200)}
             layout={Layout.springify()}
-            className="mx-4 mt-4 p-5 rounded-2xl bg-card border border-border/30"
+            className="mx-4 mt-4 p-5 rounded-2xl bg-secondary  "
           >
             {/* Quantity Selector */}
             <View className="items-center mb-4">
@@ -379,7 +379,7 @@ const BuyEducationScreen = () => {
                     placeholderTextColor={appColors.mutedForeground}
                     autoCapitalize="characters"
                     maxLength={20}
-                    className={`bg-secondary/50 border rounded-xl pl-12 pr-12 py-4 text-base font-mono text-foreground ${verificationData ? 'border-emerald-500/30 bg-emerald-500/5' : 'border-border'
+                    className={`bg-secondary/50  rounded-xl pl-12 pr-12 py-4 text-base font-mono text-foreground ${verificationData ? ' bg-emerald-500/5' : ''
                       }`}
                   />
                   {isVerifying && (
@@ -419,7 +419,7 @@ const BuyEducationScreen = () => {
                   placeholderTextColor={appColors.mutedForeground}
                   keyboardType="phone-pad"
                   maxLength={14}
-                  className="bg-secondary/50 border border-border rounded-xl pl-12 pr-4 py-4 text-base text-foreground"
+                  className="bg-secondary/50   rounded-xl pl-12 pr-4 py-4 text-base text-foreground"
                 />
               </View>
             </View>

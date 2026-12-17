@@ -1,6 +1,6 @@
 import { useSession } from '@/components/session-context';
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
+import { LinearGradient } from '@/components/ui/solid-gradient';
 import { router } from 'expo-router';
 import React, { useEffect, useRef } from 'react';
 import {
@@ -360,7 +360,6 @@ const IntroScreen = () => {
                                 backgroundColor: isDark
                                     ? 'rgba(123, 47, 242, 0.15)'
                                     : 'rgba(123, 47, 242, 0.1)',
-                                borderWidth: 1,
                                 borderColor: isDark
                                     ? 'rgba(123, 47, 242, 0.3)'
                                     : 'rgba(123, 47, 242, 0.2)',
@@ -399,7 +398,6 @@ const IntroScreen = () => {
                                 backgroundColor: isDark
                                     ? 'rgba(255,255,255,0.03)'
                                     : 'rgba(255,255,255,0.8)',
-                                borderWidth: 1,
                                 borderColor: isDark
                                     ? 'rgba(255,255,255,0.08)'
                                     : 'rgba(123, 47, 242, 0.1)',

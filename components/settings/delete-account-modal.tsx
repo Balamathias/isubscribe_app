@@ -253,8 +253,6 @@ const DeleteAccountModal: React.FC<DeleteAccountModalProps> = ({
                     className="rounded-2xl p-5 mb-6"
                     style={{
                       backgroundColor: isDark ? 'rgba(220,38,38,0.06)' : 'rgba(220,38,38,0.04)',
-                      borderWidth: 1,
-                      borderColor: 'rgba(220,38,38,0.15)',
                     }}
                   >
                     <Text
@@ -363,7 +361,6 @@ const DeleteAccountModal: React.FC<DeleteAccountModalProps> = ({
                       className="rounded-xl px-4 py-4 text-center text-lg font-bold tracking-widest"
                       style={{
                         backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.03)',
-                        borderWidth: 2,
                         borderColor:
                           confirmText === 'DELETE'
                             ? '#22c55e'

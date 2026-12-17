@@ -2,7 +2,7 @@ import { useThemedColors } from '@/hooks/useThemedColors';
 import { TVProviders } from '@/types/utils';
 import { Ionicons } from '@expo/vector-icons';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { LinearGradient } from 'expo-linear-gradient';
+import { LinearGradient } from '@/components/ui/solid-gradient';
 import React, { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import {
@@ -108,7 +108,7 @@ const BuyTvCableScreen = () => {
         />
 
         {/* Decoder Number */}
-        <View className="bg-card rounded-2xl p-5 mb-4 shadow-sm border border-border/20">
+        <View className="bg-secondary rounded-2xl p-5 mb-4 shadow-sm  ">
           <View className="flex-row items-center mb-3">
             <Ionicons name="hardware-chip" size={18} color={colors.primary} />
             <Text className="text-base font-semibold text-foreground ml-2">Decoder Information</Text>
@@ -122,7 +122,7 @@ const BuyTvCableScreen = () => {
                 value={value}
                 onChangeText={onChange}
                 placeholderTextColor={colors.mutedForeground}
-                className="bg-input border border-border rounded-xl px-4 py-4 text-base text-foreground font-medium"
+                className="bg-input   rounded-xl px-4 py-4 text-base text-foreground font-medium"
                 keyboardType="numeric"
               />
             )}
@@ -136,7 +136,7 @@ const BuyTvCableScreen = () => {
         </View>
 
         {/* Phone Number */}
-        <View className="bg-card rounded-2xl p-5 mb-4 shadow-sm border border-border/20">
+        <View className="bg-secondary rounded-2xl p-5 mb-4 shadow-sm  ">
           <View className="flex-row items-center mb-3">
             <Ionicons name="call" size={18} color={colors.primary} />
             <Text className="text-base font-semibold text-foreground ml-2">Contact Information</Text>
@@ -151,7 +151,7 @@ const BuyTvCableScreen = () => {
                 onChangeText={onChange}
                 keyboardType="phone-pad"
                 placeholderTextColor={colors.mutedForeground}
-                className="bg-input border border-border rounded-xl px-4 py-4 text-base text-foreground font-medium"
+                className="bg-input   rounded-xl px-4 py-4 text-base text-foreground font-medium"
               />
             )}
           />
@@ -164,7 +164,7 @@ const BuyTvCableScreen = () => {
         </View>
 
         {/* Subscription Plan */}
-        <View className="bg-card rounded-2xl p-5 mb-6 shadow-sm border border-border/20">
+        <View className="bg-secondary rounded-2xl p-5 mb-6 shadow-sm  ">
           <View className="flex-row items-center mb-4">
             <Ionicons name="list" size={18} color={colors.primary} />
             <Text className="text-base font-semibold text-foreground ml-2">Subscription Plan</Text>
@@ -177,7 +177,7 @@ const BuyTvCableScreen = () => {
           />
           
           {selectedPlan && (
-            <View className="mt-4 bg-gradient-to-r from-primary/5 to-purple-500/5 rounded-xl p-4 border border-primary/20">
+            <View className="mt-4 bg-gradient-to-r from-primary/5 to-purple-500/5 rounded-xl p-4  ">
               <Text className="text-sm font-semibold text-foreground mb-3">Plan Details</Text>
               <View className="space-y-2">
                 <View className="flex-row justify-between items-center">

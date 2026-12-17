@@ -77,7 +77,7 @@ const UpdateModal: React.FC<UpdateModalProps> = ({
           </Text>
         </View>
 
-        <View className="bg-card border border-border/20 rounded-2xl p-4 mb-6">
+        <View className="bg-secondary   rounded-2xl p-4 mb-6">
           <View className="flex-row items-start mb-2">
             <Ionicons 
               name="information-circle-outline" 
@@ -140,7 +140,7 @@ const UpdateModal: React.FC<UpdateModalProps> = ({
 
           <TouchableOpacity
             onPress={handleRemindLater}
-            className="border border-border rounded-2xl py-4 px-6"
+            className="  rounded-2xl py-4 px-6"
             activeOpacity={0.7}
           >
             <View className="flex-row items-center justify-center">

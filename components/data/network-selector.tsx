@@ -58,8 +58,6 @@ const NetworkItem: React.FC<{
               : isDark
                 ? 'rgba(255,255,255,0.04)'
                 : '#f8f8f8',
-            borderWidth: isSelected ? 0 : 1,
-            borderColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
           },
         ]}
       >
@@ -148,9 +146,7 @@ const NetworkSelector: React.FC<NetworkSelectorProps> = ({
     <View
       className="w-full rounded-2xl p-4"
       style={{
-        backgroundColor: isDark ? 'rgba(255,255,255,0.02)' : '#fff',
-        borderWidth: 1,
-        borderColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
+        backgroundColor: 'transparent',
       }}
     >
       {/* Header */}

@@ -51,7 +51,7 @@ const ServiceCard: React.FC<{
         onPressIn={handlePressIn}
         onPressOut={handlePressOut}
         activeOpacity={0.7}
-        className={`p-4 rounded-xl border ${
+        className={`p-4 rounded-xl  ${
           isSelected
             ? 'bg-blue-500/10 border-blue-500'
             : 'bg-secondary/30 border-border/40'
@@ -92,7 +92,7 @@ const LoadingSkeleton: React.FC = () => {
       {[1, 2, 3].map((i) => (
         <View
           key={i}
-          className="p-4 rounded-xl bg-secondary/30 border border-border/20"
+          className="p-4 rounded-xl bg-secondary/30  "
         >
           <View className="flex-row items-center justify-between">
             <View className="flex-1 mr-3">

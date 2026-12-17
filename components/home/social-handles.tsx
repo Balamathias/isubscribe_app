@@ -103,7 +103,6 @@ const SocialHandles = () => {
               className="w-14 h-14 rounded-2xl items-center justify-center"
               style={{
                 backgroundColor: isDark ? link.bgColor : link.bgColor,
-                borderWidth: 1,
                 borderColor: isDark
                   ? 'rgba(255,255,255,0.05)'
                   : 'rgba(0,0,0,0.03)',

@@ -103,7 +103,7 @@ const Accounts = () => {
 
           {/* Generate Additional Account Option */}
           {(hasPalmPayAccount || hasReservedAccount) && !(hasPalmPayAccount && hasReservedAccount) && (
-            <View className="mt-8 p-4 bg-card border border-border/20 rounded-xl shadow-sm">
+            <View className="mt-8 p-4 bg-secondary   rounded-xl shadow-sm">
               <View className="flex-row items-center justify-between">
                 <View className="flex-1 mr-4">
                   <Text className="text-foreground font-semibold text-lg mb-1">

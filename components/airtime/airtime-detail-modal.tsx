@@ -7,7 +7,7 @@ import { formatDataAmount } from '@/utils';
 import { formatNigerianNaira } from '@/utils/format-naira';
 import { Ionicons } from '@expo/vector-icons';
 import { useQueryClient } from '@tanstack/react-query';
-import { LinearGradient } from 'expo-linear-gradient';
+import { LinearGradient } from '@/components/ui/solid-gradient';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { Image, Text, TouchableOpacity, useColorScheme, View } from 'react-native';
@@ -155,7 +155,6 @@ const AirtimeDetailsModal: React.FC<AirtimeDetailsModalProps> = ({
             className="rounded-2xl p-4 mb-4"
             style={{
               backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.02)',
-              borderWidth: 1,
               borderColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
             }}
           >
@@ -230,7 +229,6 @@ const AirtimeDetailsModal: React.FC<AirtimeDetailsModalProps> = ({
                 : isDark
                   ? 'rgba(255,255,255,0.03)'
                   : 'rgba(0,0,0,0.02)',
-              borderWidth: 1,
               borderColor: insufficientFunds
                 ? 'rgba(239,68,68,0.2)'
                 : colors.primary + '40',

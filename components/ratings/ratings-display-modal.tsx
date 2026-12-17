@@ -99,7 +99,7 @@ const RatingCard = ({ item, index }: { item: Tables<'ratings'> & { profile: Tabl
           </View>
         )}
 
-        <View className="flex-row items-center justify-between mt-3 border-t border-input" />
+        <View className="flex-row items-center justify-between mt-3  " />
       </View>
     </Animated.View>
   );

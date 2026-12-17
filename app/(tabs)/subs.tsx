@@ -161,11 +161,9 @@ const Subs = () => {
                   activeOpacity={0.85}
                   onPress={() => router.push(service.href as any)}
                   style={{
-                    backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : '#fff',
+                    backgroundColor: isDark ? 'rgba(255,255,255,0.07)' : 'rgba(15,23,42,0.04)',
                     borderRadius: 24,
                     padding: 20,
-                    borderWidth: 1,
-                    borderColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
                   }}
                 >
                   {/* Badge */}
@@ -242,8 +240,6 @@ const Subs = () => {
           className="mt-4 rounded-2xl p-5 flex-row items-center"
           style={{
             backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.02)',
-            borderWidth: 1,
-            borderColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
           }}
         >
           <View

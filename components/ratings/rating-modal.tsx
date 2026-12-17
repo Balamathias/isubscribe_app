@@ -2,7 +2,7 @@ import { COLORS } from '@/constants/colors';
 import { QUERY_KEYS, useCreateRating } from '@/services/api-hooks';
 import { Ionicons } from '@expo/vector-icons';
 import { useQueryClient } from '@tanstack/react-query';
-import { LinearGradient } from 'expo-linear-gradient';
+import { LinearGradient } from '@/components/ui/solid-gradient';
 import React, { useState } from 'react';
 import {
   ActivityIndicator,
@@ -201,7 +201,6 @@ const RatingModal: React.FC<RatingModalProps> = ({
           className="rounded-2xl p-5 mb-5 items-center"
           style={{
             backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.02)',
-            borderWidth: 1,
             borderColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
           }}
         >
@@ -243,7 +242,6 @@ const RatingModal: React.FC<RatingModalProps> = ({
             className="rounded-2xl overflow-hidden"
             style={{
               backgroundColor: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.03)',
-              borderWidth: 1,
               borderColor: comment.length > 0
                 ? colors.primary + '50'
                 : isDark

@@ -70,8 +70,6 @@ const AnimatedDot = ({
           borderRadius: 8,
           marginHorizontal: 8,
           backgroundColor: getColor(),
-          borderWidth: filled || error || success ? 0 : 1,
-          borderColor: isDark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.1)',
         },
       ]}
     />

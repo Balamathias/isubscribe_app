@@ -43,7 +43,7 @@ const TvPlanSelector: React.FC<Props> = ({ selectedProviderId, plans, selectedPl
       <TouchableOpacity
         onPress={() => setModalVisible(true)}
         activeOpacity={0.7}
-        className="bg-input border border-border rounded-xl p-4 flex-row justify-between items-center"
+        className="bg-input   rounded-xl p-4 flex-row justify-between items-center"
       >
         <View className="flex-1">
           <Text className="text-base font-medium text-foreground">
@@ -70,7 +70,7 @@ const TvPlanSelector: React.FC<Props> = ({ selectedProviderId, plans, selectedPl
       >
         <View className="flex-1 bg-black/60 justify-end">
           <SafeAreaView className="bg-card rounded-t-3xl max-h-[85%] shadow-2xl">
-            <View className="p-6 border-b border-border/30">
+            <View className="p-6  ">
               <View className="flex-row items-center justify-between">
                 <View>
                   <Text className="text-xl font-bold text-foreground">Select Subscription Plan</Text>
@@ -83,7 +83,7 @@ const TvPlanSelector: React.FC<Props> = ({ selectedProviderId, plans, selectedPl
                 </TouchableOpacity>
               </View>
               
-              <View className="flex-row items-center bg-input border border-border rounded-xl px-4 py-3 mt-4">
+              <View className="flex-row items-center bg-input   rounded-xl px-4 py-3 mt-4">
                 <Ionicons name="search" size={18} color={colors.mutedForeground} />
                 <TextInput
                   placeholder="Search subscription plans..."
@@ -109,7 +109,7 @@ const TvPlanSelector: React.FC<Props> = ({ selectedProviderId, plans, selectedPl
                 <TouchableOpacity
                   onPress={() => handleSelect(item)}
                   activeOpacity={0.7}
-                  className="flex-row items-center justify-between p-4 mb-3 bg-background rounded-xl border border-border/30"
+                  className="flex-row items-center justify-between p-4 mb-3 bg-background rounded-xl  "
                 >
                   <View className="flex-1">
                     <Text className="text-base font-semibold text-foreground">{item.name}</Text>
@@ -123,7 +123,7 @@ const TvPlanSelector: React.FC<Props> = ({ selectedProviderId, plans, selectedPl
                     )}
                   </View>
                   
-                  <View className={`w-6 h-6 rounded-full border-2 items-center justify-center ${
+                  <View className={`w-6 h-6 rounded-full  items-center justify-center ${
                     selectedPlan?.variation_code === item.variation_code
                       ? 'border-primary bg-primary'
                       : 'border-border'

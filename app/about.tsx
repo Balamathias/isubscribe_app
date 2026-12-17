@@ -65,7 +65,7 @@ const AboutScreen = () => {
 
           {/* Mission */}
           <Animated.View entering={FadeInDown.duration(600).delay(200)} style={{ marginBottom: 32 }}>
-            <View className="bg-secondary/70 rounded-xl p-4 border border-border">
+            <View className="bg-secondary/70 rounded-xl p-4  ">
               <Text className="text-foreground font-bold text-lg mb-2">Our Mission</Text>
               <Text className="text-muted-foreground text-sm leading-6">
                 To simplify digital transactions and bill payments for Nigerians by providing a secure, 
@@ -81,7 +81,7 @@ const AboutScreen = () => {
               {features.map((feature, index) => (
                 <View
                   key={feature.title}
-                  className="bg-secondary/70 rounded-xl p-4 border border-border w-[48%] mb-3 items-center"
+                  className="bg-secondary/70 rounded-xl p-4   w-[48%] mb-3 items-center"
                 >
                   <View className="bg-primary/10 rounded-full p-3 mb-2">
                     <Ionicons name={feature.icon as any} size={24} color={colors.primary} />
@@ -119,7 +119,7 @@ const AboutScreen = () => {
 
           {/* Contact */}
           <Animated.View entering={FadeInDown.duration(600).delay(800)} style={{ marginBottom: 32 }}>
-            <View className="bg-secondary/70 rounded-xl p-4 border border-border">
+            <View className="bg-secondary/70 rounded-xl p-4  ">
               <Text className="text-foreground font-bold text-lg mb-3">Get in Touch</Text>
               <Text className="text-muted-foreground text-sm mb-2">📧 hello@isubscribe.ng</Text>
               <Text className="text-muted-foreground text-sm mb-2">📞 +234 704 959 7498</Text>

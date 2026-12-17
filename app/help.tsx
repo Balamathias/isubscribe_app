@@ -44,7 +44,7 @@ const HelpScreen = () => {
         <View className="gap-4">
           <Animated.View entering={FadeIn.delay(300)}>
             <TouchableOpacity 
-              className="bg-card rounded-2xl p-4 flex-row items-center justify-between shadow-sm border border-border"
+              className="bg-secondary rounded-2xl p-4 flex-row items-center justify-between shadow-sm  "
               onPress={handleFAQPress}
             >
               <View className="flex-row items-center flex-1">
@@ -64,7 +64,7 @@ const HelpScreen = () => {
 
           <Animated.View entering={FadeIn.delay(400)}>
             <TouchableOpacity 
-              className="bg-card rounded-2xl p-4 flex-row items-center justify-between shadow-sm border border-border"
+              className="bg-secondary rounded-2xl p-4 flex-row items-center justify-between shadow-sm  "
               onPress={handleWhatsAppPress}
             >
               <View className="flex-row items-center flex-1">
@@ -84,7 +84,7 @@ const HelpScreen = () => {
 
           <Animated.View entering={FadeIn.delay(500)}>
             <TouchableOpacity 
-              className="bg-card rounded-2xl p-4 flex-row items-center justify-between shadow-sm border border-border"
+              className="bg-secondary rounded-2xl p-4 flex-row items-center justify-between shadow-sm  "
               onPress={handleEmailPress}
             >
               <View className="flex-row items-center flex-1">

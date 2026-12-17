@@ -6,7 +6,7 @@ import { useUpdateProfile } from '@/services/api-hooks';
 import { Tables } from '@/types/database';
 import { Ionicons } from '@expo/vector-icons';
 import { useQueryClient } from '@tanstack/react-query';
-import { LinearGradient } from 'expo-linear-gradient';
+import { LinearGradient } from '@/components/ui/solid-gradient';
 import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -203,7 +203,6 @@ const ProfileUpdateScreen = () => {
         className="rounded-xl overflow-hidden"
         style={{
           backgroundColor: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.03)',
-          borderWidth: 1,
           borderColor: errors[field]
             ? '#ef4444'
             : isDark
@@ -258,7 +257,6 @@ const ProfileUpdateScreen = () => {
               <View
                 className="w-24 h-24 rounded-full overflow-hidden"
                 style={{
-                  borderWidth: 3,
                   borderColor: colors.primary + '30',
                 }}
               >
@@ -289,7 +287,6 @@ const ProfileUpdateScreen = () => {
                 className="absolute bottom-0 right-0 w-8 h-8 rounded-full items-center justify-center"
                 style={{
                   backgroundColor: colors.primary,
-                  borderWidth: 2,
                   borderColor: isDark ? '#1a1a1a' : '#fff',
                 }}
               >
@@ -309,8 +306,7 @@ const ProfileUpdateScreen = () => {
           <View
             className="rounded-2xl p-4 mb-4"
             style={{
-              backgroundColor: isDark ? 'rgba(255,255,255,0.02)' : '#fff',
-              borderWidth: 1,
+              backgroundColor: isDark ? 'rgba(255,255,255,0.07)' : 'rgba(15,23,42,0.04)',
               borderColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
             }}
           >
@@ -332,8 +328,7 @@ const ProfileUpdateScreen = () => {
           <View
             className="rounded-2xl p-4 mb-4"
             style={{
-              backgroundColor: isDark ? 'rgba(255,255,255,0.02)' : '#fff',
-              borderWidth: 1,
+              backgroundColor: isDark ? 'rgba(255,255,255,0.07)' : 'rgba(15,23,42,0.04)',
               borderColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
             }}
           >

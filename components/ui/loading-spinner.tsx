@@ -6,7 +6,7 @@ import {
   Dimensions,
   StyleSheet,
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
+import { LinearGradient } from '@/components/ui/solid-gradient';
 import { EvilIcons, Ionicons } from '@expo/vector-icons';
 
 interface Props {

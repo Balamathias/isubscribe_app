@@ -2,7 +2,7 @@ import { COLORS } from '@/constants/colors';
 import { formatNigerianNaira } from '@/utils/format-naira';
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
-import { LinearGradient } from 'expo-linear-gradient';
+import { LinearGradient } from '@/components/ui/solid-gradient';
 import React, { useState } from 'react';
 import { ScrollView, Text, TouchableOpacity, useColorScheme, View } from 'react-native';
 import Animated, {
@@ -157,8 +157,6 @@ const StatusModal: React.FC<StatusModalProps> = ({
                 className="w-full rounded-2xl p-4 mb-4"
                 style={{
                   backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.02)',
-                  borderWidth: 1,
-                  borderColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
                 }}
               >
                 {/* Amount */}
@@ -264,8 +262,6 @@ const StatusModal: React.FC<StatusModalProps> = ({
                 className="w-full rounded-2xl p-4 mb-4"
                 style={{
                   backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.02)',
-                  borderWidth: 1,
-                  borderColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
                 }}
               >
                 <View className="flex-row items-center mb-3">
@@ -302,8 +298,6 @@ const StatusModal: React.FC<StatusModalProps> = ({
                 className="w-full rounded-2xl p-4 mb-4"
                 style={{
                   backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.02)',
-                  borderWidth: 1,
-                  borderColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
                 }}
               >
                 <View className="flex-row items-center mb-3">

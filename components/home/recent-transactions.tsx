@@ -15,7 +15,7 @@ import Animated, {
 import { Tap } from '@/components/ui/tap';
 import { tintBg, useTokens } from '@/hooks/useTokens';
 import { useSession } from '../session-context';
-import { LinearGradient } from 'expo-linear-gradient';
+import { LinearGradient } from '@/components/ui/solid-gradient';
 import { COLORS } from '@/constants/colors';
 
 interface TransactionItemProps {

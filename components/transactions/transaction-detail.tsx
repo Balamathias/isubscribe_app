@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { format } from 'date-fns';
 import * as Clipboard from 'expo-clipboard';
 import * as FileSystem from 'expo-file-system';
-import { LinearGradient } from 'expo-linear-gradient';
+import { LinearGradient } from '@/components/ui/solid-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useRef, useState } from 'react';
 import {
@@ -244,9 +244,7 @@ const TransactionDetail = () => {
           <View
             className="rounded-3xl p-10 items-center"
             style={{
-              backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : '#fff',
-              borderWidth: 1,
-              borderColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
+              backgroundColor: isDark ? 'rgba(255,255,255,0.07)' : 'rgba(15,23,42,0.04)',
             }}
           >
             <ActivityIndicator size="large" color={colors.primary} />
@@ -271,9 +269,7 @@ const TransactionDetail = () => {
           <View
             className="rounded-3xl p-10 items-center"
             style={{
-              backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : '#fff',
-              borderWidth: 1,
-              borderColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
+              backgroundColor: isDark ? 'rgba(255,255,255,0.07)' : 'rgba(15,23,42,0.04)',
             }}
           >
             <View
@@ -324,9 +320,7 @@ const TransactionDetail = () => {
           <View
             className="rounded-3xl overflow-hidden mb-5"
             style={{
-              backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : '#fff',
-              borderWidth: 1,
-              borderColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
+              backgroundColor: isDark ? 'rgba(255,255,255,0.07)' : 'rgba(15,23,42,0.04)',
             }}
           >
             {/* Status Gradient Header */}
@@ -396,9 +390,7 @@ const TransactionDetail = () => {
           <View
             className="rounded-3xl p-5 mb-4"
             style={{
-              backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : '#fff',
-              borderWidth: 1,
-              borderColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
+              backgroundColor: isDark ? 'rgba(255,255,255,0.07)' : 'rgba(15,23,42,0.04)',
             }}
           >
             <View className="flex-row items-center mb-4">
@@ -455,9 +447,7 @@ const TransactionDetail = () => {
             <View
               className="rounded-3xl p-5 mb-4"
               style={{
-                backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : '#fff',
-                borderWidth: 1,
-                borderColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
+                backgroundColor: isDark ? 'rgba(255,255,255,0.07)' : 'rgba(15,23,42,0.04)',
               }}
             >
               <View className="flex-row items-center mb-4">
@@ -550,8 +540,6 @@ const TransactionDetail = () => {
                   className="rounded-2xl p-4 mt-4"
                   style={{
                     backgroundColor: isDark ? 'rgba(245,158,11,0.08)' : 'rgba(245,158,11,0.06)',
-                    borderWidth: 1,
-                    borderColor: 'rgba(245,158,11,0.2)',
                   }}
                 >
                   <View className="flex-row items-center justify-between mb-2">
@@ -591,9 +579,7 @@ const TransactionDetail = () => {
             <View
               className="rounded-3xl p-5 mb-4"
               style={{
-                backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : '#fff',
-                borderWidth: 1,
-                borderColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
+                backgroundColor: isDark ? 'rgba(255,255,255,0.07)' : 'rgba(15,23,42,0.04)',
               }}
             >
               <View className="flex-row items-center mb-3">
@@ -620,9 +606,7 @@ const TransactionDetail = () => {
             <View
               className="rounded-3xl p-5 mb-4"
               style={{
-                backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : '#fff',
-                borderWidth: 1,
-                borderColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
+                backgroundColor: isDark ? 'rgba(255,255,255,0.07)' : 'rgba(15,23,42,0.04)',
               }}
             >
               <View className="flex-row items-center mb-5">
@@ -657,8 +641,6 @@ const TransactionDetail = () => {
                       className="rounded-2xl p-4 mb-2 flex-row justify-between items-center"
                       style={{
                         backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.02)',
-                        borderWidth: 1,
-                        borderColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
                       }}
                     >
                       <View>
@@ -698,8 +680,6 @@ const TransactionDetail = () => {
                       className="rounded-2xl p-4 mb-2"
                       style={{
                         backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.02)',
-                        borderWidth: 1,
-                        borderColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
                       }}
                     >
                       <Text className="font-semibold text-sm mb-3" style={{ color: isDark ? '#fff' : '#111' }}>

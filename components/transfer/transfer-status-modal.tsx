@@ -1,7 +1,7 @@
 import { COLORS } from '@/constants/colors';
 import { formatNigerianNaira } from '@/utils/format-naira';
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
+import { LinearGradient } from '@/components/ui/solid-gradient';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { Clipboard, ScrollView, Text, TouchableOpacity, useColorScheme, View } from 'react-native';
@@ -155,7 +155,7 @@ const TransferStatusModal: React.FC<TransferStatusModalProps> = ({
                 <TouchableOpacity
                   onPress={copyTransactionId}
                   activeOpacity={0.7}
-                  className="mx-4 p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30"
+                  className="mx-4 p-4 rounded-2xl bg-emerald-500/10  "
                 >
                   <View className="flex-row items-center justify-between">
                     <View className="flex-1">
@@ -218,7 +218,7 @@ const TransferStatusModal: React.FC<TransferStatusModalProps> = ({
 
                 {/* New Balance */}
                 {balanceAfter !== undefined && status === 'success' && (
-                  <View className="bg-blue-500/10 rounded-xl p-3 border border-blue-500/20">
+                  <View className="bg-blue-500/10 rounded-xl p-3  ">
                     <View className="flex-row items-center justify-between">
                       <View className="flex-row items-center">
                         <Ionicons name="wallet" size={16} color="#3b82f6" />
@@ -258,7 +258,7 @@ const TransferStatusModal: React.FC<TransferStatusModalProps> = ({
                     )}
 
                     <TouchableOpacity
-                      className="w-full rounded-xl py-4 border border-border/40 bg-transparent"
+                      className="w-full rounded-xl py-4   bg-transparent"
                       onPress={handleRateExperience}
                       activeOpacity={0.7}
                     >

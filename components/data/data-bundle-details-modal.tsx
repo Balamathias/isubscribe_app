@@ -7,7 +7,7 @@ import { QUERY_KEYS, useProcessTransaction, useVerifyPin } from '@/services/api-
 import { formatNigerianNaira } from '@/utils/format-naira';
 import { Ionicons } from '@expo/vector-icons';
 import { useQueryClient } from '@tanstack/react-query';
-import { LinearGradient } from 'expo-linear-gradient';
+import { LinearGradient } from '@/components/ui/solid-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import React, { useState } from 'react';
 import { Alert, Image, Text, TouchableOpacity, useColorScheme, View } from 'react-native';
@@ -174,8 +174,6 @@ const DataBundleDetailsModal: React.FC<DataBundleDetailsModalProps> = ({
             className="rounded-xl px-3 py-2 mb-3"
             style={{
               backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.02)',
-              borderWidth: 1,
-              borderColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
             }}
           >
             <View className="flex-row justify-between items-center py-2">
@@ -232,7 +230,6 @@ const DataBundleDetailsModal: React.FC<DataBundleDetailsModalProps> = ({
                   (walletBalance?.balance || 0) < selectedBundleDetails?.price
                     ? 'rgba(239,68,68,0.08)'
                     : isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.02)',
-                borderWidth: 1.5,
                 borderColor:
                   selectedPaymentMethod === 'wallet'
                     ? colors.primary
@@ -274,7 +271,6 @@ const DataBundleDetailsModal: React.FC<DataBundleDetailsModalProps> = ({
                     (walletBalance?.cashback_balance || 0) < selectedBundleDetails?.price
                       ? 'rgba(239,68,68,0.08)'
                       : isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.02)',
-                  borderWidth: 1.5,
                   borderColor:
                     selectedPaymentMethod === 'cashback'
                       ? '#22c55e'

@@ -124,9 +124,7 @@ const BuyDataScreen = () => {
         <View
           className="rounded-2xl p-4 mb-4"
           style={{
-            backgroundColor: isDark ? 'rgba(255,255,255,0.02)' : '#fff',
-            borderWidth: 1,
-            borderColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
+            backgroundColor: 'transparent',
           }}
         >
           <Controller
@@ -174,9 +172,7 @@ const BuyDataScreen = () => {
           <View
             className="rounded-2xl p-4"
             style={{
-              backgroundColor: isDark ? 'rgba(255,255,255,0.02)' : '#fff',
-              borderWidth: 1,
-              borderColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
+              backgroundColor: 'transparent',
             }}
           >
             {!bundles || bundles.length === 0 ? (

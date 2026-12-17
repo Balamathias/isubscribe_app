@@ -46,7 +46,7 @@ const TransactionAnalytics = () => {
     const maxValue = Math.max(...analytics.monthly_trend.map(m => m.value), 1000);
 
     return (
-        <View className="bg-card mb-6 rounded-2xl p-4 shadow-sm border border-border">
+        <View className="bg-secondary mb-6 rounded-2xl p-4 shadow-sm  ">
             <View className="flex-row justify-between items-center mb-4">
                 <View>
                     <Text className="text-sm text-muted-foreground font-medium">Total Spent</Text>

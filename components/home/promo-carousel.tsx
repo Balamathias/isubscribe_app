@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { useListPromoBanners, useGenerateWebAuthLink } from '@/services/api-hooks';
 import Carousel from 'react-native-reanimated-carousel';
-import { LinearGradient } from 'expo-linear-gradient';
+import { LinearGradient } from '@/components/ui/solid-gradient';
 import { PromoBanner } from '@/services/api';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS } from '@/constants/colors';
@@ -152,8 +152,6 @@ const PromoCarousel = () => {
                             className="flex-row items-center px-4 py-2 rounded-full"
                             style={{
                                 backgroundColor: 'rgba(255,255,255,0.2)',
-                                borderWidth: 1,
-                                borderColor: 'rgba(255,255,255,0.3)',
                             }}
                         >
                             {isProcessing ? (
@@ -341,7 +339,6 @@ const PromoCarousel = () => {
                             backgroundColor: isDark
                                 ? 'rgba(255,255,255,0.05)'
                                 : 'rgba(0,0,0,0.03)',
-                            borderWidth: 1,
                             borderColor: isDark
                                 ? 'rgba(255,255,255,0.08)'
                                 : 'rgba(0,0,0,0.05)',
@@ -376,7 +373,6 @@ const PromoCarousel = () => {
                             backgroundColor: isDark
                                 ? 'rgba(255,255,255,0.05)'
                                 : 'rgba(0,0,0,0.03)',
-                            borderWidth: 1,
                             borderColor: isDark
                                 ? 'rgba(255,255,255,0.08)'
                                 : 'rgba(0,0,0,0.05)',

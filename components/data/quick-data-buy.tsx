@@ -187,9 +187,7 @@ const QuickDataBuy = () => {
                             activeOpacity={0.85}
                             className="w-[155px] mr-3 rounded-2xl p-4"
                             style={{
-                                backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : '#fff',
-                                borderWidth: 1,
-                                borderColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
+                                backgroundColor: isDark ? 'rgba(255,255,255,0.07)' : 'rgba(15,23,42,0.04)',
                             }}
                         >
                             {/* Top Row - Logo & Network Badge */}
@@ -264,8 +262,6 @@ const QuickDataBuy = () => {
                             className="rounded-2xl p-4 mb-5"
                             style={{
                                 backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.02)',
-                                borderWidth: 1,
-                                borderColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
                             }}
                         >
                             {/* Network Row */}

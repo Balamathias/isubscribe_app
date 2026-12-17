@@ -6,7 +6,7 @@ import { TransferRecipient } from '@/services/api';
 import { QUERY_KEYS, useInitiateTransfer, useVerifyPin } from '@/services/api-hooks';
 import { formatNigerianNaira } from '@/utils/format-naira';
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
+import { LinearGradient } from '@/components/ui/solid-gradient';
 import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
@@ -287,7 +287,7 @@ const TransferConfirmModal: React.FC<TransferConfirmModalProps> = ({
                 )}
 
                 {/* Total */}
-                <View className="flex-row justify-between p-4 bg-primary/10 rounded-xl border border-primary/20">
+                <View className="flex-row justify-between p-4 bg-primary/10 rounded-xl  ">
                   <Text className="text-foreground font-bold">Total Amount</Text>
                   <Text className="text-primary font-bold text-lg">
                     {formatNigerianNaira(amount)}
@@ -297,7 +297,7 @@ const TransferConfirmModal: React.FC<TransferConfirmModalProps> = ({
             )}
 
             {/* Warning */}
-            <View className="flex-row items-start p-3 bg-amber-500/10 rounded-xl border border-amber-500/20">
+            <View className="flex-row items-start p-3 bg-amber-500/10 rounded-xl  ">
               <Ionicons name="warning" size={18} color="#f59e0b" />
               <Text className="text-amber-600 dark:text-amber-400 text-xs ml-2 flex-1">
                 This transfer is irreversible. Please confirm the recipient details before proceeding.
@@ -313,7 +313,7 @@ const TransferConfirmModal: React.FC<TransferConfirmModalProps> = ({
             <TouchableOpacity
               disabled={(walletBalance?.balance || 0) < amount}
               activeOpacity={0.7}
-              className={`rounded-xl p-4 flex-row justify-between items-center border ${
+              className={`rounded-xl p-4 flex-row justify-between items-center  ${
                 selectedPaymentMethod === 'wallet'
                   ? 'bg-primary/10 border-primary'
                   : 'bg-secondary/30 border-border/30'
@@ -347,7 +347,7 @@ const TransferConfirmModal: React.FC<TransferConfirmModalProps> = ({
                 <TouchableOpacity
                   disabled={(walletBalance?.cashback_balance || 0) < amount}
                   activeOpacity={0.7}
-                  className={`rounded-xl p-4 flex-row justify-between items-center border ${
+                  className={`rounded-xl p-4 flex-row justify-between items-center  ${
                     selectedPaymentMethod === 'cashback'
                       ? 'bg-emerald-500/10 border-emerald-500'
                       : 'bg-secondary/30 border-border/30'

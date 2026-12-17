@@ -48,7 +48,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-around',
     alignItems: 'center',
     borderTopWidth: 1,
-    borderColor: '#ddd',
     backgroundColor: '#fff',
   },
   tab: {

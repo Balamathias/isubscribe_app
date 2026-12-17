@@ -5,7 +5,7 @@ import { QUERY_KEYS, useProcessTransaction, useVerifyPin } from '@/services/api-
 import { formatNigerianNaira } from '@/utils/format-naira';
 import { Ionicons } from '@expo/vector-icons';
 import { useQueryClient } from '@tanstack/react-query';
-import { LinearGradient } from 'expo-linear-gradient';
+import { LinearGradient } from '@/components/ui/solid-gradient';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
 import { Alert, Image, ScrollView, Text, TouchableOpacity, useColorScheme, View } from 'react-native';
@@ -235,7 +235,7 @@ const ElectricityConfirmationModal: React.FC<ElectricityConfirmationModalProps> 
                 <Animated.View
                   entering={FadeIn.duration(200)}
                   exiting={FadeOut.duration(150)}
-                  className="px-4 pb-4 gap-y-3 border-t border-border/30 pt-3"
+                  className="px-4 pb-4 gap-y-3   pt-3"
                 >
                   {/* Provider */}
                   <View className="flex-row items-center gap-x-3">
@@ -337,7 +337,7 @@ const ElectricityConfirmationModal: React.FC<ElectricityConfirmationModalProps> 
                 disabled={(walletBalance?.balance || 0) < electricityData.totalAmount}
                 activeOpacity={0.7}
                 onPress={() => setSelectedPaymentMethod('wallet')}
-                className={`flex-row items-center gap-x-3 p-3 rounded-xl border ${
+                className={`flex-row items-center gap-x-3 p-3 rounded-xl  ${
                   selectedPaymentMethod === 'wallet'
                     ? 'border-primary bg-primary/5'
                     : 'border-border/50'
@@ -353,7 +353,7 @@ const ElectricityConfirmationModal: React.FC<ElectricityConfirmationModalProps> 
                     {(walletBalance?.balance || 0) < electricityData.totalAmount && ' • Insufficient'}
                   </Text>
                 </View>
-                <View className={`w-5 h-5 rounded-full border-2 items-center justify-center ${
+                <View className={`w-5 h-5 rounded-full  items-center justify-center ${
                   selectedPaymentMethod === 'wallet'
                     ? 'border-primary bg-primary'
                     : 'border-muted-foreground/30'
@@ -370,7 +370,7 @@ const ElectricityConfirmationModal: React.FC<ElectricityConfirmationModalProps> 
                   disabled={(walletBalance?.cashback_balance || 0) < electricityData.totalAmount}
                   activeOpacity={0.7}
                   onPress={() => setSelectedPaymentMethod('cashback')}
-                  className={`flex-row items-center gap-x-3 p-3 rounded-xl border ${
+                  className={`flex-row items-center gap-x-3 p-3 rounded-xl  ${
                     selectedPaymentMethod === 'cashback'
                       ? 'border-emerald-500 bg-emerald-500/5'
                       : 'border-border/50'
@@ -386,7 +386,7 @@ const ElectricityConfirmationModal: React.FC<ElectricityConfirmationModalProps> 
                       {(walletBalance?.cashback_balance || 0) < electricityData.totalAmount && ' • Insufficient'}
                     </Text>
                   </View>
-                  <View className={`w-5 h-5 rounded-full border-2 items-center justify-center ${
+                  <View className={`w-5 h-5 rounded-full  items-center justify-center ${
                     selectedPaymentMethod === 'cashback'
                       ? 'border-emerald-500 bg-emerald-500'
                       : 'border-muted-foreground/30'

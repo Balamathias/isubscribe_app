@@ -160,7 +160,7 @@ const FAQItem = React.memo(({ item, index, isExpanded, onToggle }: {
     >
       <TouchableOpacity
         onPress={handlePress}
-        className="bg-transparent rounded-xl p-4 shadow-none border border-border"
+        className="bg-transparent rounded-xl p-4 shadow-none  "
         activeOpacity={0.7}
       >
         <View className="flex-row items-center justify-between">
@@ -181,7 +181,7 @@ const FAQItem = React.memo(({ item, index, isExpanded, onToggle }: {
         {isExpanded && (
           <Animated.View
             style={contentStyle}
-            className="mt-3 pt-3 border-t border-border"
+            className="mt-3 pt-3  "
           >
             <Text className="text-muted-foreground text-sm leading-6">
               {item.answer}

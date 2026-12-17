@@ -309,8 +309,6 @@ const MonnifyWebView: React.FC<MonnifyWebViewProps> = ({
                     paddingHorizontal: 24,
                     paddingVertical: 12,
                     borderRadius: 12,
-                    borderWidth: 1,
-                    borderColor: colors.border,
                   }}
                 >
                   <Text style={{ color: colors.foreground, fontWeight: '500' }}>

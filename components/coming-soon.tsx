@@ -3,7 +3,7 @@ import { Ionicons } from '@expo/vector-icons'
 import { useRouter } from 'expo-router'
 import { useColorScheme } from 'react-native'
 import { COLORS } from '@/constants/colors'
-import { LinearGradient } from 'expo-linear-gradient'
+import { LinearGradient } from '@/components/ui/solid-gradient'
 
 const ComingSoon = () => {
     const router = useRouter()

@@ -3,7 +3,7 @@ import PhoneNumberInput from '@/components/data/phone-number-input';
 import { COLORS } from '@/constants/colors';
 import { formatNigerianNaira } from '@/utils/format-naira';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { LinearGradient } from 'expo-linear-gradient';
+import { LinearGradient } from '@/components/ui/solid-gradient';
 import React, { useEffect, useState } from 'react';
 import { useLocalSearchParams } from 'expo-router';
 import { Controller, useForm } from 'react-hook-form';
@@ -151,9 +151,7 @@ const BuyAirtimeScreen = () => {
         <View
           className="rounded-2xl p-4 mb-4"
           style={{
-            backgroundColor: isDark ? 'rgba(255,255,255,0.02)' : '#fff',
-            borderWidth: 1,
-            borderColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
+            backgroundColor: 'transparent',
           }}
         >
           <Controller
@@ -194,9 +192,7 @@ const BuyAirtimeScreen = () => {
           <View
             className="rounded-2xl p-4"
             style={{
-              backgroundColor: isDark ? 'rgba(255,255,255,0.02)' : '#fff',
-              borderWidth: 1,
-              borderColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
+              backgroundColor: 'transparent',
             }}
           >
             <View className="flex-row flex-wrap gap-3">
@@ -230,9 +226,7 @@ const BuyAirtimeScreen = () => {
         <View
           className="rounded-2xl p-4 mb-6"
           style={{
-            backgroundColor: isDark ? 'rgba(255,255,255,0.02)' : '#fff',
-            borderWidth: 1,
-            borderColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
+            backgroundColor: 'transparent',
           }}
         >
           <Controller
@@ -251,7 +245,6 @@ const BuyAirtimeScreen = () => {
                   style={{
                     backgroundColor: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.03)',
                     color: isDark ? '#fff' : '#111',
-                    borderWidth: 1,
                     borderColor:
                       value && isCustomAmountValid
                         ? colors.primary

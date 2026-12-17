@@ -6,7 +6,7 @@ import { EducationCard, EducationService } from '@/services/api';
 import { QUERY_KEYS, useProcessTransaction, useVerifyPin } from '@/services/api-hooks';
 import { formatNigerianNaira } from '@/utils/format-naira';
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
+import { LinearGradient } from '@/components/ui/solid-gradient';
 import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
@@ -304,7 +304,7 @@ const EducationConfirmationModal: React.FC<EducationConfirmationModalProps> = ({
                 )}
 
                 {/* Total */}
-                <View className="flex-row justify-between p-4 bg-blue-500/10 rounded-xl border border-blue-500/20">
+                <View className="flex-row justify-between p-4 bg-blue-500/10 rounded-xl  ">
                   <Text className="text-foreground font-bold">Total Amount</Text>
                   <Text className="text-blue-500 font-bold text-lg">
                     {formatNigerianNaira(totalAmount)}
@@ -322,7 +322,7 @@ const EducationConfirmationModal: React.FC<EducationConfirmationModalProps> = ({
             <TouchableOpacity
               disabled={(walletBalance?.balance || 0) < totalAmount}
               activeOpacity={0.7}
-              className={`rounded-xl p-4 flex-row justify-between items-center border ${
+              className={`rounded-xl p-4 flex-row justify-between items-center  ${
                 selectedPaymentMethod === 'wallet'
                   ? 'bg-blue-500/10 border-blue-500'
                   : 'bg-secondary/30 border-border/30'
@@ -356,7 +356,7 @@ const EducationConfirmationModal: React.FC<EducationConfirmationModalProps> = ({
                 <TouchableOpacity
                   disabled={(walletBalance?.cashback_balance || 0) < totalAmount}
                   activeOpacity={0.7}
-                  className={`rounded-xl p-4 flex-row justify-between items-center border ${
+                  className={`rounded-xl p-4 flex-row justify-between items-center  ${
                     selectedPaymentMethod === 'cashback'
                       ? 'bg-emerald-500/10 border-emerald-500'
                       : 'bg-secondary/30 border-border/30'

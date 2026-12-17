@@ -28,7 +28,7 @@ const ProfileVerificationCard: React.FC<ProfileVerificationCardProps> = ({
       <Animated.View
         entering={FadeIn.duration(200)}
         exiting={FadeOut.duration(200)}
-        className="p-4 rounded-xl bg-blue-500/10 border border-blue-500/30"
+        className="p-4 rounded-xl bg-blue-500/10  "
       >
         <View className="flex-row items-center">
           <View className="w-10 h-10 rounded-full bg-blue-500/20 items-center justify-center">
@@ -53,7 +53,7 @@ const ProfileVerificationCard: React.FC<ProfileVerificationCardProps> = ({
       <Animated.View
         entering={FadeIn.duration(200)}
         exiting={FadeOut.duration(200)}
-        className="p-4 rounded-xl bg-red-500/10 border border-red-500/30"
+        className="p-4 rounded-xl bg-red-500/10  "
       >
         <View className="flex-row items-center">
           <View className="w-10 h-10 rounded-full bg-red-500/20 items-center justify-center">
@@ -85,7 +85,7 @@ const ProfileVerificationCard: React.FC<ProfileVerificationCardProps> = ({
       <Animated.View
         entering={FadeIn.duration(200)}
         exiting={FadeOut.duration(200)}
-        className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30"
+        className="p-4 rounded-xl bg-emerald-500/10  "
       >
         <View className="flex-row items-center">
           <View className="w-10 h-10 rounded-full bg-emerald-500/20 items-center justify-center">

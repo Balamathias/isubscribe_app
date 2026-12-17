@@ -9,7 +9,7 @@ import {
 } from '@/services/api-hooks';
 import { formatNigerianNaira } from '@/utils/format-naira';
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
+import { LinearGradient } from '@/components/ui/solid-gradient';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -279,7 +279,7 @@ const TransferMoney = () => {
           {/* Wallet Balance */}
           <Animated.View
             entering={FadeInLeft.delay(100).duration(400)}
-            className="flex-1 p-4 rounded-2xl bg-card border border-border/30"
+            className="flex-1 p-4 rounded-2xl bg-secondary  "
           >
             <View className="flex-row items-center">
               <View className="w-10 h-10 rounded-xl bg-primary/10 items-center justify-center">
@@ -297,7 +297,7 @@ const TransferMoney = () => {
           {/* Daily Limit */}
           <Animated.View
             entering={FadeInRight.delay(150).duration(400)}
-            className="flex-1 p-4 rounded-2xl bg-card border border-border/30"
+            className="flex-1 p-4 rounded-2xl bg-secondary  "
           >
             <View className="flex-row items-center">
               <View className="w-10 h-10 rounded-xl bg-orange-500/10 items-center justify-center">
@@ -339,7 +339,7 @@ const TransferMoney = () => {
         {/* Main Form Card */}
         <Animated.View
           entering={FadeInDown.delay(250).duration(400)}
-          className="mx-4 mt-4 p-5 rounded-2xl bg-card border border-border/30"
+          className="mx-4 mt-4 p-5 rounded-2xl bg-secondary  "
         >
           {/* Recipient Section */}
           <View className="mb-4">
@@ -363,7 +363,7 @@ const TransferMoney = () => {
                     placeholderTextColor={appColors.mutedForeground}
                     autoCapitalize="none"
                     keyboardType="email-address"
-                    className={`bg-secondary/50 border rounded-xl pl-12 pr-12 py-4 text-base text-foreground ${
+                    className={`bg-secondary/50  rounded-xl pl-12 pr-12 py-4 text-base text-foreground ${
                       lookupError ? 'border-red-500/50' : 'border-border'
                     }`}
                   />
@@ -403,7 +403,7 @@ const TransferMoney = () => {
                   key={quickAmount}
                   onPress={() => handleQuickAmountSelect(quickAmount)}
                   activeOpacity={0.7}
-                  className={`px-4 py-2 rounded-xl border ${
+                  className={`px-4 py-2 rounded-xl  ${
                     parsedAmount === quickAmount
                       ? 'bg-primary/10 border-primary'
                       : 'bg-secondary/30 border-border/30'
@@ -431,7 +431,7 @@ const TransferMoney = () => {
                 onChangeText={handleAmountChange}
                 placeholderTextColor={appColors.mutedForeground}
                 keyboardType="numeric"
-                className="bg-secondary/50 border border-border rounded-xl pl-10 pr-4 py-4 text-2xl font-bold text-foreground text-center"
+                className="bg-secondary/50   rounded-xl pl-10 pr-4 py-4 text-2xl font-bold text-foreground text-center"
               />
             </View>
 
@@ -496,7 +496,7 @@ const TransferMoney = () => {
               onChangeText={setDescription}
               placeholderTextColor={appColors.mutedForeground}
               maxLength={100}
-              className="bg-secondary/50 border border-border rounded-xl px-4 py-3 text-base text-foreground"
+              className="bg-secondary/50   rounded-xl px-4 py-3 text-base text-foreground"
             />
           </View>
         </Animated.View>

@@ -349,7 +349,7 @@ const ResetPinScreen = () => {
           <View key={index} className="relative">
             <TextInput
               ref={(ref) => { refs.current[index] = ref; }}
-              className={`w-14 h-14 rounded-2xl text-center text-2xl font-bold border-2 ${
+              className={`w-14 h-14 rounded-2xl text-center text-2xl font-bold  ${
                 pin[index] 
                   ? 'border-primary bg-primary/5 text-foreground' 
                   : 'border-border bg-card text-muted-foreground'
@@ -407,7 +407,7 @@ const ResetPinScreen = () => {
           <TextInput
             key={index}
             ref={(ref) => { otpRefs.current[index] = ref; }}
-            className={`w-12 h-14 rounded-2xl text-center text-xl font-bold border-2 ${
+            className={`w-12 h-14 rounded-2xl text-center text-xl font-bold  ${
               otpCode[index] 
                 ? 'border-primary bg-primary/5 text-foreground' 
                 : 'border-border bg-card text-muted-foreground'
@@ -440,7 +440,7 @@ const ResetPinScreen = () => {
       <View className="gap-4 px-4">
         <Text
           onPress={() => handleMethodSelect('remember')}
-          className="bg-card rounded-2xl p-6 shadow-sm border border-border/20"
+          className="bg-secondary rounded-2xl p-6 shadow-sm  "
         >
           <View className="flex-row items-center">
             <View className="w-12 h-12 rounded-full bg-primary/10 items-center justify-center mr-4">
@@ -458,7 +458,7 @@ const ResetPinScreen = () => {
 
         <Text
           onPress={() => handleMethodSelect('forgot')}
-          className="bg-card rounded-2xl p-6 shadow-sm border border-border/20"
+          className="bg-secondary rounded-2xl p-6 shadow-sm  "
         >
           <View className="flex-row items-center">
             <View className="w-12 h-12 rounded-full bg-orange-100/30 dark:bg-orange-900/30 items-center justify-center mr-4">
@@ -619,7 +619,7 @@ const ResetPinScreen = () => {
                   setOtpToken('');
                   animateTransition();
                 }}
-                className="bg-card border border-border text-foreground text-center font-medium text-lg py-5 rounded-2xl"
+                className="bg-secondary   text-foreground text-center font-medium text-lg py-5 rounded-2xl"
               >
                 Reset Another PIN
               </Text>
@@ -677,7 +677,7 @@ const ResetPinScreen = () => {
         {/* Loading State */}
         {(verifyPinMutation.isPending || requestOTPMutation.isPending || verifyOTPMutation.isPending || resetPinMutation.isPending) && currentStep !== 'reset-complete' && (
           <View className="absolute inset-0 bg-background/80 items-center justify-center">
-            <View className="bg-card rounded-2xl p-6 items-center shadow-lg border border-border">
+            <View className="bg-secondary rounded-2xl p-6 items-center shadow-lg  ">
               <ActivityIndicator size="large" color={colors.primary} />
               <Text className="text-foreground font-semibold text-lg mt-4">
                 {verifyPinMutation.isPending && 'Verifying PIN...'}

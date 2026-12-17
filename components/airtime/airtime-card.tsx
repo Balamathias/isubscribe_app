@@ -65,9 +65,7 @@ const AirtimeCard: React.FC<AirtimeCardProps> = ({
               ? colors.primary
               : isDark
                 ? 'rgba(255,255,255,0.04)'
-                : '#f8f8f8',
-            borderWidth: isSelected ? 0 : 1,
-            borderColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
+                : 'rgba(15,23,42,0.045)',
             borderRadius: 20,
             padding: 16,
             height: 110,

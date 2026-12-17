@@ -19,8 +19,6 @@ const CustomerReviewsCard: React.FC<CustomerReviewsCardProps> = ({ onPress }) =>
             className="rounded-3xl overflow-hidden"
             style={{
                 backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(255,255,255,0.9)',
-                borderWidth: 1,
-                borderColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)',
             }}
         >
             <View className="p-5">

@@ -111,7 +111,7 @@ We will respond to your inquiry within 30 days.`
               entering={FadeIn.delay(300 + index * 100)}
               style={{ marginBottom: 24 }}
             >
-              <View className="bg-secondary/80 rounded-xl p-4 border border-border">
+              <View className="bg-secondary/80 rounded-xl p-4  ">
                 <Text className="text-foreground font-bold text-base mb-3">
                   {section.title}
                 </Text>

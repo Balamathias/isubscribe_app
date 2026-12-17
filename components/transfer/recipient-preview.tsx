@@ -29,7 +29,7 @@ const RecipientPreview: React.FC<RecipientPreviewProps> = ({
   return (
     <Animated.View
       entering={FadeIn.duration(300)}
-      className="flex-row items-center p-3 bg-emerald-500/10 rounded-xl border border-emerald-500/30"
+      className="flex-row items-center p-3 bg-emerald-500/10 rounded-xl  "
     >
       {/* Avatar */}
       {recipient.avatar ? (

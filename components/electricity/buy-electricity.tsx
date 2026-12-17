@@ -3,7 +3,7 @@ import { formatNigerianNaira } from '@/utils/format-naira';
 import { useVerifyMerchant } from '@/services/api-hooks';
 import { Ionicons } from '@expo/vector-icons';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { LinearGradient } from 'expo-linear-gradient';
+import { LinearGradient } from '@/components/ui/solid-gradient';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import {
@@ -123,7 +123,7 @@ const MeterVerificationCard = React.memo(({
       layout={Layout}
     >
       {verificationStatus === 'loading' && (
-        <View className="p-4 rounded-2xl bg-blue-500/10 border border-blue-500/30">
+        <View className="p-4 rounded-2xl bg-blue-500/10  ">
           <View className="flex-row items-center gap-x-3">
             <View className="w-10 h-10 rounded-xl bg-blue-500/20 items-center justify-center">
               <Ionicons name="sync" size={20} color="#3b82f6" />
@@ -141,7 +141,7 @@ const MeterVerificationCard = React.memo(({
       )}
 
       {verificationStatus === 'success' && customerInfo && (
-        <View className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30">
+        <View className="p-4 rounded-2xl bg-emerald-500/10  ">
           <View className="flex-row items-start justify-between mb-3">
             <View className="flex-row items-center gap-x-2">
               <View className="w-8 h-8 rounded-lg bg-emerald-500/20 items-center justify-center">
@@ -185,7 +185,7 @@ const MeterVerificationCard = React.memo(({
       )}
 
       {verificationStatus === 'error' && (
-        <View className="p-4 rounded-2xl bg-red-500/10 border border-red-500/30">
+        <View className="p-4 rounded-2xl bg-red-500/10  ">
           <View className="flex-row items-center gap-x-3">
             <View className="w-10 h-10 rounded-xl bg-red-500/20 items-center justify-center">
               <Ionicons name="close-circle" size={20} color="#ef4444" />
@@ -477,7 +477,7 @@ const BuyElectricityScreen = () => {
           {/* Wallet Balance */}
           <Animated.View
             entering={FadeInLeft.duration(400).delay(200)}
-            className="flex-1 p-4 rounded-2xl bg-card border border-border/50"
+            className="flex-1 p-4 rounded-2xl bg-secondary  "
           >
             <View className="flex-row items-center gap-x-3">
               <View className="w-10 h-10 rounded-xl bg-primary/10 items-center justify-center">
@@ -495,7 +495,7 @@ const BuyElectricityScreen = () => {
           {/* Data Bonus */}
           <Animated.View
             entering={FadeInRight.duration(400).delay(250)}
-            className="flex-1 p-4 rounded-2xl bg-card border border-border/50"
+            className="flex-1 p-4 rounded-2xl bg-secondary  "
           >
             <View className="flex-row items-center gap-x-3">
               <View className="w-10 h-10 rounded-xl bg-emerald-500/10 items-center justify-center">
@@ -516,7 +516,7 @@ const BuyElectricityScreen = () => {
           entering={FadeInDown.duration(400).delay(300)}
           className="mx-4 mb-4"
         >
-          <View className="bg-card rounded-2xl p-5 border border-border/50">
+          <View className="bg-secondary rounded-2xl p-5  ">
             <View className="flex-row items-center gap-x-2 mb-4">
               <Ionicons name="flash" size={18} color="#f59e0b" />
               <Text className="text-base font-bold text-foreground">Select Provider</Text>
@@ -536,7 +536,7 @@ const BuyElectricityScreen = () => {
             layout={LinearTransition}
             className="mx-4 mb-4"
           >
-            <View className="bg-card rounded-2xl p-5 border border-border/50 space-y-5">
+            <View className="bg-secondary rounded-2xl p-5   space-y-5">
               <View className="flex-row items-center gap-x-2">
                 <Ionicons name="keypad" size={18} color={colors.primary} />
                 <Text className="text-base font-bold text-foreground">Meter Details</Text>
@@ -577,7 +577,7 @@ const BuyElectricityScreen = () => {
                             setCustomerInfo(null);
                           }
                         }}
-                        className={`bg-secondary/50 border rounded-xl pl-12 pr-12 py-4 text-base text-foreground font-mono ${verificationStatus === 'success'
+                        className={`bg-secondary/50  rounded-xl pl-12 pr-12 py-4 text-base text-foreground font-mono ${verificationStatus === 'success'
                           ? 'border-emerald-500/50 bg-emerald-500/5'
                           : verificationStatus === 'error'
                             ? 'border-red-500/50'
@@ -619,7 +619,7 @@ const BuyElectricityScreen = () => {
                   name="phoneNumber"
                   render={({ field: { onChange, value } }) => (
                     <PhoneNumberInput
-                      className="border-0 bg-secondary/50 rounded-xl text-base font-medium"
+                      className=" bg-secondary/50 rounded-xl text-base font-medium"
                       value={value}
                       onChange={onChange}
                       error={errors.phoneNumber?.message}
@@ -640,7 +640,7 @@ const BuyElectricityScreen = () => {
             layout={Layout}
             className="mx-4 mb-4"
           >
-            <View className="bg-card rounded-2xl p-5 border border-border/50 space-y-4">
+            <View className="bg-secondary rounded-2xl p-5   space-y-4">
               <View className="flex-row items-center gap-x-2">
                 <Ionicons name="wallet" size={18} color={colors.primary} />
                 <Text className="text-base font-bold text-foreground">Amount</Text>
@@ -653,7 +653,7 @@ const BuyElectricityScreen = () => {
                     key={amt}
                     onPress={() => handleQuickAmount(amt)}
                     activeOpacity={0.7}
-                    className={`px-4 py-2.5 rounded-full border ${watchedAmount === amt
+                    className={`px-4 py-2.5 rounded-full  ${watchedAmount === amt
                       ? 'bg-primary border-primary'
                       : 'bg-secondary/50 border-border/50'
                       }`}
@@ -688,7 +688,7 @@ const BuyElectricityScreen = () => {
                           const numericValue = parseFloat(text) || 0;
                           onChange(numericValue);
                         }}
-                        className="bg-secondary/50 border border-border/50 rounded-xl pl-12 pr-4 py-4 text-2xl font-bold text-foreground text-center"
+                        className="bg-secondary/50   rounded-xl pl-12 pr-4 py-4 text-2xl font-bold text-foreground text-center"
                       />
                     </View>
                   )}

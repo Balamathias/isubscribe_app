@@ -63,7 +63,7 @@
 //             >
 //               <TouchableOpacity
 //                 onPress={() => handleThemeSelect(option.mode)}
-//                 className={`flex-row items-center p-4 rounded-xl border ${
+//                 className={`flex-row items-center p-4 rounded-xl  ${
 //                   themeMode === option.mode 
 //                     ? 'border-primary bg-primary/5' 
 //                     : 'border-border bg-card'

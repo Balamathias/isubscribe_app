@@ -2,7 +2,7 @@ import { COLORS } from '@/constants/colors';
 import { EducationCard } from '@/services/api';
 import { formatNigerianNaira } from '@/utils/format-naira';
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
+import { LinearGradient } from '@/components/ui/solid-gradient';
 import React, { useState } from 'react';
 import { Clipboard, ScrollView, Text, TouchableOpacity, useColorScheme, View } from 'react-native';
 import Animated, {
@@ -185,7 +185,7 @@ const EducationStatusModal: React.FC<EducationStatusModalProps> = ({
             <View className="w-full gap-y-3">
               {/* PIN Display (JAMB/DE) */}
               {status === 'success' && hasPins && (
-                <View className="mx-4 p-4 rounded-2xl bg-blue-500/10 border border-blue-500/30">
+                <View className="mx-4 p-4 rounded-2xl bg-blue-500/10  ">
                   <View className="flex-row items-center justify-between mb-3">
                     <View className="flex-row items-center">
                       <Ionicons name="key" size={16} color="#3b82f6" />
@@ -250,7 +250,7 @@ const EducationStatusModal: React.FC<EducationStatusModalProps> = ({
 
               {/* Card Display (WAEC) */}
               {status === 'success' && hasCards && (
-                <View className="mx-4 p-4 rounded-2xl bg-purple-500/10 border border-purple-500/30">
+                <View className="mx-4 p-4 rounded-2xl bg-purple-500/10  ">
                   <View className="flex-row items-center justify-between mb-3">
                     <View className="flex-row items-center">
                       <Ionicons name="card" size={16} color="#8b5cf6" />
@@ -276,7 +276,7 @@ const EducationStatusModal: React.FC<EducationStatusModalProps> = ({
                     {cards.map((card, index) => (
                       <View
                         key={index}
-                        className="p-3 rounded-xl bg-background border border-border/20"
+                        className="p-3 rounded-xl bg-background  "
                       >
                         {cards.length > 1 && (
                           <Text className="text-muted-foreground text-xs mb-2 font-semibold">
@@ -337,7 +337,7 @@ const EducationStatusModal: React.FC<EducationStatusModalProps> = ({
 
               {/* No PIN/Card notice */}
               {status === 'success' && !hasPins && !hasCards && (
-                <View className="mx-4 p-4 rounded-2xl bg-blue-500/10 border border-blue-500/30">
+                <View className="mx-4 p-4 rounded-2xl bg-blue-500/10  ">
                   <View className="flex-row items-center">
                     <View className="w-10 h-10 rounded-full bg-blue-500/20 items-center justify-center">
                       <Ionicons name="chatbubble-ellipses" size={20} color="#3b82f6" />
@@ -444,7 +444,7 @@ const EducationStatusModal: React.FC<EducationStatusModalProps> = ({
                     </TouchableOpacity>
 
                     <TouchableOpacity
-                      className="w-full rounded-xl py-4 border border-border/40 bg-transparent"
+                      className="w-full rounded-xl py-4   bg-transparent"
                       onPress={handleRateExperience}
                       activeOpacity={0.7}
                     >

@@ -1,7 +1,7 @@
 import { COLORS } from '@/constants/colors';
 import { useGetAccount, useInitiateGuestTransaction, useGuestTransactionStatus, QUERY_KEYS } from '@/services/api-hooks';
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
+import { LinearGradient } from '@/components/ui/solid-gradient';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { ActivityIndicator, Clipboard, Platform, Text, ToastAndroid, TouchableOpacity, View, ScrollView } from 'react-native';
 import Toast from 'react-native-toast-message';

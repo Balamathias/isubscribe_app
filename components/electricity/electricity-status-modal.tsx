@@ -1,7 +1,7 @@
 import { COLORS } from '@/constants/colors';
 import { formatNigerianNaira } from '@/utils/format-naira';
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
+import { LinearGradient } from '@/components/ui/solid-gradient';
 import React, { useMemo, useState } from 'react';
 import { Clipboard, Text, TouchableOpacity, useColorScheme, View } from 'react-native';
 import Animated, {
@@ -169,7 +169,7 @@ const ElectricityStatusModal: React.FC<ElectricityStatusModalProps> = ({
           <View className="w-full space-y-3">
             {/* Token Display (Success Only with valid token) */}
             {status === 'success' && hasValidToken && displayToken && (
-              <View className="mx-4 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30">
+              <View className="mx-4 p-4 rounded-2xl bg-amber-500/10  ">
                 <View className="flex-row items-center mb-3">
                   <Ionicons name="flash" size={16} color="#f59e0b" />
                   <Text className="text-amber-600 dark:text-amber-400 text-xs font-semibold ml-2">
@@ -204,7 +204,7 @@ const ElectricityStatusModal: React.FC<ElectricityStatusModalProps> = ({
 
             {/* Token via SMS notice (when no token in response) */}
             {status === 'success' && !hasValidToken && (
-              <View className="mx-4 p-4 rounded-2xl bg-blue-500/10 border border-blue-500/30">
+              <View className="mx-4 p-4 rounded-2xl bg-blue-500/10  ">
                 <View className="flex-row items-center">
                   <View className="w-10 h-10 rounded-full bg-blue-500/20 items-center justify-center">
                     <Ionicons name="chatbubble-ellipses" size={20} color="#3b82f6" />
@@ -305,7 +305,7 @@ const ElectricityStatusModal: React.FC<ElectricityStatusModalProps> = ({
                   </TouchableOpacity>
 
                   <TouchableOpacity
-                    className="w-full rounded-xl py-4 border border-border/40 bg-transparent"
+                    className="w-full rounded-xl py-4   bg-transparent"
                     onPress={handleRateExperience}
                     activeOpacity={0.7}
                   >

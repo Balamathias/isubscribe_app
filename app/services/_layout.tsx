@@ -45,10 +45,14 @@ const Layout = () => {
         />
         <Stack.Screen
             name='electricity'
-            options={{ 
-              headerShown: false,
-              gestureEnabled: true,
-              gestureDirection: 'horizontal'
+            options={{
+              headerShown: true,
+              title: '',
+              headerShadowVisible: false,
+              headerBackButtonDisplayMode: 'minimal',
+              headerStyle: { backgroundColor: colors.background },
+              headerTintColor: colors.foreground,
+              animation: 'default',
             }}
         />
         <Stack.Screen
@@ -62,9 +66,13 @@ const Layout = () => {
         <Stack.Screen
             name='tv-cable'
             options={{
-              headerShown: false,
-              gestureEnabled: true,
-              gestureDirection: 'horizontal'
+              headerShown: true,
+              title: '',
+              headerShadowVisible: false,
+              headerBackButtonDisplayMode: 'minimal',
+              headerStyle: { backgroundColor: colors.background },
+              headerTintColor: colors.foreground,
+              animation: 'default',
             }}
         />
         <Stack.Screen

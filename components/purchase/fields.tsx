@@ -196,3 +196,55 @@ export function GlassCard({ children, style }: { children: React.ReactNode; styl
   const t = useTokens()
   return <View style={[{ borderRadius: 28, borderCurve: 'continuous', padding: 20, backgroundColor: t.dark ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.7)', borderWidth: 1, borderColor: t.hair }, style]}>{children}</View>
 }
+
+
+/** Numeric account field (meter / smartcard): same glass field as the phone input, big tabular digits. */
+export function NumberField({ label, value, onChange, placeholder, icon, maxLength = 13 }: {
+  label: string; value: string; onChange: (v: string) => void; placeholder: string; icon: keyof typeof Ionicons.glyphMap; maxLength?: number
+}) {
+  const t = useTokens()
+  const [focused, setFocused] = useState(false)
+  return (
+    <View>
+      <FieldLabel>{label}</FieldLabel>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, minHeight: 58, borderRadius: 16, borderCurve: 'continuous', backgroundColor: focused ? t.strong : t.fill, borderWidth: 1, borderColor: focused ? t.primary + '8c' : 'transparent', boxShadow: focused ? `0 0 0 4px ${t.primary}1f` : undefined }}>
+        <Ionicons name={icon} size={18} color={t.muted} />
+        <TextInput value={value} onChangeText={(v) => onChange(v.replace(/\D/g, '').slice(0, maxLength))} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
+          keyboardType="number-pad" placeholder={placeholder} placeholderTextColor={t.muted + '99'} selectionColor={t.primary} accessibilityLabel={label}
+          style={{ flex: 1, color: t.text, fontSize: 19, fontWeight: '500', letterSpacing: 0.5, paddingVertical: 14, fontVariant: ['tabular-nums'] }} />
+      </View>
+    </View>
+  )
+}
+
+/** The big centred amount with quick chips (airtime/electricity). `hint` sits under the figure. */
+export function AmountCard({ amountText, setAmountText, quick, hint, chipLabel }: {
+  amountText: string; setAmountText: (v: string) => void; quick: number[]
+  hint: { text: string; color?: string }; chipLabel?: (q: number) => string
+}) {
+  const t = useTokens()
+  const amount = Number(amountText) || 0
+  return (
+    <GlassCard>
+      <FieldLabel>Amount</FieldLabel>
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', gap: 4, paddingVertical: 8 }}>
+        <Text style={{ color: t.muted, fontSize: 30, fontWeight: '500' }}>₦</Text>
+        <TextInput value={amountText ? Number(amountText).toLocaleString('en-NG') : ''} onChangeText={(v) => setAmountText(v.replace(/\D/g, '').slice(0, 6))}
+          keyboardType="number-pad" placeholder="0" placeholderTextColor={t.muted + '66'} selectionColor={t.primary} accessibilityLabel="Amount"
+          style={{ color: t.text, fontSize: 46, fontWeight: '700', letterSpacing: -1.2, minWidth: 40, textAlign: 'center', fontVariant: ['tabular-nums'] }} />
+      </View>
+      <Text style={{ color: hint.color ?? t.muted, fontSize: 13, textAlign: 'center', minHeight: 20 }}>{hint.text}</Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 16 }}>
+        {quick.map((q) => {
+          const on = amount === q
+          return (
+            <Tap key={q} haptic="selection" wrapStyle={{ width: '31.6%' }} onPress={() => setAmountText(String(q))}
+              style={{ paddingVertical: 13, borderRadius: 16, borderCurve: 'continuous', alignItems: 'center', backgroundColor: on ? t.primary + '24' : t.fill, borderWidth: 1, borderColor: on ? t.primary + '73' : t.hair }}>
+              <Text style={{ color: t.text, fontSize: 15, fontWeight: '600', fontVariant: ['tabular-nums'] }}>{chipLabel ? chipLabel(q) : '₦' + q.toLocaleString('en-NG')}</Text>
+            </Tap>
+          )
+        })}
+      </View>
+    </GlassCard>
+  )
+}

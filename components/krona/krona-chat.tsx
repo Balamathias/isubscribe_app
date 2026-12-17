@@ -1,0 +1,212 @@
+import { useSession } from '@/components/session-context'
+import { KronaMark } from '@/components/krona/krona-mark'
+import { Markdown } from '@/components/krona/markdown'
+import { GlassSurface } from '@/components/ui/glass-surface'
+import { useThemedColors } from '@/hooks/useThemedColors'
+import { getKronaConversation, getKronaConversations, KronaAction, KronaMsg, sendKronaMessage, toAppHref } from '@/services/krona'
+import { SymbolView } from 'expo-symbols'
+import * as Haptics from 'expo-haptics'
+import { router } from 'expo-router'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
+import { ActivityIndicator, FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native'
+import Animated, { useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+
+const QUICK = ['Did my last purchase go through?', 'Buy airtime', 'Find a data plan', 'How does Share & Earn work?', 'Talk to support']
+
+const Dot = ({ delay, color }: { delay: number; color: string }) => {
+  const o = useSharedValue(0.3)
+  useEffect(() => {
+    o.value = withDelay(delay, withRepeat(withSequence(withTiming(1, { duration: 420 }), withTiming(0.3, { duration: 420 })), -1))
+  }, [delay, o])
+  const style = useAnimatedStyle(() => ({ opacity: o.value }))
+  return <Animated.View style={[{ width: 7, height: 7, borderRadius: 4, backgroundColor: color }, style]} />
+}
+
+const ActionCard = ({ a }: { a: KronaAction }) => {
+  const { colors } = useThemedColors()
+  const target = toAppHref(a.href)
+  return (
+    <Pressable
+      disabled={!target}
+      onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); if (target) router.push(target as any) }}
+      style={({ pressed }) => ({ backgroundColor: colors.muted, borderRadius: 18, borderCurve: 'continuous', padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12, opacity: pressed ? 0.8 : 1 })}
+    >
+      <View style={{ flex: 1 }}>
+        <Text style={{ color: colors.foreground, fontSize: 16, fontWeight: '700' }}>{a.title}</Text>
+        {!!a.subtitle && <Text style={{ color: colors.mutedForeground, fontSize: 14, marginTop: 2 }}>{a.subtitle}</Text>}
+      </View>
+      <View style={{ backgroundColor: colors.primary, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 }}>
+        <Text style={{ color: '#fff', fontSize: 14, fontWeight: '600' }}>{a.cta}</Text>
+      </View>
+    </Pressable>
+  )
+}
+
+const Bubble = ({ m }: { m: KronaMsg }) => {
+  const { colors } = useThemedColors()
+  if (m.role === 'user') {
+    return (
+      <View style={{ alignItems: 'flex-end' }}>
+        <View style={{ backgroundColor: colors.primary, borderRadius: 22, borderCurve: 'continuous', borderBottomRightRadius: 8, paddingHorizontal: 16, paddingVertical: 11, maxWidth: '82%' }}>
+          <Text selectable style={{ color: '#fff', fontSize: 16, lineHeight: 22 }}>{m.content}</Text>
+        </View>
+      </View>
+    )
+  }
+  return (
+    <View style={{ gap: 12 }}>
+      <Markdown text={m.content} color={colors.foreground} muted={colors.mutedForeground} link={colors.primary} />
+      {!!m.ticket && (
+        <Text style={{ color: colors.mutedForeground, fontSize: 14 }}>Support request #{m.ticket.number} opened. The team will reply here.</Text>
+      )}
+      {m.actions?.map((a, i) => <ActionCard key={i} a={a} />)}
+    </View>
+  )
+}
+
+export default function KronaChat() {
+  const { colors } = useThemedColors()
+  const insets = useSafeAreaInsets()
+  const { profile } = useSession()
+  const qc = useQueryClient()
+  const [messages, setMessages] = useState<KronaMsg[]>([])
+  const [conversationId, setConversationId] = useState<string | null>(null)
+  const [text, setText] = useState('')
+  const [sending, setSending] = useState(false)
+  const [historyOpen, setHistoryOpen] = useState(false)
+  const scroller = useRef<React.ComponentRef<typeof ScrollView>>(null)
+
+  const first = (profile?.full_name || '').trim().split(' ')[0]
+
+  const send = useCallback(async (raw: string) => {
+    const t = raw.trim()
+    if (!t || sending) return
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+    setText('')
+    setMessages((m) => [...m, { role: 'user', content: t }])
+    setSending(true)
+    const res = await sendKronaMessage(t, conversationId)
+    setSending(false)
+    if (res.data) {
+      setConversationId(res.data.conversation_id)
+      setMessages((m) => [...m, { role: 'assistant', content: res.data!.reply, ticket: res.data!.ticket, actions: res.data!.actions }])
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
+      qc.invalidateQueries({ queryKey: ['kronaConversations'] })
+    } else {
+      setMessages((m) => [...m, { role: 'assistant', content: res.error?.message || "I couldn't reach the server. Check your connection and try again." }])
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error)
+    }
+  }, [conversationId, qc, sending])
+
+  const newChat = () => { Haptics.selectionAsync(); setMessages([]); setConversationId(null); setText('') }
+
+  const open = async (id: string) => {
+    setHistoryOpen(false)
+    const res = await getKronaConversation(id)
+    if (res.data) { setConversationId(res.data.id); setMessages(res.data.messages) }
+  }
+
+  const empty = messages.length === 0
+
+  return (
+    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: colors.background }}>
+      <View style={{ paddingTop: insets.top + 6, paddingHorizontal: 18, paddingBottom: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Pressable onPress={() => { Haptics.selectionAsync(); setHistoryOpen(true) }} hitSlop={10} accessibilityLabel="Chat history">
+          <SymbolView name="clock.arrow.circlepath" tintColor={colors.foreground} size={22} fallback={<Text style={{ color: colors.foreground }}>History</Text>} />
+        </Pressable>
+        <Text style={{ color: colors.foreground, fontSize: 17, fontWeight: '700' }}>Krona</Text>
+        <Pressable onPress={newChat} hitSlop={10} accessibilityLabel="New chat">
+          <SymbolView name="square.and.pencil" tintColor={colors.foreground} size={22} fallback={<Text style={{ color: colors.foreground }}>New</Text>} />
+        </Pressable>
+      </View>
+
+      <ScrollView
+        ref={scroller}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="interactive"
+        onContentSizeChange={() => scroller.current?.scrollToEnd({ animated: true })}
+        contentContainerStyle={{ padding: 18, gap: 22, flexGrow: 1, justifyContent: empty ? 'center' : 'flex-start' }}
+      >
+        {empty ? (
+          <View style={{ alignItems: 'center', gap: 6 }}>
+            <KronaMark size={92} />
+            <Text style={{ color: colors.foreground, fontSize: 26, fontWeight: '700', marginTop: 10 }}>{first ? `Hi ${first}` : 'Hi there'}</Text>
+            <Text style={{ color: colors.mutedForeground, fontSize: 16, textAlign: 'center', lineHeight: 22 }}>
+              Ask about a purchase, your wallet or a plan. I can open a support request if something looks wrong.
+            </Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 18 }}>
+              {QUICK.map((q) => (
+                <Pressable key={q} onPress={() => send(q)} style={({ pressed }) => ({ backgroundColor: colors.muted, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 10, opacity: pressed ? 0.7 : 1 })}>
+                  <Text style={{ color: colors.foreground, fontSize: 14, fontWeight: '500' }}>{q}</Text>
+                </Pressable>
+              ))}
+            </View>
+          </View>
+        ) : (
+          messages.map((m, i) => <Bubble key={i} m={m} />)
+        )}
+        {sending && (
+          <View style={{ flexDirection: 'row', gap: 5, paddingVertical: 6 }}>
+            <Dot delay={0} color={colors.mutedForeground} /><Dot delay={140} color={colors.mutedForeground} /><Dot delay={280} color={colors.mutedForeground} />
+          </View>
+        )}
+      </ScrollView>
+
+      <View style={{ paddingHorizontal: 14, paddingBottom: 10, paddingTop: 6 }}>
+        <GlassSurface radius={26} style={{ flexDirection: 'row', alignItems: 'flex-end', paddingLeft: 16, paddingRight: 6, paddingVertical: 6, gap: 8 }}>
+          <TextInput
+            value={text}
+            onChangeText={setText}
+            placeholder="Message Krona"
+            placeholderTextColor={colors.mutedForeground}
+            multiline
+            maxLength={1000}
+            onSubmitEditing={() => send(text)}
+            style={{ flex: 1, color: colors.foreground, fontSize: 16, maxHeight: 120, paddingTop: Platform.OS === 'ios' ? 9 : 6, paddingBottom: Platform.OS === 'ios' ? 9 : 6 }}
+          />
+          <Pressable
+            onPress={() => send(text)}
+            disabled={!text.trim() || sending}
+            accessibilityLabel="Send"
+            style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: text.trim() && !sending ? colors.primary : colors.mutedForeground + '55', alignItems: 'center', justifyContent: 'center' }}
+          >
+            {sending ? <ActivityIndicator color="#fff" size="small" /> : <SymbolView name="arrow.up" tintColor="#fff" size={18} weight="bold" fallback={<Text style={{ color: '#fff' }}>↑</Text>} />}
+          </Pressable>
+        </GlassSurface>
+      </View>
+
+      <HistorySheet visible={historyOpen} onClose={() => setHistoryOpen(false)} onPick={open} />
+    </KeyboardAvoidingView>
+  )
+}
+
+function HistorySheet({ visible, onClose, onPick }: { visible: boolean; onClose: () => void; onPick: (id: string) => void }) {
+  const { colors } = useThemedColors()
+  const q = useQuery({ queryKey: ['kronaConversations'], queryFn: getKronaConversations, enabled: visible })
+  const rows = q.data?.data ?? []
+  return (
+    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
+      <View style={{ flex: 1, backgroundColor: colors.background }}>
+        <View style={{ padding: 20, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Text style={{ color: colors.foreground, fontSize: 20, fontWeight: '700' }}>Chats</Text>
+          <Pressable onPress={onClose} hitSlop={10}><Text style={{ color: colors.primary, fontSize: 16, fontWeight: '600' }}>Done</Text></Pressable>
+        </View>
+        {q.isPending ? <ActivityIndicator style={{ marginTop: 40 }} color={colors.primary} /> : (
+          <FlatList
+            data={rows}
+            keyExtractor={(r) => r.id}
+            contentContainerStyle={{ paddingHorizontal: 20, gap: 4 }}
+            ListEmptyComponent={<Text style={{ color: colors.mutedForeground, textAlign: 'center', marginTop: 40 }}>No chats yet.</Text>}
+            renderItem={({ item }) => (
+              <Pressable onPress={() => onPick(item.id)} style={({ pressed }) => ({ paddingVertical: 14, opacity: pressed ? 0.6 : 1 })}>
+                <Text numberOfLines={1} style={{ color: colors.foreground, fontSize: 16 }}>{item.title || 'New chat'}</Text>
+              </Pressable>
+            )}
+          />
+        )}
+      </View>
+    </Modal>
+  )
+}

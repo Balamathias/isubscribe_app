@@ -64,6 +64,9 @@ function Routes() {
           <Stack.Screen name="reset-pin" />
           <Stack.Screen name="profile-update" />
           <Stack.Screen name="coming-soon" />
+          <Stack.Screen name="help" />
+          <Stack.Screen name="faq" />
+          <Stack.Screen name="about" />
         </Stack.Protected>
 
         {/* Signed in, PIN not created yet */}
@@ -81,11 +84,8 @@ function Routes() {
           <Stack.Screen name="auth" options={{ animation: 'fade' }} />
         </Stack.Protected>
 
-        {/* Always reachable (legal / help are linked from sign-up too) */}
-        <Stack.Screen name="help" />
-        <Stack.Screen name="faq" />
+        {/* Always reachable (linked from sign-up too) */}
         <Stack.Screen name="privacy" />
-        <Stack.Screen name="about" />
         <Stack.Screen name="terms" />
         <Stack.Screen name="+not-found" />
       </Stack>

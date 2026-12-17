@@ -4,7 +4,8 @@ import { COLORS } from '@/constants/colors';
 import { formatNigerianNaira } from '@/utils/format-naira';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { LinearGradient } from 'expo-linear-gradient';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useLocalSearchParams } from 'expo-router';
 import { Controller, useForm } from 'react-hook-form';
 import { ScrollView, Text, TextInput, TouchableOpacity, useColorScheme, View } from 'react-native';
 import Toast from 'react-native-toast-message';
@@ -61,6 +62,14 @@ const BuyAirtimeScreen = () => {
       customAirtimeAmount: '',
     },
   });
+
+  // Prefill from a Krona card / deep link: /services/airtime?phone=..&amount=..&network=..
+  const prefill = useLocalSearchParams<{ phone?: string; amount?: string; network?: string }>();
+  useEffect(() => {
+    if (prefill.network && ['mtn', 'glo', 'airtel', '9mobile'].includes(prefill.network)) setSelectedNetworkId(prefill.network);
+    if (prefill.phone && /^0\d{10}$/.test(prefill.phone)) setValue('phoneNumber', prefill.phone);
+    if (prefill.amount && /^\d{2,6}$/.test(prefill.amount)) { setSelectedPlanPrice(null); setValue('customAirtimeAmount', prefill.amount); }
+  }, [prefill.network, prefill.phone, prefill.amount, setValue]);
 
   const handleSelectNetwork = (networkId: string) => {
     setSelectedNetworkId(networkId);

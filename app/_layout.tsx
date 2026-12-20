@@ -145,6 +145,17 @@ function AppContent() {
       })();
     }, []);
 
+  // Native chrome (Android popup menus, dialogs, keyboard, iOS menus and glass) follows the device unless told otherwise. Pin it to
+  // the app's own choice (Light / Dark); with System, hand control back to the device.
+  useEffect(() => {
+    (async () => {
+      try {
+        const saved = await AsyncStorage.getItem(THEME_STORAGE_KEY);
+        Appearance.setColorScheme(saved === 'light' || saved === 'dark' ? saved : 'unspecified');
+      } catch {}
+    })();
+  }, [theme]);
+
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') {

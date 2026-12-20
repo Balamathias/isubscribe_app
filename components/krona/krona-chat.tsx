@@ -173,7 +173,7 @@ export default function KronaChat() {
       </ScrollView>
 
       {/* iOS: the native tab bar floats over the content, so clear it while the keyboard is closed. */}
-      <FloatingComposer restBottom={Platform.OS === 'ios' ? 96 : insets.bottom + 10}>
+      <FloatingComposer restBottom={Platform.OS === 'ios' ? 96 : 10}>
         <GlassSurface radius={26} style={{ flexDirection: 'row', alignItems: 'flex-end', paddingLeft: 16, paddingRight: 6, paddingVertical: 6, gap: 8 }}>
           <TextInput
             value={text}

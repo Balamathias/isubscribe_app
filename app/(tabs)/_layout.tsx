@@ -1,5 +1,6 @@
 import { NativeTabs } from 'expo-router/unstable-native-tabs'
 import React from 'react'
+import { useTokens } from '@/hooks/useTokens'
 import { DynamicColorIOS, Platform } from 'react-native'
 
 // NOTE: Platform.select evaluates BOTH branches eagerly, and DynamicColorIOS throws on Android, so branch explicitly.
@@ -10,8 +11,18 @@ const accent = Platform.OS === 'ios' ? DynamicColorIOS({ light: '#7c3aed', dark:
  * (Previously a hand-drawn bar; the system one gives the real blur, haptics, scroll-to-top and minimise-on-scroll.)
  */
 export default function TabsLayout() {
+  const t = useTokens()
+  // Android's Material bar defaults to the system's lavender surface; give it the app's own background, a soft brand pill
+  // behind the selected tab, and muted/brand icon + label colours. (iOS keeps the system glass.)
+  const android = Platform.OS === 'android' ? {
+    backgroundColor: t.bg,
+    indicatorColor: t.primary + (t.dark ? '33' : '24'),
+    rippleColor: t.primary + '22',
+    iconColor: { default: t.muted, selected: t.primary },
+    labelStyle: { default: { color: t.muted, fontSize: 12 }, selected: { color: t.primary, fontSize: 12, fontWeight: '600' as const } },
+  } : {}
   return (
-    <NativeTabs tintColor={accent} minimizeBehavior="onScrollDown">
+    <NativeTabs tintColor={accent} minimizeBehavior="onScrollDown" {...android}>
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Icon sf={{ default: 'house', selected: 'house.fill' }} md="home" />
         <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>

@@ -59,8 +59,10 @@ export default function Intro() {
       {/* Hero: the mark in the middle of drifting service tiles */}
       <View style={{ flex: 1, paddingTop: insets.top + 24 }}>
         <View style={{ height: 340, marginTop: 28 }}>
-          <Animated.View entering={FadeInUp.delay(80).springify().damping(16)} style={{ position: 'absolute', left: cx - 44, top: 96, width: 88, height: 88, borderRadius: 30, borderCurve: 'continuous', backgroundColor: t.primary, alignItems: 'center', justifyContent: 'center', boxShadow: `0 22px 44px -16px ${t.primary}99` }}>
-            <Image source={require('@/assets/images/logo-icon.png')} style={{ width: 46, height: 46, tintColor: '#fff' }} resizeMode="contain" />
+          {/* The mark stands on the page by itself: no box, no shadow. */}
+          <Animated.View entering={FadeInUp.delay(80).springify().damping(16)} style={{ position: 'absolute', left: cx - 70, width: 140, top: 100, alignItems: 'center', gap: 6 }}>
+            <Image source={require('@/assets/images/logo-icon.png')} style={{ width: 64, height: 64, tintColor: t.primary }} resizeMode="contain" />
+            <Text style={{ color: t.primary, fontSize: 24, fontWeight: '700', letterSpacing: -0.5 }}>isubscribe</Text>
           </Animated.View>
           {tiles.map((tile) => <FloatingTile key={tile.label} tile={tile} dark={t.dark} />)}
         </View>

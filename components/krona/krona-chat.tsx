@@ -2,6 +2,7 @@ import { useSession } from '@/components/session-context'
 import { Tap } from '@/components/ui/tap'
 import { KronaMark } from '@/components/krona/krona-mark'
 import { Markdown } from '@/components/krona/markdown'
+import { FloatingComposer } from '@/components/ui/floating-composer'
 import { GlassSurface } from '@/components/ui/glass-surface'
 import { useThemedColors } from '@/hooks/useThemedColors'
 import { useTokens } from '@/hooks/useTokens'
@@ -128,7 +129,7 @@ export default function KronaChat() {
   const empty = messages.length === 0
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: colors.background }}>
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
       <View style={{ paddingTop: insets.top + 6, paddingHorizontal: 18, paddingBottom: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <Pressable onPress={() => { Haptics.selectionAsync(); setHistoryOpen(true) }} hitSlop={10} accessibilityLabel="Chat history">
           <Icon sf="clock.arrow.circlepath" ion="time-outline" color={colors.foreground} size={22} />
@@ -144,7 +145,7 @@ export default function KronaChat() {
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="interactive"
         onContentSizeChange={() => scroller.current?.scrollToEnd({ animated: true })}
-        contentContainerStyle={{ padding: 18, gap: 22, flexGrow: 1, justifyContent: empty ? 'center' : 'flex-start' }}
+        contentContainerStyle={{ padding: 18, paddingBottom: 130, gap: 22, flexGrow: 1, justifyContent: empty ? 'center' : 'flex-start' }}
       >
         {empty ? (
           <View style={{ alignItems: 'center', gap: 6 }}>
@@ -172,7 +173,7 @@ export default function KronaChat() {
       </ScrollView>
 
       {/* iOS: the native tab bar floats over the content, so clear it while the keyboard is closed. */}
-      <View style={{ paddingHorizontal: 14, paddingBottom: Platform.OS === 'ios' && !kbOpen ? 96 : 10, paddingTop: 6 }}>
+      <FloatingComposer restBottom={Platform.OS === 'ios' ? 96 : insets.bottom + 10}>
         <GlassSurface radius={26} style={{ flexDirection: 'row', alignItems: 'flex-end', paddingLeft: 16, paddingRight: 6, paddingVertical: 6, gap: 8 }}>
           <TextInput
             value={text}
@@ -193,10 +194,10 @@ export default function KronaChat() {
             {sending ? <ActivityIndicator color="#fff" size="small" /> : <Icon sf="arrow.up" ion="arrow-up" color="#fff" size={18} weight="bold" />}
           </Pressable>
         </GlassSurface>
-      </View>
+      </FloatingComposer>
 
       <HistorySheet visible={historyOpen} onClose={() => setHistoryOpen(false)} onPick={open} />
-    </KeyboardAvoidingView>
+    </View>
   )
 }
 

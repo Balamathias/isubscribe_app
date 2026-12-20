@@ -1,3 +1,5 @@
+import { FloatingComposer } from '@/components/ui/floating-composer'
+import { GlassSurface } from '@/components/ui/glass-surface'
 import { Tap } from '@/components/ui/tap'
 import { useThemedColors } from '@/hooks/useThemedColors'
 import { useTokens } from '@/hooks/useTokens'
@@ -67,7 +69,7 @@ export default function SupportThread() {
   const st = STATUS[ticket?.status ?? 'open'] ?? STATUS.open
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: t.bg }}>
+    <View style={{ flex: 1, backgroundColor: t.bg }}>
       <Stack.Screen options={{ ...innerScreen(ticket ? `Request #${ticket.number}` : 'Support', colors) }} />
       {q.isLoading ? <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator color={t.primary} /></View> : q.isError ? (
         <Tap haptic="light" onPress={() => q.refetch()} style={{ margin: 24, padding: 24, borderRadius: 20, backgroundColor: t.fill, alignItems: 'center', gap: 6 }}>
@@ -86,7 +88,7 @@ export default function SupportThread() {
             ref={list}
             data={messages}
             keyExtractor={(m) => String(m.id)}
-            contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 16, gap: 8 }}
+            contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 120, gap: 8 }}
             ListEmptyComponent={<Text style={{ color: t.muted, textAlign: 'center', paddingTop: 40 }}>No messages yet.</Text>}
             renderItem={({ item: m }) => {
               if (m.from === 'system' || m.from === 'krona') return <Text style={{ color: t.muted, fontSize: 13, textAlign: 'center', paddingVertical: 6 }}>{m.body}</Text>
@@ -102,18 +104,20 @@ export default function SupportThread() {
               )
             }}
           />
-          <View style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: insets.bottom + 8, flexDirection: 'row', alignItems: 'flex-end', gap: 10, backgroundColor: t.bg }}>
-            <TextInput
-              value={text} onChangeText={setText} editable={!closed} multiline placeholder={closed ? 'This request is closed' : 'Reply to the team'} placeholderTextColor={t.muted + '99'}
-              accessibilityLabel="Reply" style={{ flex: 1, minHeight: 46, maxHeight: 120, borderRadius: 23, backgroundColor: t.fill, color: t.text, fontSize: 16, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12 }}
-            />
-            <Tap haptic="light" disabled={!text.trim() || sending || closed} onPress={send} accessibilityRole="button" accessibilityLabel="Send"
-              style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: t.primary, alignItems: 'center', justifyContent: 'center' }}>
-              {sending ? <ActivityIndicator color="#fff" /> : <Ionicons name="arrow-up" size={22} color="#fff" />}
-            </Tap>
-          </View>
+          <FloatingComposer restBottom={insets.bottom + 8}>
+            <GlassSurface radius={26} style={{ flexDirection: 'row', alignItems: 'flex-end', paddingLeft: 16, paddingRight: 6, paddingVertical: 6, gap: 8 }}>
+              <TextInput
+                value={text} onChangeText={setText} editable={!closed} multiline placeholder={closed ? 'This request is closed' : 'Reply to the team'} placeholderTextColor={t.muted}
+                accessibilityLabel="Reply" style={{ flex: 1, color: t.text, fontSize: 16, maxHeight: 120, paddingTop: Platform.OS === 'ios' ? 9 : 6, paddingBottom: Platform.OS === 'ios' ? 9 : 6 }}
+              />
+              <Tap haptic="light" disabled={!text.trim() || sending || closed} onPress={send} accessibilityRole="button" accessibilityLabel="Send"
+                style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: text.trim() && !sending && !closed ? t.primary : t.muted + '55', alignItems: 'center', justifyContent: 'center' }}>
+                {sending ? <ActivityIndicator color="#fff" size="small" /> : <Ionicons name="arrow-up" size={18} color="#fff" />}
+              </Tap>
+            </GlassSurface>
+          </FloatingComposer>
         </>
       )}
-    </KeyboardAvoidingView>
+    </View>
   )
 }

@@ -1,4 +1,5 @@
 import { GoogleButton } from '@/components/auth/google-button'
+import IsubscribeLogo from '@/components/auth/logo-isubscribe'
 import { Button } from '@/components/ui/button'
 import { Field, FieldRef } from '@/components/ui/field'
 import { Tap } from '@/components/ui/tap'
@@ -51,7 +52,7 @@ export default function LoginForm() {
         contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingHorizontal: 24, paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24, gap: 28 }}
       >
         <View style={{ gap: 10 }}>
-          <Image source={require('@/assets/images/logo-icon.png')} style={{ width: 48, height: 48, tintColor: t.primary }} />
+          <IsubscribeLogo size={44} />
           <Text style={{ color: t.text, fontSize: 32, fontWeight: '700', letterSpacing: -0.6 }}>Welcome back</Text>
           <Text style={{ color: t.muted, fontSize: 17 }}>Sign in to continue to iSubscribe</Text>
         </View>

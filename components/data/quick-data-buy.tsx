@@ -84,7 +84,9 @@ const QuickDataBuy = ({ onPick, title = 'Buy again' }: { onPick?: (p: RecentData
                 <Tap key={`${p.id}-${i}`} haptic="selection" onPress={() => (onPick ? onPick(p) : pickHere(p))}
                   style={{ width: 196, height: 100, borderRadius: 20, borderCurve: 'continuous', padding: 14, justifyContent: 'space-between', backgroundColor: t.fill }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                    <Image source={n.logo} style={{ width: 30, height: 30, borderRadius: 15 }} resizeMode="contain" />
+                    <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: '#ffffff', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+                      <Image source={n.logo} style={{ width: 28, height: 28, borderRadius: 14 }} resizeMode="contain" />
+                    </View>
                     <View style={{ flex: 1 }}>
                       <Text numberOfLines={1} style={{ color: t.text, fontSize: 13.5, fontWeight: '600' }}>{p.plan_name}</Text>
                       <Text numberOfLines={1} style={{ color: t.muted, fontSize: 11.5, fontVariant: ['tabular-nums'] }}>{formatPhone(p.phone)}</Text>

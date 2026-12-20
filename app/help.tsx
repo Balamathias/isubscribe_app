@@ -4,9 +4,10 @@ import { COLORS } from '@/constants/colors'
 import { Ionicons } from '@expo/vector-icons'
 import { router } from 'expo-router'
 import React from 'react'
-import { Linking, Text, TouchableOpacity, useColorScheme, View } from 'react-native'
+import { Linking, Text, TouchableOpacity, View } from 'react-native'
 import Animated, { FadeIn, SlideInDown } from 'react-native-reanimated'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { useColorScheme } from '@/hooks/useColorScheme'
 
 const HelpScreen = () => {
   const colorScheme = useColorScheme()
@@ -26,7 +27,7 @@ const HelpScreen = () => {
   }
 
   return (
-    <SafeAreaView className={`flex-1 bg-background ${theme}`}>
+    <SafeAreaView className="flex-1 bg-background">
       <Header title={'Help & Support'} />
 
       <View className="flex-1 p-5">

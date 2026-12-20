@@ -8,22 +8,12 @@ import * as FileSystem from 'expo-file-system';
 import { LinearGradient } from '@/components/ui/solid-gradient';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useRef, useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  Dimensions,
-  Platform,
-  ScrollView,
-  Share,
-  Text,
-  TouchableOpacity,
-  useColorScheme,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Alert, Dimensions, Platform, ScrollView, Share, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 import ViewShot from 'react-native-view-shot';
 import Header from './header';
+import { useColorScheme } from '@/hooks/useColorScheme'
 
 const { width } = Dimensions.get('window');
 
@@ -335,7 +325,7 @@ const TransactionDetail = () => {
               >
                 <Ionicons name={getStatusIcon(transaction.status || '')} size={32} color={getStatusColor(transaction.status || '')} />
               </View>
-              <Text className="text-3xl font-bold text-white mb-2" style={{ letterSpacing: -0.5 }}>
+              <Text className="text-3xl font-bold mb-2" style={{ letterSpacing: -0.5, color: colors.foreground }}>
                 {transaction?.type === 'cashback' &&
                   transaction.meta_data &&
                   typeof transaction.meta_data === 'object' &&

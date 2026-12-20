@@ -2,8 +2,9 @@ import { COLORS } from '@/constants/colors'
 import { Ionicons } from '@expo/vector-icons'
 import { router, Tabs } from 'expo-router'
 import React from 'react'
-import { Text, TouchableOpacity, useColorScheme, View } from 'react-native'
+import { Text, TouchableOpacity, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { useColorScheme } from '@/hooks/useColorScheme'
 
 interface Props {
     title?: string | null
@@ -20,7 +21,7 @@ const TabHeader = ({ title }: Props) => {
         options={{
             headerShown: true,
             header: ({navigation}) => (
-                <View className={`${theme} flex-row bg-background`}>
+                <View className="flex-row bg-background">
                     <SafeAreaView edges={['top']} className="flex-row items-center justify-between px-4 w-full py-4">
                         <TouchableOpacity className="flex-row items-center gap-x-1.5" onPress={() => navigation.goBack()}>
                             <Ionicons name="arrow-back" color={colors.foreground} size={24} />

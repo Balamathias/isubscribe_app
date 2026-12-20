@@ -1,14 +1,5 @@
 import React, { useState } from 'react';
-import {
-    View,
-    Text,
-    TouchableOpacity,
-    Dimensions,
-    Image,
-    Modal,
-    ActivityIndicator,
-    useColorScheme,
-} from 'react-native';
+import { View, Text, TouchableOpacity, Dimensions, Image, Modal, ActivityIndicator } from 'react-native';
 import { useListPromoBanners, useGenerateWebAuthLink } from '@/services/api-hooks';
 import Carousel from 'react-native-reanimated-carousel';
 import { LinearGradient } from '@/components/ui/solid-gradient';
@@ -19,6 +10,7 @@ import { WebView } from 'react-native-webview';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as WebBrowser from 'expo-web-browser';
 import BottomSheet from '@/components/ui/bottom-sheet';
+import { useColorScheme } from '@/hooks/useColorScheme'
 
 const { width } = Dimensions.get('window');
 

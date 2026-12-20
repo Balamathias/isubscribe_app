@@ -41,7 +41,7 @@ const BottomSheet: React.FC<BottomSheetProps> = ({
 
           {/* Sheet content */}
           <View
-            className={`${theme} bg-background rounded-t-3xl p-6`}
+            className="bg-background rounded-t-3xl p-6"
             style={{ maxHeight: '85%', minHeight: 200 }}
           >
             {(title || true) && (

@@ -13,10 +13,11 @@ import { useCreatePushToken } from "@/services/api-hooks";
 import { getGreeting } from "@/utils";
 import { Ionicons } from "@expo/vector-icons";
 import { useCallback, useEffect, useState } from "react";
-import { Platform, RefreshControl, ScrollView, Text, useColorScheme, View } from "react-native";
+import { Platform, RefreshControl, ScrollView, Text, View } from "react-native";
 import PromoCarousel from "@/components/home/promo-carousel";
 import QuickDataBuy from "@/components/data/quick-data-buy";
 import { useTokens } from "@/hooks/useTokens";
+import { useColorScheme } from '@/hooks/useColorScheme'
 
 
 export default function Index() {

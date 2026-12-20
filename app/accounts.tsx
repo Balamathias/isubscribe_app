@@ -71,7 +71,7 @@ const Accounts = () => {
   );
 
   return (
-    <SafeAreaView className={`flex-1 bg-background p-4 ${theme}`}>
+    <SafeAreaView className="flex-1 bg-background p-4">
         <Header title={'Accounts'} />
       {isPending ? (
         <ActivityIndicator color={COLORS.light.primary} size={'large'}/>

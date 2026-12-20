@@ -4,14 +4,7 @@ import { COLORS } from '@/constants/colors';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useCallback, useMemo, useState } from 'react';
-import {
-  FlatList,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  useColorScheme,
-  View
-} from 'react-native';
+import { FlatList, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import Animated, {
   FadeIn,
   Layout,
@@ -22,6 +15,7 @@ import Animated, {
   withTiming
 } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useColorScheme } from '@/hooks/useColorScheme'
 
 interface FAQ {
   id: string;
@@ -336,7 +330,7 @@ const FAQScreen = () => {
   const categoryKeyExtractor = useCallback((item: typeof categories[0]) => item.id, []);
 
   return (
-    <SafeAreaView className={`flex-1 bg-background ${theme}`} edges={['bottom']}>
+    <SafeAreaView className="flex-1 bg-background" edges={['bottom']}>
       <StarryBackground intensity='high'>
         <Header title={'Frequently Asked Questions'} />
 

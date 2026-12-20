@@ -37,7 +37,8 @@ export function GlassSheet({ open, onClose, dismissible = true, children, footer
   const sheet = useAnimatedStyle(() => ({ transform: [{ translateY: (1 - p.value) * height * 0.6 }], opacity: Math.min(1, p.value * 1.6) }))
 
   if (!mounted) return null
-  const tint = t.dark ? 'rgba(18,18,26,0.55)' : 'rgba(255,255,255,0.62)'
+  // A sheet carries amounts and PIN entry over a busy page, so it must stay legible: a mostly opaque tint, glass only as the finish.
+  const tint = t.dark ? 'rgba(18,18,26,0.94)' : 'rgba(255,255,255,0.95)'
 
   return (
     <Modal transparent visible animationType="none" statusBarTranslucent onRequestClose={() => { if (dismissible) onClose() }}>

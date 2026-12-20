@@ -2,8 +2,9 @@ import { COLORS } from '@/constants/colors';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React from 'react';
-import { Linking, Text, TouchableOpacity, useColorScheme, View } from 'react-native';
+import { Linking, Text, TouchableOpacity, View } from 'react-native';
 import Toast from 'react-native-toast-message';
+import { useColorScheme } from '@/hooks/useColorScheme'
 
 interface SocialLink {
   id: string;

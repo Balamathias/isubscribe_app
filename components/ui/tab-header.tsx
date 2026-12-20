@@ -17,7 +17,7 @@ const TabHeader = ({ title }: Props) => {
   const { colors, theme } = useThemedColors()
 
   return (
-    <View className={`${theme} bg-background`}>
+    <View className="bg-background">
       <SafeAreaView edges={['top']} className="flex-row items-center justify-between px-4 w-full py-4">
         <Text className="text-xl font-bold text-foreground">{title || 'Screen'}</Text>
         <TouchableOpacity

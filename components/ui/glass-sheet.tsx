@@ -1,5 +1,5 @@
 import { useTokens } from '@/hooks/useTokens'
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native'
 import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -10,9 +10,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
  * mode). Glass stays for floating chrome (tab bar, pills), not for sheets.
  * Backdrop dims the app behind it; tapping it dismisses when `dismissible`. Footer is pinned under the scrolling content.
  */
-export function GlassSheet({ open, onClose, dismissible = true, children, footer, maxHeightRatio = 0.92 }: {
+export function GlassSheet({ open, onClose, onClosed, dismissible = true, children, footer, maxHeightRatio = 0.92 }: {
   open: boolean
   onClose: () => void
+  /** Fires once the sheet has fully closed and its modal is gone. Present another modal only after this (iOS cannot present two at once). */
+  onClosed?: () => void
   dismissible?: boolean
   children: React.ReactNode
   footer?: React.ReactNode
@@ -30,6 +32,18 @@ export function GlassSheet({ open, onClose, dismissible = true, children, footer
     return () => { show.remove(); hide.remove() }
   }, [])
   const p = useSharedValue(0)
+  const wasMounted = useRef(mounted)
+  const closedCb = useRef(onClosed)
+  useEffect(() => { closedCb.current = onClosed })
+  useEffect(() => {
+    if (wasMounted.current && !mounted) {
+      // let UIKit finish tearing the modal down before anything else is presented
+      const id = setTimeout(() => closedCb.current?.(), 160)
+      wasMounted.current = mounted
+      return () => clearTimeout(id)
+    }
+    wasMounted.current = mounted
+  }, [mounted])
 
   useEffect(() => {
     if (open) {

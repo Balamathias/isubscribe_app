@@ -15,7 +15,6 @@ const WEB_TO_NATIVE: [RegExp, string][] = [
   [/^\/dashboard\/settings/, '/(tabs)/settings'],
   [/^\/dashboard\/profile-update/, '/profile-update'],
   [/^\/dashboard\/share/, '/coming-soon'],
-  [/^\/dashboard\/?$/, '/(tabs)'],
 ]
 
 const WEB_HOSTS = /^(www\.)?isubscribe\.ng$/i

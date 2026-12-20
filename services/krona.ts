@@ -48,3 +48,16 @@ export const toAppHref = (href: string): string | null => {
   const target = map[path]
   return target ? `${target}${suffix}` : null
 }
+
+
+// ---- support requests (a person on the team replies here) -------------------------------------------------------------
+export interface SupportMessage { id: string; from: 'you' | 'support' | 'krona' | 'system'; body: string; created_at: string }
+export interface SupportTicket { id: string; number: number; subject: string; status: 'open' | 'pending' | 'resolved' | 'closed' | string; messages: SupportMessage[] }
+
+export const getSupportTicket = async (id: string): Promise<Result<SupportTicket>> => {
+  try { return (await microservice.get(`/mobile/support/tickets/${id}/`)).data } catch (e) { return fail(e) }
+}
+
+export const replySupportTicket = async (id: string, body: string): Promise<Result<SupportTicket>> => {
+  try { return (await microservice.post(`/mobile/support/tickets/${id}/reply/`, { body })).data } catch (e) { return fail(e) }
+}

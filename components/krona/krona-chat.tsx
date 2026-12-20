@@ -6,6 +6,7 @@ import { GlassSurface } from '@/components/ui/glass-surface'
 import { useThemedColors } from '@/hooks/useThemedColors'
 import { getKronaConversation, getKronaConversations, KronaAction, KronaMsg, sendKronaMessage, toAppHref } from '@/services/krona'
 import { Icon } from '@/components/ui/icon'
+import { Ionicons } from '@expo/vector-icons'
 import * as Haptics from 'expo-haptics'
 import { router } from 'expo-router'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
@@ -61,7 +62,13 @@ const Bubble = ({ m }: { m: KronaMsg }) => {
     <View style={{ gap: 12 }}>
       <Markdown text={m.content} color={colors.foreground} muted={colors.mutedForeground} link={colors.primary} />
       {!!m.ticket && (
-        <Text style={{ color: colors.mutedForeground, fontSize: 14 }}>Support request #{m.ticket.number} opened. The team will reply here.</Text>
+        <Pressable onPress={() => router.push({ pathname: '/support/[id]', params: { id: m.ticket!.id } } as any)} accessibilityRole="button" accessibilityLabel={`Open support request ${m.ticket.number}`}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.primary + '14', borderRadius: 18, paddingVertical: 12, paddingHorizontal: 14 }}>
+          <Ionicons name="chatbubbles-outline" size={20} color={colors.primary} />
+          <Text style={{ flex: 1, color: colors.foreground, fontSize: 15, fontWeight: '600' }}>Support request #{m.ticket.number}</Text>
+          <Text style={{ color: colors.primary, fontSize: 14, fontWeight: '600' }}>Open</Text>
+          <Ionicons name="chevron-forward" size={16} color={colors.primary} />
+        </Pressable>
       )}
       {m.actions?.map((a, i) => <ActionCard key={i} a={a} />)}
     </View>

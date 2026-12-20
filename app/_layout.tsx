@@ -85,6 +85,7 @@ function Routes() {
           <Stack.Screen name="reset-pin" />
           <Stack.Screen name="profile-update" />
           <Stack.Screen name="coming-soon" />
+          <Stack.Screen name="share" />
           <Stack.Screen name="promo" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom', gestureEnabled: false }} />
           <Stack.Screen name="support/[id]" />
           <Stack.Screen name="help" />

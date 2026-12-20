@@ -16,7 +16,7 @@ const actions: Action[] = [
   { name: 'Education', icon: 'school-outline', href: '/services/education', color: '#ec4899' },
   { name: 'Transfer', icon: 'paper-plane-outline', href: '/services/transfer', color: '#06b6d4' },
   { name: 'TV Cable', icon: 'tv-outline', href: '/services/tv-cable', color: '#8b5cf6' },
-  { name: 'Share & Earn', icon: 'gift-outline', href: '/coming-soon', color: '#6366f1' },
+  { name: 'Share & Earn', icon: 'gift-outline', href: '/share', color: '#6366f1' },
   { name: 'Krona', icon: 'krona', href: '/(tabs)/krona', color: '#7c3aed' },
 ]
 

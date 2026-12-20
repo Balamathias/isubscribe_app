@@ -18,6 +18,16 @@ import { useColorScheme } from '@/hooks/useColorScheme'
 const { width } = Dimensions.get('window');
 
 // Detail Row Component for cleaner code
+/** True only when the key holds a real value. `'key' in meta` is true for `{ key: null }`, which printed the word "null". */
+const has = (meta: unknown, key: string): meta is Record<string, any> => {
+  if (!meta || typeof meta !== 'object') return false
+  const v = (meta as Record<string, unknown>)[key]
+  if (v === null || v === undefined) return false
+  if (Array.isArray(v)) return v.length > 0
+  const t = String(v).trim().toLowerCase()
+  return t !== '' && t !== 'null' && t !== 'undefined'
+}
+
 const DetailRow = ({
   label,
   value,
@@ -26,6 +36,7 @@ const DetailRow = ({
   copyable,
   onCopy,
   numberOfLines = 1,
+  onPress,
 }: {
   label: string;
   value: string;
@@ -34,8 +45,10 @@ const DetailRow = ({
   copyable?: boolean;
   numberOfLines?: number | 'auto';
   onCopy?: () => void;
+  /** Makes the row a link (chevron, primary colour). */
+  onPress?: () => void;
 }) => (
-  <View className="flex-row justify-between items-center py-3.5">
+  <TouchableOpacity disabled={!onPress} activeOpacity={0.6} onPress={onPress} className="flex-row justify-between items-center py-3.5">
     <Text
       className="text-sm"
       style={{ color: isDark ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.45)' }}
@@ -50,6 +63,7 @@ const DetailRow = ({
       >
         {value}
       </Text>
+      {!!onPress && <Ionicons name="chevron-forward" size={16} color="#7c3aed" style={{ marginLeft: 4 }} />}
       {copyable && (
         <TouchableOpacity onPress={onCopy} activeOpacity={0.7} className="ml-2">
           <Ionicons
@@ -60,7 +74,7 @@ const DetailRow = ({
         </TouchableOpacity>
       )}
     </View>
-  </View>
+  </TouchableOpacity>
 );
 
 const TransactionDetail = () => {
@@ -79,16 +93,16 @@ const TransactionDetail = () => {
     transaction?.meta_data &&
       typeof transaction.meta_data === 'object' &&
       !Array.isArray(transaction.meta_data) &&
-      'pins' in transaction.meta_data
-      ? (transaction.meta_data.pins as string[])
+      has(transaction.meta_data, 'pins')
+      ? ((transaction.meta_data as any).pins as string[])
       : [];
 
   const cards: { Serial: string; Pin: string }[] =
     transaction?.meta_data &&
       typeof transaction.meta_data === 'object' &&
       !Array.isArray(transaction.meta_data) &&
-      'cards' in transaction.meta_data
-      ? (transaction.meta_data.cards as { Serial: string; Pin: string }[])
+      has(transaction.meta_data, 'cards')
+      ? ((transaction.meta_data as any).cards as { Serial: string; Pin: string }[])
       : [];
 
   const captureReceipt = async (): Promise<string | null> => {
@@ -167,14 +181,14 @@ const TransactionDetail = () => {
       `ID: ${transaction.id}`,
       ``,
       transaction.description ? `Description: ${transaction.description}` : null,
-      transaction.meta_data && typeof transaction.meta_data === 'object' && 'phone' in transaction.meta_data
-        ? `Phone: ${transaction.meta_data.phone}`
+      transaction.meta_data && typeof transaction.meta_data === 'object' && has(transaction.meta_data, 'phone')
+        ? `Phone: ${(transaction.meta_data as any).phone}`
         : null,
-      transaction.meta_data && typeof transaction.meta_data === 'object' && 'network' in transaction.meta_data
-        ? `Network: ${transaction.meta_data.network}`
+      transaction.meta_data && typeof transaction.meta_data === 'object' && has(transaction.meta_data, 'network')
+        ? `Network: ${(transaction.meta_data as any).network}`
         : null,
-      transaction.meta_data && typeof transaction.meta_data === 'object' && 'token' in transaction.meta_data
-        ? `Token: ${transaction.meta_data.token}`
+      transaction.meta_data && typeof transaction.meta_data === 'object' && has(transaction.meta_data, 'token')
+        ? `Token: ${(transaction.meta_data as any).token}`
         : null,
       ``,
       `Powered by iSubscribe`,
@@ -329,8 +343,8 @@ const TransactionDetail = () => {
                 {transaction?.type === 'cashback' &&
                   transaction.meta_data &&
                   typeof transaction.meta_data === 'object' &&
-                  'data_bonus' in transaction.meta_data
-                  ? String(transaction.meta_data.data_bonus)
+                  has(transaction.meta_data, 'data_bonus')
+                  ? String((transaction.meta_data as any).data_bonus)
                   : formatNigerianNaira(transaction.amount || 0)}
               </Text>
               <View className="px-4 py-1.5 rounded-full bg-white/20"
@@ -450,20 +464,20 @@ const TransactionDetail = () => {
               </View>
 
               <View className="px-1">
-                {'phone' in transaction.meta_data && (
+                {has(transaction.meta_data, 'phone') && (
                   <>
-                    <DetailRow label="Phone Number" value={String(transaction.meta_data.phone)} isDark={isDark} />
+                    <DetailRow label="Phone Number" value={String((transaction.meta_data as any).phone)} isDark={isDark} />
                     <View
                       className="h-px"
                       style={{ backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)' }}
                     />
                   </>
                 )}
-                {'network' in transaction.meta_data && (
+                {has(transaction.meta_data, 'network') && (
                   <>
                     <DetailRow
                       label="Network"
-                      value={String(transaction.meta_data.network).toUpperCase()}
+                      value={String((transaction.meta_data as any).network).toUpperCase()}
                       isDark={isDark}
                     />
                     <View
@@ -472,45 +486,56 @@ const TransactionDetail = () => {
                     />
                   </>
                 )}
-                {'quantity' in transaction.meta_data && (
+                {transaction.type === 'cashback' && has(transaction.meta_data, 'source_history_id') && (
                   <>
-                    <DetailRow label="Quantity" value={String(transaction.meta_data.quantity)} isDark={isDark} />
+                    <DetailRow
+                      label="Earned on"
+                      value={`Purchase #${String((transaction.meta_data as any).source_history_id)}`}
+                      isDark={isDark}
+                      valueStyle={{ color: '#7c3aed' }}
+                      onPress={() => router.push({ pathname: '/transactions/[id]', params: { id: String((transaction.meta_data as any).source_history_id) } })}
+                    />
+                  </>
+                )}
+                {has(transaction.meta_data, 'quantity') && (
+                  <>
+                    <DetailRow label="Quantity" value={String((transaction.meta_data as any).quantity)} isDark={isDark} />
                     <View
                       className="h-px"
                       style={{ backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)' }}
                     />
                   </>
                 )}
-                {'data_bonus' in transaction.meta_data && (
+                {has(transaction.meta_data, 'data_bonus') && (
                   <DetailRow
                     label="Data Bonus"
-                    value={String(transaction.meta_data.data_bonus)}
+                    value={String((transaction.meta_data as any).data_bonus)}
                     isDark={isDark}
                     valueStyle={{ color: '#22c55e' }}
                   />
                 )}
 
-                {'meter_number' in transaction.meta_data && (
+                {has(transaction.meta_data, 'meter_number') && (
                   <DetailRow
                     label="Meter Number"
-                    value={String(transaction.meta_data.meter_number)}
+                    value={String((transaction.meta_data as any).meter_number)}
                     isDark={isDark}
                     valueStyle={{ color: '#53ee23' }}
                   />
                 )}
 
-                {'provider_name' in transaction.meta_data && (
+                {has(transaction.meta_data, 'provider_name') && (
                   <DetailRow
                     label="Provider"
-                    value={String(transaction.meta_data.provider_name)}
+                    value={String((transaction.meta_data as any).provider_name)}
                     isDark={isDark}
                   />
                 )}
 
-                {'customer_address' in transaction.meta_data && (
+                {has(transaction.meta_data, 'customer_address') && (
                   <DetailRow
                     label="Address"
-                    value={String(transaction.meta_data.customer_address)}
+                    value={String((transaction.meta_data as any).customer_address)}
                     isDark={isDark}
                     valueStyle={{ color: '#e2d55e' }}
                     numberOfLines={'auto'}
@@ -519,7 +544,7 @@ const TransactionDetail = () => {
               </View>
 
               {/* Token Display */}
-              {'token' in transaction.meta_data && (
+              {has(transaction.meta_data, 'token') && (
                 <View
                   className="rounded-2xl p-4 mt-4"
                   style={{
@@ -765,8 +790,8 @@ const TransactionDetail = () => {
                 {transaction?.type === 'cashback' &&
                   transaction.meta_data &&
                   typeof transaction.meta_data === 'object' &&
-                  'data_bonus' in transaction.meta_data
-                  ? String(transaction.meta_data.data_bonus)
+                  has(transaction.meta_data, 'data_bonus')
+                  ? String((transaction.meta_data as any).data_bonus)
                   : formatNigerianNaira(transaction?.amount || 0)}
               </Text>
               <Text style={{ color: '#666', textTransform: 'capitalize' }}>{transaction.status}</Text>
@@ -807,7 +832,7 @@ const TransactionDetail = () => {
                   </View>
                   {transaction.meta_data &&
                     typeof transaction.meta_data === 'object' &&
-                    'token' in transaction.meta_data && (
+                    has(transaction.meta_data, 'token') && (
                       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                         <Text style={{ color: '#666', fontSize: 14 }}>Token</Text>
                         <Text

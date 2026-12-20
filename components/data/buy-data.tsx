@@ -1,3 +1,4 @@
+import { CollapsingScroll } from '@/components/ui/collapsing-scroll'
 import QuickDataBuy from '@/components/data/quick-data-buy'
 import { Chip, FieldLabel, NetworkPicker, PhoneField } from '@/components/purchase/fields'
 import PurchaseSheet, { type PurchaseSpec } from '@/components/purchase/purchase-sheet'
@@ -85,8 +86,8 @@ export default function BuyDataScreen() {
   }, [picked, priceOverride, phone, meta, params.use_bonus, refetchDataPlans])
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: t.bg }}>
-      <ScrollView ref={scroller} contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 20, paddingBottom: 60, gap: 20 }}>
+    <>
+      <CollapsingScroll title="Data" ref={scroller} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 20, paddingBottom: 60, gap: 20 }}>
 
         <View>
           <PhoneField value={phone} onChange={(v) => { setPhone(v); setPhoneHint(false) }} network={network} onNetwork={setNetwork} />
@@ -170,8 +171,8 @@ export default function BuyDataScreen() {
             </View>
           )}
         </View>
-      </ScrollView>
+      </CollapsingScroll>
       <PurchaseSheet open={open} onClose={() => setOpen(false)} spec={spec} />
-    </KeyboardAvoidingView>
+    </>
   )
 }

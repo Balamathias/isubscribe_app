@@ -2,7 +2,9 @@ import { NumberField, PhoneField } from '@/components/purchase/fields'
 import PurchaseSheet, { type PurchaseSpec } from '@/components/purchase/purchase-sheet'
 import { useAccountVerification, VerifiedCard } from '@/components/purchase/verify-account'
 import { useSession } from '@/components/session-context'
+import { StickyFooter } from '@/components/purchase/sticky-footer'
 import { Button } from '@/components/ui/button'
+import { CollapsingScroll } from '@/components/ui/collapsing-scroll'
 import { Tap } from '@/components/ui/tap'
 import { useTokens } from '@/hooks/useTokens'
 import { normalizeBouquets, TV_PROVIDERS, validSmartcard, type Bouquet, type TvProviderId } from '@/lib/purchase/cable'
@@ -66,8 +68,8 @@ export default function BuyTVCable() {
   }
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: t.bg }}>
-      <ScrollView automaticallyAdjustKeyboardInsets contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 20, paddingBottom: 28, gap: 20 }}>
+    <>
+      <CollapsingScroll title="Cable TV" automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 20, paddingBottom: 130, gap: 20 }}>
 
         <View style={{ flexDirection: 'row', gap: 8 }}>
           {TV_PROVIDERS.map((p) => {
@@ -106,12 +108,12 @@ export default function BuyTVCable() {
 
         <PhoneField value={phone} onChange={setPhone} network={null} />
         {bouquet && <Text style={{ color: t.primary, fontSize: 12.5, textAlign: 'center' }}>Earn {formatNaira(Math.round(price * 0.005 * 100) / 100)} back</Text>}
-      </ScrollView>
+      </CollapsingScroll>
 
-      <View style={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: insets.bottom + 10, backgroundColor: t.bg }}>
+      <StickyFooter>
         <Button label={ready ? `Continue · ${formatNaira(price)}` : !verified ? 'Verify your smartcard' : !bouquet ? 'Choose a bouquet' : 'Continue'} disabled={!ready} onPress={() => { Haptics.selectionAsync(); setOpen(true) }} />
-      </View>
+      </StickyFooter>
       <PurchaseSheet open={open} onClose={() => setOpen(false)} spec={spec} />
-    </KeyboardAvoidingView>
+    </>
   )
 }

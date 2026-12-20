@@ -1,46 +1,38 @@
-import { COLORS } from '@/constants/colors'
+import { Tap } from '@/components/ui/tap'
+import { useTokens } from '@/hooks/useTokens'
 import { Ionicons } from '@expo/vector-icons'
-import { router, Stack } from 'expo-router'
+import { Stack } from 'expo-router'
 import React from 'react'
-import { Text, TouchableOpacity, View } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
-import { useColorScheme } from '@/hooks/useColorScheme'
 
 interface Props {
-    title?: string | null,
-    onBackPress?: () => void
+  title?: string | null
+  /** Custom back behaviour (e.g. step back inside a flow). Defaults to the navigator's back. */
+  onBackPress?: () => void
 }
 
+/** Same native header as components/transactions/header, with an optional custom back action. */
 const StackHeader = ({ title, onBackPress }: Props) => {
-  const colorScheme = useColorScheme()
-  const theme = colorScheme === 'dark' ? 'dark' : 'light'
-
-  const colors = COLORS[theme]
-
+  const t = useTokens()
   return (
-    <Stack.Screen 
-        options={{
-            headerShown: true,
-            header: ({navigation}) => (
-                <View className="flex-row bg-background">
-                    <SafeAreaView edges={['top']} className="flex-row items-center justify-between px-4 w-full py-4">
-                        <TouchableOpacity className="flex-row items-center gap-x-1.5" onPress={onBackPress || (() => navigation.goBack())}>
-                            <Ionicons name="arrow-back" color={colors.foreground} size={24} />
-                            <Text className="text-xl font-medium text-foreground" numberOfLines={1}>{title || 'Transaction'}</Text>
-                        </TouchableOpacity>
-
-                        <View className="flex-row items-center gap-x-4">
-                            <TouchableOpacity onPress={() => router.push(`/help`)}>
-                                <Ionicons name="headset-outline" color={colors.foreground} size={24} />
-                            </TouchableOpacity>
-                            <TouchableOpacity onPress={() => router.push(`/history`)}>
-                                <Ionicons name="time-outline" color={colors.foreground} size={24} />
-                            </TouchableOpacity>
-                        </View>
-                    </SafeAreaView>
-                </View>
-            ),
-        }}
+    <Stack.Screen
+      options={{
+        headerShown: true,
+        title: title || '',
+        headerShadowVisible: false,
+        headerBackButtonDisplayMode: 'minimal',
+        headerStyle: { backgroundColor: t.bg },
+        headerTintColor: t.text,
+        headerTitleStyle: { color: t.text, fontWeight: '600' },
+        ...(onBackPress
+          ? {
+              headerLeft: () => (
+                <Tap haptic="light" onPress={onBackPress} accessibilityRole="button" accessibilityLabel="Back" style={{ width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }}>
+                  <Ionicons name="chevron-back" size={26} color={t.text} />
+                </Tap>
+              ),
+            }
+          : {}),
+      }}
     />
   )
 }

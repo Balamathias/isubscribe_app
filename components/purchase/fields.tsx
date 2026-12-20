@@ -109,7 +109,7 @@ export function PhoneField({ value, onChange, network, onNetwork, autoFocus }: {
           flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, minHeight: 58, borderRadius: 16, borderCurve: 'continuous',
           backgroundColor: focused ? t.strong : t.fill,
           borderWidth: 1, borderColor: state === 'invalid' ? '#ef444499' : focused ? accent + '8c' : 'transparent',
-          boxShadow: focused ? `0 0 0 4px ${accent}1f` : undefined,
+          boxShadow: focused ? `0 0 0 4px ${accent}1f` : undefined
         }}
       >
         <Ionicons name="call-outline" size={18} color={t.muted} />
@@ -143,7 +143,7 @@ export function PhoneField({ value, onChange, network, onNetwork, autoFocus }: {
             const active = toLocalPhone(value) === toLocalPhone(b.phone)
             return (
               <Tap key={b.id} haptic="selection" onPress={() => { onChange(toLocalPhone(b.phone)); if (b.network) onNetwork?.(n.id) }}
-                style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 7, paddingLeft: 10, paddingRight: 14, borderRadius: 999, backgroundColor: active ? t.primary + '24' : t.fill, borderWidth: 1, borderColor: active ? t.primary + '73' : t.hair }}>
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 7, paddingLeft: 10, paddingRight: 14, borderRadius: 999, backgroundColor: active ? t.primary + '24' : t.fill }}>
                 <Ionicons name="time-outline" size={15} color={t.muted} />
                 <Text style={{ color: t.text, fontSize: 14, fontVariant: ['tabular-nums'] }}>{formatPhone(b.phone)}</Text>
               </Tap>
@@ -171,7 +171,7 @@ export function NetworkPicker({ value, onChange }: { value: NetworkId; onChange:
             accessibilityRole="radio"
             accessibilityState={{ checked: active }}
             onPress={() => onChange(n.id)}
-            style={{ alignItems: 'center', gap: 6, paddingVertical: 12, borderRadius: 16, borderCurve: 'continuous', backgroundColor: active ? n.hex + '24' : t.fill, borderWidth: 1, borderColor: active ? n.hex + '73' : t.hair }}
+            style={{ alignItems: 'center', gap: 6, paddingVertical: 12, borderRadius: 16, borderCurve: 'continuous', backgroundColor: active ? n.hex + '24' : t.fill }}
           >
             <Image source={n.logo} style={{ width: 36, height: 36, borderRadius: 18 }} resizeMode="contain" />
             <Text style={{ color: t.text, fontSize: 12, fontWeight: '500' }}>{n.name}</Text>
@@ -185,16 +185,16 @@ export function NetworkPicker({ value, onChange }: { value: NetworkId; onChange:
 export function Chip({ active, onPress, children }: { active?: boolean; onPress: () => void; children: React.ReactNode }) {
   const t = useTokens()
   return (
-    <Tap haptic="selection" onPress={() => onPress()} style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: active ? t.primary + '24' : t.fill, borderWidth: 1, borderColor: active ? t.primary + '73' : t.hair }}>
+    <Tap haptic="selection" onPress={() => onPress()} style={{ paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: active ? t.primary + '24' : t.fill }}>
       <Text style={{ color: t.text, fontSize: 14, fontWeight: '500' }}>{children}</Text>
     </Tap>
   )
 }
 
-/** The web's translucent card (rounded-3xl, hairline, soft fill) used for the amount block and summaries. */
+/** Soft one-fill card (rounded-3xl, no border) used for the amount block and summaries. */
 export function GlassCard({ children, style }: { children: React.ReactNode; style?: any }) {
   const t = useTokens()
-  return <View style={[{ borderRadius: 28, borderCurve: 'continuous', padding: 20, backgroundColor: t.dark ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.7)', borderWidth: 1, borderColor: t.hair }, style]}>{children}</View>
+  return <View style={[{ borderRadius: 28, borderCurve: 'continuous', padding: 20, backgroundColor: t.fill }, style]}>{children}</View>
 }
 
 
@@ -242,7 +242,7 @@ export function AmountCard({ amountText, setAmountText, quick, hint, chipLabel }
           const on = amount === q
           return (
             <Tap key={q} haptic="selection" wrapStyle={{ width: chipW ?? '31%' }} onPress={() => setAmountText(String(q))}
-              style={{ paddingVertical: 13, borderRadius: 16, borderCurve: 'continuous', alignItems: 'center', backgroundColor: on ? t.primary + '24' : t.fill, borderWidth: 1, borderColor: on ? t.primary + '73' : t.hair }}>
+              style={{ paddingVertical: 13, borderRadius: 16, borderCurve: 'continuous', alignItems: 'center', backgroundColor: on ? t.primary + '24' : t.fill }}>
               <Text style={{ color: t.text, fontSize: 15, fontWeight: '600', fontVariant: ['tabular-nums'] }}>{chipLabel ? chipLabel(q) : '₦' + q.toLocaleString('en-NG')}</Text>
             </Tap>
           )

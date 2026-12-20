@@ -37,7 +37,7 @@ export function VerifiedCard({ state, onRetry, extra }: { state: VerifyState; on
   if (state.result.ok) {
     const r = state.result
     return (
-      <Animated.View entering={FadeInDown.springify().damping(18)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 20, borderCurve: 'continuous', backgroundColor: t.fill, borderWidth: 1, borderColor: t.hair }}>
+      <Animated.View entering={FadeInDown.springify().damping(18)} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 20, borderCurve: 'continuous', backgroundColor: t.fill }}>
         <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: '#10b98126', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="checkmark-circle" size={24} color="#10b981" /></View>
         <View style={{ flex: 1 }}>
           <Text style={{ color: t.muted, fontSize: 12 }}>Is this you?</Text>

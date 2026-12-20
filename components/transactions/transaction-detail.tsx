@@ -394,10 +394,7 @@ const TransactionDetail = () => {
               </Text>
             </View>
 
-            <View
-              className="rounded-2xl px-4"
-              style={{ backgroundColor: isDark ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.02)' }}
-            >
+            <View className="px-1">
               {transaction.transaction_id && (
                 <>
                   <DetailRow
@@ -452,10 +449,7 @@ const TransactionDetail = () => {
                 </Text>
               </View>
 
-              <View
-                className="rounded-2xl px-4"
-                style={{ backgroundColor: isDark ? 'rgba(255,255,255,0.02)' : 'rgba(0,0,0,0.02)' }}
-              >
+              <View className="px-1">
                 {'phone' in transaction.meta_data && (
                   <>
                     <DetailRow label="Phone Number" value={String(transaction.meta_data.phone)} isDark={isDark} />

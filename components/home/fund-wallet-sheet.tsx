@@ -449,7 +449,7 @@ const FundWalletBottomSheet: React.FC<FundWalletBottomSheetProps> = ({ isVisible
   const canGoBack = flow === 'checkout_form' || flow === 'generate_account';
 
   return (
-    <View>
+    <>
       <GlassSheet
         open={isVisible && flow !== 'webview'}
         onClose={handleDone}
@@ -528,7 +528,7 @@ const FundWalletBottomSheet: React.FC<FundWalletBottomSheetProps> = ({ isVisible
           onClose={handleWebViewClose}
         />
       )}
-    </View>
+    </>
   );
 };
 

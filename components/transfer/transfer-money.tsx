@@ -82,7 +82,7 @@ export default function TransferMoney() {
       rows: [{ label: 'To', value: recipient.full_name }, { label: 'Amount', value: formatNaira(amount) }, ...(note.trim() ? [{ label: 'Note', value: note.trim() }] : []), { label: 'Fee', value: 'Free' }],
       buildBody: () => ({ recipient_id: recipient.id, amount, description: note.trim() || undefined }),
       onSuccess: () => { setRecipient(null); setIdentifier(''); setAmountText(''); setNote('') },
-      doneLabel: 'Done',
+      doneLabel: 'Done'
     }
   }, [ready, recipient, amount, note])
 
@@ -112,7 +112,7 @@ export default function TransferMoney() {
           </View>
           {!!lookupError && <Text style={{ color: '#ef4444', fontSize: 13, paddingHorizontal: 4 }}>{lookupError}</Text>}
           {recipient && (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 20, borderCurve: 'continuous', backgroundColor: t.fill, borderWidth: 1, borderColor: t.hair }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 20, borderCurve: 'continuous', backgroundColor: t.fill }}>
               <Avatar name={recipient.full_name} uri={recipient.avatar} />
               <View style={{ flex: 1 }}>
                 <Text numberOfLines={1} style={{ color: t.text, fontSize: 17, fontWeight: '600' }}>{recipient.full_name}</Text>

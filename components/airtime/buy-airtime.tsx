@@ -53,7 +53,7 @@ export default function BuyAirtimeScreen() {
       amount,
       cashback: amount,
       rows: [{ label: 'Network', value: meta.name }, { label: 'Phone', value: p }, { label: 'Airtime', value: formatNaira(amount) }],
-      buildBody: () => ({ channel: 'airtime', amount, network, phone: p }),
+      buildBody: () => ({ channel: 'airtime', amount, network, phone: p })
     }
   }, [ready, phone, network, amount, meta])
 
@@ -96,7 +96,7 @@ export default function BuyAirtimeScreen() {
               const on = amount === q
               return (
                 <Tap key={q} haptic="selection" wrapStyle={{ width: '31.6%' }} onPress={() => setAmountText(String(q))}
-                  style={{ paddingVertical: 13, borderRadius: 16, borderCurve: 'continuous', alignItems: 'center', backgroundColor: on ? t.primary + '24' : t.fill, borderWidth: 1, borderColor: on ? t.primary + '73' : t.hair }}>
+                  style={{ paddingVertical: 13, borderRadius: 16, borderCurve: 'continuous', alignItems: 'center', backgroundColor: on ? t.primary + '24' : t.fill }}>
                   <Text style={{ color: t.text, fontSize: 15, fontWeight: '600', fontVariant: ['tabular-nums'] }}>{formatNaira(q)}</Text>
                 </Tap>
               )

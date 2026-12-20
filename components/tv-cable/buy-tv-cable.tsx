@@ -48,7 +48,7 @@ export default function BuyTVCable() {
       buildBody: () => ({ channel: 'tv', provider, plan_code: bouquet.planCode, smartcard: c, phone: p }),
       onPriceChanged: (np) => setPriceOverride((o) => ({ ...o, [bouquet.id]: np })),
       onPlanUnavailable: () => { refetchTVServices?.() },
-      friendlyFailure: (m) => (/channel|invalid|unsupported|not supported|unknown/i.test(m) ? 'Cable TV is coming soon. You have not been charged.' : null),
+      friendlyFailure: (m) => (/channel|invalid|unsupported|not supported|unknown/i.test(m) ? 'Cable TV is coming soon. You have not been charged.' : null)
     }
   }, [ready, bouquet, verified, phone, card, price, provider, accent.name, refetchTVServices])
 
@@ -60,7 +60,7 @@ export default function BuyTVCable() {
           <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: t.primary + '1f', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="tv-outline" size={26} color={t.primary} /></View>
           <Text style={{ color: t.text, fontSize: 18, fontWeight: '700' }}>Cable TV is coming soon</Text>
           <Text style={{ color: t.muted, fontSize: 14, textAlign: 'center', maxWidth: 280 }}>We are putting the finishing touches on DStv, GOtv and StarTimes renewals.</Text>
-          <Tap haptic="light" onPress={() => refetchTVServices?.()} style={{ marginTop: 6, paddingHorizontal: 18, paddingVertical: 10, borderRadius: 999, backgroundColor: t.fill, borderWidth: 1, borderColor: t.hair }}><Text style={{ color: t.text, fontWeight: '600' }}>Check again</Text></Tap>
+          <Tap haptic="light" onPress={() => refetchTVServices?.()} style={{ marginTop: 6, paddingHorizontal: 18, paddingVertical: 10, borderRadius: 999, backgroundColor: t.fill }}><Text style={{ color: t.text, fontWeight: '600' }}>Check again</Text></Tap>
         </View>
       </View>
     )
@@ -76,7 +76,7 @@ export default function BuyTVCable() {
             const on = provider === p.id
             return (
               <Tap key={p.id} haptic="selection" scaleTo={0.95} wrapStyle={{ flex: 1 }} onPress={() => { setProvider(p.id); setBouquet(null) }}
-                style={{ alignItems: 'center', gap: 8, paddingVertical: 14, borderRadius: 18, borderCurve: 'continuous', backgroundColor: on ? p.accent + '24' : t.fill, borderWidth: 1, borderColor: on ? p.accent + '73' : t.hair }}>
+                style={{ alignItems: 'center', gap: 8, paddingVertical: 14, borderRadius: 18, borderCurve: 'continuous', backgroundColor: on ? p.accent + '24' : t.fill }}>
                 <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: p.accent, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: '#fff', fontSize: 14, fontWeight: '700' }}>{p.name.slice(0, 2)}</Text></View>
                 <Text style={{ color: t.text, fontSize: 13, fontWeight: '600' }}>{p.name}</Text>
               </Tap>
@@ -97,7 +97,7 @@ export default function BuyTVCable() {
                 const on = bouquet?.id === b.id
                 return (
                   <Tap key={b.id} haptic="selection" scaleTo={0.985} onPress={() => setBouquet(b)}
-                    style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingHorizontal: 16, paddingVertical: 14, borderRadius: 18, borderCurve: 'continuous', backgroundColor: on ? t.primary + '24' : t.fill, borderWidth: 1, borderColor: on ? t.primary + '73' : t.hair }}>
+                    style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingHorizontal: 16, paddingVertical: 14, borderRadius: 18, borderCurve: 'continuous', backgroundColor: on ? t.primary + '24' : t.fill }}>
                     <Text numberOfLines={1} style={{ color: t.text, fontSize: 16, fontWeight: '600', flex: 1 }}>{b.name.replace(/\s*N[\d,]+$/, '')}</Text>
                     <Text style={{ color: t.text, fontSize: 17, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{formatNaira(priceOverride[b.id] ?? b.price)}</Text>
                   </Tap>

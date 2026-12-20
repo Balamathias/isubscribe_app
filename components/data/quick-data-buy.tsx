@@ -63,7 +63,7 @@ const QuickDataBuy = ({ onPick, title = 'Buy again' }: { onPick?: (p: RecentData
       rows: [{ label: 'Plan', value: `${plan.quantity}${plan.duration ? ` · ${plan.duration}` : ''}` }, { label: 'Network', value: meta.name }, { label: 'Phone', value: phone }],
       buildBody: () => ({ channel: 'data_bundle', plan_id: plan.rawId, category: plan.category.toLowerCase(), phone }),
       onPriceChanged: (np) => setPriceOverride(np),
-      onPlanUnavailable: () => { refetchDataPlans?.() },
+      onPlanUnavailable: () => { refetchDataPlans?.() }
     }
   }, [picked, priceOverride, refetchDataPlans])
 
@@ -84,7 +84,7 @@ const QuickDataBuy = ({ onPick, title = 'Buy again' }: { onPick?: (p: RecentData
               const gone = plansReady && !live
               return (
                 <Tap key={`${p.id}-${i}`} haptic="selection" onPress={() => (onPick ? onPick(p) : pickHere(p))}
-                  style={{ width: 196, height: 100, borderRadius: 20, borderCurve: 'continuous', padding: 14, justifyContent: 'space-between', backgroundColor: t.fill, borderWidth: 1, borderColor: t.hair }}>
+                  style={{ width: 196, height: 100, borderRadius: 20, borderCurve: 'continuous', padding: 14, justifyContent: 'space-between', backgroundColor: t.fill }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                     <Image source={n.logo} style={{ width: 30, height: 30, borderRadius: 15 }} resizeMode="contain" />
                     <View style={{ flex: 1 }}>

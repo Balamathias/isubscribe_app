@@ -74,6 +74,9 @@ function Routes() {
   return (
     <>
       <Stack screenOptions={{ headerShown: false, animation: 'slide_from_right', animationTypeForReplace: 'pop' }}>
+        {/* Always first and always allowed: the neutral landing page (never Terms/Privacy) */}
+        <Stack.Screen name="gate" options={{ animation: 'fade' }} />
+
         {/* Signed in and set up */}
         <Stack.Protected guard={ready}>
           <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
@@ -83,6 +86,7 @@ function Routes() {
           <Stack.Screen name="reset-pin" />
           <Stack.Screen name="profile-update" />
           <Stack.Screen name="coming-soon" />
+          <Stack.Screen name="promo" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom', gestureEnabled: false }} />
           <Stack.Screen name="help" />
           <Stack.Screen name="faq" />
           <Stack.Screen name="about" />

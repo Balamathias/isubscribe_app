@@ -16,10 +16,6 @@ export default function TabsLayout() {
         <NativeTabs.Trigger.Icon sf={{ default: 'house', selected: 'house.fill' }} md="home" />
         <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="krona">
-        <NativeTabs.Trigger.Icon sf={{ default: 'bubble.left', selected: 'bubble.left.fill' }} md="chat_bubble" />
-        <NativeTabs.Trigger.Label>Krona</NativeTabs.Trigger.Label>
-      </NativeTabs.Trigger>
       <NativeTabs.Trigger name="history">
         <NativeTabs.Trigger.Icon sf="clock" md="history" />
         <NativeTabs.Trigger.Label>Activity</NativeTabs.Trigger.Label>
@@ -27,6 +23,16 @@ export default function TabsLayout() {
       <NativeTabs.Trigger name="settings">
         <NativeTabs.Trigger.Icon sf={{ default: 'gearshape', selected: 'gearshape.fill' }} md="settings" />
         <NativeTabs.Trigger.Label>Settings</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
+      {/* Krona sits in its own glass bubble beside the bar on iOS 26 (the system's separated-tab slot, `role="search"`).
+          There is no search field on this screen, so selecting it just opens Krona. `prominent` keeps it visible when the bar
+          minimises on iOS 27. Its icon is Krona's own glyph, not a chat bubble. */}
+      <NativeTabs.Trigger name="krona" role="search" prominent>
+        <NativeTabs.Trigger.Icon
+          src={{ default: require('@/assets/tabs/krona-tab.png'), selected: require('@/assets/tabs/krona-tab-selected.png') }}
+          renderingMode="template"
+        />
+        <NativeTabs.Trigger.Label>Krona</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
     </NativeTabs>
   )

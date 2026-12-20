@@ -35,7 +35,7 @@ const LOGOS: Record<string, any> = {
   'enugu-electric': require('../../assets/services/electricity/enugu.png'),
   'benin-electric': require('../../assets/services/electricity/benin.jpeg'),
   'aba-electric': require('../../assets/services/electricity/aba.jpeg'),
-  'yola-electric': require('../../assets/services/electricity/yola.jpeg'),
+  'yola-electric': require('../../assets/services/electricity/yola.jpeg')
 }
 const SHORT: Record<string, string> = { 'ikeja-electric': 'IKEDC', 'eko-electric': 'EKEDC', 'kano-electric': 'KEDCO', 'portharcourt-electric': 'PHED', 'jos-electric': 'JED', 'ibadan-electric': 'IBEDC', 'kaduna-electric': 'KAEDCO', 'abuja-electric': 'AEDC', 'enugu-electric': 'EEDC', 'benin-electric': 'BEDC', 'aba-electric': 'ABA', 'yola-electric': 'YEDC' }
 
@@ -117,7 +117,7 @@ export default function BuyElectricity() {
             <Text selectable style={{ color: t.text, fontSize: 19, fontWeight: '700', letterSpacing: 1.5, marginTop: 4, fontVariant: ['tabular-nums'] }}>{shown}</Text>
           </Tap>
         )
-      },
+      }
     }
   }, [ready, provider, verified, phone, total, amount, charge, meter, meterType, unified, t])
 
@@ -139,7 +139,7 @@ export default function BuyElectricity() {
                 const on = provider?.id === p.id
                 return (
                   <Tap key={p.id} haptic="selection" scaleTo={0.95} wrapStyle={{ width: '31%' }} onPress={() => setProvider(p)}
-                    style={{ alignItems: 'center', gap: 7, paddingVertical: 12, borderRadius: 18, borderCurve: 'continuous', backgroundColor: on ? t.primary + '24' : t.fill, borderWidth: 1, borderColor: on ? t.primary + '73' : t.hair }}>
+                    style={{ alignItems: 'center', gap: 7, paddingVertical: 12, borderRadius: 18, borderCurve: 'continuous', backgroundColor: on ? t.primary + '24' : t.fill }}>
                     {LOGOS[p.service_id || ''] ? <Image source={LOGOS[p.service_id || '']} style={{ width: 44, height: 44, borderRadius: 22 }} resizeMode="contain" /> : <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: t.fillStrong }} />}
                     <Text numberOfLines={1} style={{ color: t.text, fontSize: 12, fontWeight: '600' }}>{SHORT[p.service_id || ''] || (p.name || 'DISCO').slice(0, 5)}</Text>
                   </Tap>

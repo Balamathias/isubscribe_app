@@ -63,7 +63,7 @@ const MethodRow = ({ active, onPress, icon, title, sub, warn }: { active: boolea
   const t = useTokens()
   return (
     <Tap haptic="selection" onPress={onPress} accessibilityState={{ selected: active }}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12, borderRadius: 20, borderCurve: 'continuous', backgroundColor: active ? t.primary + '1f' : t.fill, borderWidth: 1, borderColor: active ? t.primary + '73' : t.hair }}>
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12, borderRadius: 20, borderCurve: 'continuous', backgroundColor: active ? t.primary + '1f' : t.fill }}>
       <View style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: active ? t.primary + '26' : t.fillStrong, alignItems: 'center', justifyContent: 'center' }}>
         <Ionicons name={icon} size={20} color={active ? t.primary : t.muted} />
       </View>
@@ -233,7 +233,7 @@ export default function PurchaseSheet({ open, onClose, spec }: { open: boolean; 
         {stage === 'review' && (
           <>
             <Text style={{ color: t.text, fontSize: 20, fontWeight: '700', textAlign: 'center' }}>{spec.title}</Text>
-            <View style={{ alignItems: 'center', borderRadius: 24, borderCurve: 'continuous', paddingVertical: 22, backgroundColor: t.fill, borderWidth: 1, borderColor: t.hair }}>
+            <View style={{ alignItems: 'center', borderRadius: 24, borderCurve: 'continuous', paddingVertical: 22, backgroundColor: t.fill }}>
               <Text style={{ color: t.muted, fontSize: 12, fontWeight: '600', letterSpacing: 1, textTransform: 'uppercase' }}>You pay</Text>
               {priceNotice !== null && priceNotice !== price && <Text style={{ color: t.muted, fontSize: 15, textDecorationLine: 'line-through', marginTop: 6, fontVariant: ['tabular-nums'] }}>{formatNaira(price)}</Text>}
               <Text style={{ color: t.text, fontSize: 44, fontWeight: '700', letterSpacing: -1, marginTop: 4, fontVariant: ['tabular-nums'] }}>{formatNaira(priceNotice ?? price)}</Text>
@@ -305,7 +305,7 @@ export default function PurchaseSheet({ open, onClose, spec }: { open: boolean; 
             {!ok && !!note && !result.message.toLowerCase().includes('not been charged') && <Text style={{ color: t.muted, fontSize: 12.5, textAlign: 'center', maxWidth: 300 }}>{note}</Text>}
             {ok && (
               <>
-                <View ref={ticket} collapsable={false} style={{ alignSelf: 'stretch', borderRadius: 26, borderCurve: 'continuous', padding: 18, backgroundColor: t.dark ? '#1b1b26' : '#ffffff', borderWidth: 1, borderColor: t.hair }}>
+                <View ref={ticket} collapsable={false} style={{ alignSelf: 'stretch', borderRadius: 26, borderCurve: 'continuous', padding: 18, backgroundColor: t.dark ? '#1b1b26' : '#ffffff' }}>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                     <Text style={{ color: t.muted, fontSize: 12, fontWeight: '700', letterSpacing: 1, textTransform: 'uppercase' }}>iSubscribe</Text>
                     <Text style={{ color: t.muted, fontSize: 12 }}>{new Date().toLocaleString('en-NG', { dateStyle: 'medium', timeStyle: 'short' })}</Text>
@@ -317,7 +317,7 @@ export default function PurchaseSheet({ open, onClose, spec }: { open: boolean; 
                   </View>
                   {spec.renderResult?.(result.row)}
                 </View>
-                <Tap haptic="selection" onPress={share} style={{ alignSelf: 'stretch', height: 46, borderRadius: 23, backgroundColor: t.fill, borderWidth: 1, borderColor: t.hair, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+                <Tap haptic="selection" onPress={share} style={{ alignSelf: 'stretch', height: 46, borderRadius: 23, backgroundColor: t.fill, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
                   <Ionicons name="share-outline" size={18} color={t.text} /><Text style={{ color: t.text, fontSize: 15, fontWeight: '600' }}>Share receipt</Text>
                 </Tap>
               </>

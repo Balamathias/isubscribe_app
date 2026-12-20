@@ -53,7 +53,7 @@ export function SlideToConfirm({ label, onConfirm, disabled, loading, resetKey }
       if (g.dx < 4 && Math.abs(g.dy) < 4) { void commit(); return }                 // a plain tap works too
       if (maxRef.current > 0 && x.value / maxRef.current >= 0.9) void commit()
       else { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); x.value = withSpring(0, { damping: 20, stiffness: 320 }) }
-    },
+    }
   }), [commit, x])
 
   const progress = (v: number) => { 'worklet'; return max > 0 ? Math.min(1, Math.max(0, v / max)) : 0 }
@@ -63,7 +63,7 @@ export function SlideToConfirm({ label, onConfirm, disabled, loading, resetKey }
 
   return (
     <View onLayout={onLayout} accessible accessibilityRole="adjustable" accessibilityLabel={label} accessibilityActions={[{ name: 'activate' }]} onAccessibilityAction={() => void commit()}
-      style={{ height: 64, borderRadius: 32, backgroundColor: t.fill, borderWidth: 1, borderColor: t.hair, overflow: 'hidden', justifyContent: 'center', opacity: disabled ? 0.5 : 1 }}>
+      style={{ height: 64, borderRadius: 32, backgroundColor: t.fill, overflow: 'hidden', justifyContent: 'center', opacity: disabled ? 0.5 : 1 }}>
       <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: 0, bottom: 0, borderRadius: 32, backgroundColor: t.primary + '55' }, fill]} />
       <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, right: 0, alignItems: 'center', paddingLeft: 40 }, labelStyle]}>
         <Text style={{ color: t.muted, fontSize: 16, fontWeight: '500' }}>{label}</Text>

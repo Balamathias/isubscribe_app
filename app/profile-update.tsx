@@ -292,13 +292,7 @@ const ProfileUpdateScreen = () => {
           </View>
 
           {/* Form Fields */}
-          <View
-            className="rounded-2xl p-4 mb-4"
-            style={{
-              backgroundColor: isDark ? 'rgba(255,255,255,0.07)' : 'rgba(15,23,42,0.04)',
-              borderColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
-            }}
-          >
+          <View className="mb-6">
             <View className="flex-row items-center mb-4">
               <View
                 className="w-8 h-8 rounded-lg items-center justify-center mr-2.5 bg-primary/20"
@@ -314,13 +308,7 @@ const ProfileUpdateScreen = () => {
             {renderFormField('username', 'Username', 'Choose a username', 'at')}
           </View>
 
-          <View
-            className="rounded-2xl p-4 mb-4"
-            style={{
-              backgroundColor: isDark ? 'rgba(255,255,255,0.07)' : 'rgba(15,23,42,0.04)',
-              borderColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
-            }}
-          >
+          <View className="mb-6">
             <View className="flex-row items-center mb-4">
               <View
                 className="w-8 h-8 rounded-lg items-center justify-center mr-2.5"

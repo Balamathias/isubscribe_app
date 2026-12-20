@@ -80,7 +80,7 @@ export default function BuyDataScreen() {
       rows: [{ label: 'Plan', value: `${picked.quantity}${picked.duration ? ` · ${picked.duration}` : ''}` }, { label: 'Network', value: meta.name }, { label: 'Phone', value: p }],
       buildBody: () => ({ channel: 'data_bundle', plan_id: picked.rawId, category: picked.category.toLowerCase(), phone: p }),
       onPriceChanged: (np) => setPriceOverride((o) => ({ ...o, [picked.id]: np })),
-      onPlanUnavailable: () => { refetchDataPlans?.() },
+      onPlanUnavailable: () => { refetchDataPlans?.() }
     }
   }, [picked, priceOverride, phone, meta, params.use_bonus, refetchDataPlans])
 
@@ -144,7 +144,7 @@ export default function BuyDataScreen() {
             <View style={{ alignItems: 'center', gap: 8, padding: 28, borderRadius: 28, backgroundColor: t.fill }}>
               <Text style={{ color: t.text, fontSize: 16, fontWeight: '600' }}>We couldn't load plans</Text>
               <Text style={{ color: t.muted, fontSize: 14 }}>Check your connection and try again.</Text>
-              <Tap haptic="light" onPress={() => refetchDataPlans?.()} style={{ marginTop: 6, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, paddingVertical: 9, borderRadius: 999, backgroundColor: t.fill, borderWidth: 1, borderColor: t.hair }}>
+              <Tap haptic="light" onPress={() => refetchDataPlans?.()} style={{ marginTop: 6, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 16, paddingVertical: 9, borderRadius: 999, backgroundColor: t.fill }}>
                 <Ionicons name="refresh" size={16} color={t.text} /><Text style={{ color: t.text, fontWeight: '600' }}>Retry</Text>
               </Tap>
             </View>

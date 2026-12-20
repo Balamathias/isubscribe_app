@@ -86,7 +86,7 @@ export default function BuyEducation() {
       ],
       buildBody: (method) => ({
         channel: 'education', service_type: type, variation_code: service.variation_code, phone: p, quantity, payment_method: method, amount: total,
-        ...(needsProfile ? { billers_code: profileId, profile_id: profileId } : {}),
+        ...(needsProfile ? { billers_code: profileId, profile_id: profileId } : {})
       }),
       renderResult: (row) => {
         const pins: string[] = row?.pins ?? row?.meta_data?.pins ?? []
@@ -99,7 +99,7 @@ export default function BuyEducation() {
             <Text selectable style={{ color: t.text, fontSize: 16, fontWeight: '700', letterSpacing: 1, textAlign: 'center', fontVariant: ['tabular-nums'] }}>{text}</Text>
           </Tap>
         )
-      },
+      }
     }
   }, [ready, service, phone, total, quantity, needsProfile, profileId, verified, type, t])
 
@@ -113,7 +113,7 @@ export default function BuyEducation() {
             const on = type === x.id
             return (
               <Tap key={x.id} haptic="selection" scaleTo={0.96} wrapStyle={{ flex: 1 }} onPress={() => setType(x.id)}
-                style={{ alignItems: 'center', gap: 7, paddingVertical: 14, paddingHorizontal: 4, borderRadius: 18, borderCurve: 'continuous', backgroundColor: on ? x.color + '24' : t.fill, borderWidth: 1, borderColor: on ? x.color + '73' : t.hair }}>
+                style={{ alignItems: 'center', gap: 7, paddingVertical: 14, paddingHorizontal: 4, borderRadius: 18, borderCurve: 'continuous', backgroundColor: on ? x.color + '24' : t.fill }}>
                 <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: x.color + '26', alignItems: 'center', justifyContent: 'center' }}><Ionicons name={x.icon} size={21} color={x.color} /></View>
                 <Text style={{ color: t.text, fontSize: 13.5, fontWeight: '600' }}>{x.name}</Text>
                 <Text numberOfLines={1} style={{ color: t.muted, fontSize: 11 }}>{x.sub}</Text>
@@ -132,7 +132,7 @@ export default function BuyEducation() {
                 const on = service?.id === s.id
                 return (
                   <Tap key={s.id} haptic="selection" scaleTo={0.985} onPress={() => setService(s)}
-                    style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingHorizontal: 16, paddingVertical: 14, borderRadius: 18, borderCurve: 'continuous', backgroundColor: on ? t.primary + '24' : t.fill, borderWidth: 1, borderColor: on ? t.primary + '73' : t.hair }}>
+                    style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingHorizontal: 16, paddingVertical: 14, borderRadius: 18, borderCurve: 'continuous', backgroundColor: on ? t.primary + '24' : t.fill }}>
                     <View style={{ flex: 1 }}>
                       <Text numberOfLines={1} style={{ color: t.text, fontSize: 16, fontWeight: '600' }}>{s.name}</Text>
                       <Text style={{ color: t.muted, fontSize: 12.5 }}>per PIN</Text>

@@ -1,4 +1,4 @@
-import { FieldLabel, GlassCard, NetworkPicker, PhoneField } from '@/components/purchase/fields'
+import { AmountCard, FieldLabel, GlassCard, NetworkPicker, PhoneField } from '@/components/purchase/fields'
 import PurchaseSheet, { type PurchaseSpec } from '@/components/purchase/purchase-sheet'
 import { useSession } from '@/components/session-context'
 import { StickyFooter } from '@/components/purchase/sticky-footer'
@@ -75,33 +75,7 @@ export default function BuyAirtimeScreen() {
           <NetworkPicker value={network} onChange={setNetwork} />
         </View>
 
-        <GlassCard>
-          <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', gap: 4, paddingVertical: 8 }}>
-            <Text style={{ color: t.muted, fontSize: 30, fontWeight: '500' }}>₦</Text>
-            <TextInput
-              value={amountText ? Number(amountText).toLocaleString('en-NG') : ''}
-              onChangeText={(v) => setAmountText(v.replace(/\D/g, '').slice(0, 6))}
-              keyboardType="number-pad"
-              placeholder="0"
-              placeholderTextColor={t.muted + '66'}
-              selectionColor={t.primary}
-              accessibilityLabel="Amount"
-              style={{ color: t.text, fontSize: 46, fontWeight: '700', letterSpacing: -1.2, minWidth: 40, textAlign: 'center', fontVariant: ['tabular-nums'] }}
-            />
-          </View>
-          <Text style={{ color: hint.color, fontSize: 13, textAlign: 'center', minHeight: 20 }}>{hint.text}</Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 16 }}>
-            {QUICK.map((q) => {
-              const on = amount === q
-              return (
-                <Tap key={q} haptic="selection" wrapStyle={{ width: '31.6%' }} onPress={() => setAmountText(String(q))}
-                  style={{ paddingVertical: 13, borderRadius: 16, borderCurve: 'continuous', alignItems: 'center', backgroundColor: on ? t.primary + '24' : t.fill }}>
-                  <Text style={{ color: t.text, fontSize: 15, fontWeight: '600', fontVariant: ['tabular-nums'] }}>{formatNaira(q)}</Text>
-                </Tap>
-              )
-            })}
-          </View>
-        </GlassCard>
+        <AmountCard amountText={amountText} setAmountText={setAmountText} quick={QUICK} hint={hint} />
       </CollapsingScroll>
 
       <StickyFooter>

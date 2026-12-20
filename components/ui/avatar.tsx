@@ -1,11 +1,10 @@
-import { Image } from 'expo-image';
+import { Image, type ImageSource } from 'expo-image';
 import React from 'react';
 import { TouchableOpacity } from 'react-native';
 import { Text, View } from 'react-native';
-import { ImageSourcePropType } from 'react-native';
 
 interface AvatarProps {
-  source?: ImageSourcePropType;
+  source?: ImageSource | number | string | null;
   size?: number;
   fallback?: string;
   className?: string;

@@ -216,14 +216,14 @@ export const getItemConfig = (item: Tables<'history'>) => {
 
   if (item.type === EVENT_TYPE.airtime_topup) {
     return {
-      icon: 'wifi',
+      icon: 'call',
       iconColor: '#328fcd'
     }
   }
 
   if (item.type === EVENT_TYPE.data_topup) {
     return {
-      icon: 'phone-portrait',
+      icon: 'cellular',
       iconColor: '#32CD32'
     }
   }

@@ -22,6 +22,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 
+type TIRef = React.ElementRef<typeof TextInput>;
+
 type ResetMethod = 'remember' | 'forgot' | null;
 type Step = 'method' | 'verify-old' | 'new-pin' | 'otp-sent' | 'verify-otp' | 'reset-complete';
 
@@ -43,10 +45,10 @@ const ResetPinScreen = () => {
   const scaleAnimation = useRef(new Animated.Value(1)).current;
 
   // Input refs for auto-focus
-  const oldPinRefs = useRef<(TextInput | null)[]>([]);
-  const newPinRefs = useRef<(TextInput | null)[]>([]);
-  const confirmPinRefs = useRef<(TextInput | null)[]>([]);
-  const otpRefs = useRef<(TextInput | null)[]>([]);
+  const oldPinRefs = useRef<(TIRef | null)[]>([]);
+  const newPinRefs = useRef<(TIRef | null)[]>([]);
+  const confirmPinRefs = useRef<(TIRef | null)[]>([]);
+  const otpRefs = useRef<(TIRef | null)[]>([]);
 
   // API hooks
   const verifyPinMutation = useVerifyPin();
@@ -294,7 +296,7 @@ const ResetPinScreen = () => {
   const renderPinInputs = (
     pin: string,
     setPinValue: (value: string) => void,
-    refs: React.MutableRefObject<(TextInput | null)[]>,
+    refs: React.MutableRefObject<(TIRef | null)[]>,
     autoFocus: boolean = false
   ) => {
     const handlePinChange = (value: string, index: number) => {

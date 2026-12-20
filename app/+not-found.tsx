@@ -1,7 +1,8 @@
 import { COLORS } from '@/constants/colors';
 import { useThemedColors } from '@/hooks/useThemedColors';
 import { Ionicons } from '@expo/vector-icons';
-import { Link } from 'expo-router';
+import { router } from 'expo-router';
+import { Button } from '@/components/ui/button';
 import React from 'react';
 import { Text, View, useColorScheme } from 'react-native';
 import Animated, { 
@@ -64,12 +65,9 @@ const NotFoundScreen = () => {
         Oops! This page {"doesn't"} exist.
       </Text>
 
-      <Link href="/" className="rounded-xl py-3 px-6 overflow-hidden bg-primary">
-        <View className="flex-row items-center justify-center">
-          <Ionicons name="home-outline" size={20} color={'white'} className="mr-2" />
-          <Text className="text-lg font-bold text-primary-foreground">Go to Home</Text>
-        </View>
-      </Link>
+      <View style={{ alignSelf: 'stretch', paddingHorizontal: 24 }}>
+        <Button label="Go to Home" onPress={() => router.replace('/')} />
+      </View>
     </SafeAreaView>
   );
 };

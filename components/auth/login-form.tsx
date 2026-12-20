@@ -1,8 +1,9 @@
+import { GoogleButton } from '@/components/auth/google-button'
 import { Button } from '@/components/ui/button'
 import { Field, FieldRef } from '@/components/ui/field'
 import { Tap } from '@/components/ui/tap'
 import { useTokens } from '@/hooks/useTokens'
-import { friendlyAuthError, performOAuth, resendOtp } from '@/services/auth'
+import { friendlyAuthError, resendOtp } from '@/services/auth'
 import { useSignIn } from '@/services/auth-hooks'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { router } from 'expo-router'
@@ -24,7 +25,6 @@ export default function LoginForm() {
   const insets = useSafeAreaInsets()
   const passwordRef = useRef<FieldRef>(null)
   const { mutate: signIn, isPending } = useSignIn()
-  const [oauthBusy, setOauthBusy] = React.useState(false)
   const { control, handleSubmit, formState: { errors } } = useForm<Inputs>({ resolver: zodResolver(schema), defaultValues: { email: '', password: '' } })
 
   const onSubmit = (data: Inputs) => {
@@ -41,12 +41,6 @@ export default function LoginForm() {
         Toast.show({ type: 'error', text1: 'Could not sign in', text2: friendlyAuthError(error) })
       },
     })
-  }
-
-  const google = async () => {
-    if (oauthBusy) return
-    setOauthBusy(true)
-    try { await performOAuth() } catch (e: any) { Toast.show({ type: 'error', text1: 'Google sign-in failed', text2: friendlyAuthError(e) }) } finally { setOauthBusy(false) }
   }
 
   return (
@@ -84,7 +78,7 @@ export default function LoginForm() {
 
         <View style={{ gap: 14 }}>
           <Button label="Sign in" loading={isPending} onPress={() => handleSubmit(onSubmit)()} />
-          <Button variant="soft" label={oauthBusy ? 'Opening Google…' : 'Continue with Google'} disabled={oauthBusy} onPress={google} />
+          <GoogleButton />
         </View>
 
         <View style={{ gap: 18, alignItems: 'center' }}>

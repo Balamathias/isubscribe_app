@@ -9,7 +9,7 @@ import { supabase } from '@/lib/supabase';
 import { Appearance, AppState } from 'react-native';
 
 import { SessionProvider } from '@/components/session-context';
-import toastConfig from '@/config/toast-config';
+import { AppToast } from '@/config/toast-config';
 import { useThemedColors } from '@/hooks/useThemedColors';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from '@/lib/query-client';
@@ -18,7 +18,6 @@ import SplashScreen from '@/components/splash-screen';
 import { ConnectionProblem } from '@/components/auth/connection-problem';
 import { StyleSheet, Text, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import Toast from 'react-native-toast-message';
 
 import { NotificationProvider } from '@/contexts/notification-context';
 import * as SystemUI from 'expo-system-ui';
@@ -168,7 +167,7 @@ function AppContent() {
             <SessionProvider>
                 <Routes />
                 <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
-                <Toast config={toastConfig} />
+                <AppToast />
             </SessionProvider>
           </GestureHandlerRootView>
         </NotificationProvider>

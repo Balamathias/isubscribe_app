@@ -7,6 +7,9 @@ import {
     getAccount,
     getAppConfig,
     getFundingFee,
+    getActivePromo,
+    getPromoPlans,
+    claimPromo,
     type FundingChannel,
     getBeneficiaries,
     getLatestTransactions,
@@ -54,6 +57,8 @@ export const QUERY_KEYS = {
     getUserProfile: 'getUserProfile',
     getWalletBalance: 'getWalletBalance',
     fundingFee: 'fundingFee',
+    activePromo: 'activePromo',
+    promoPlans: 'promoPlans',
     getLatestTransactions: 'getLatestTransactions',
     getRecentDataPurchases: 'getRecentDataPurchases',
     getTransactions: 'getTransactions',
@@ -419,3 +424,22 @@ export const useFundingFeeQuote = (amount: number, channel: FundingChannel) => {
         isError: amount > 0 && settled && q.isError,
     }
 }
+
+
+/** The live and next promo. Refreshed every minute so a promo switches on (and off) without an app restart. */
+export const useActivePromo = () => useQuery({
+    queryKey: [QUERY_KEYS.activePromo],
+    queryFn: getActivePromo,
+    staleTime: 30_000,
+    refetchInterval: 60_000,
+})
+
+export const usePromoPlans = (enabled: boolean) => useQuery({
+    queryKey: [QUERY_KEYS.promoPlans],
+    queryFn: getPromoPlans,
+    enabled,
+    staleTime: 0,
+    gcTime: 0,
+})
+
+export const useClaimPromo = () => useMutation({ mutationFn: claimPromo })

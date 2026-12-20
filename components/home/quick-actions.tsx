@@ -28,19 +28,19 @@ const ActionItem = ({ action }: { action: Action }) => {
     router.push(action.href as any)
   }, [action.href])
   return (
-    <Animated.View style={[{ width: '25%', alignItems: 'center', marginBottom: 18 }, style]}>
+    <Animated.View style={[{ width: '25%', alignItems: 'center', marginBottom: 14 }, style]}>
       <Pressable
         onPressIn={() => { scale.value = withSpring(0.93, { damping: 20, stiffness: 300 }) }}
         onPressOut={() => { scale.value = withSpring(1, { damping: 15, stiffness: 250 }) }}
         onPress={go}
         accessibilityRole="button"
         accessibilityLabel={action.name}
-        style={{ alignItems: 'center', gap: 8 }}
+        style={{ alignItems: 'center', gap: 6 }}
       >
-        <View style={{ width: 58, height: 58, borderRadius: 20, borderCurve: 'continuous', backgroundColor: tintBg(action.color, t.dark), alignItems: 'center', justifyContent: 'center' }}>
-          <Ionicons name={action.icon} size={26} color={action.color} />
+        <View style={{ width: 50, height: 50, borderRadius: 17, borderCurve: 'continuous', backgroundColor: tintBg(action.color, t.dark), alignItems: 'center', justifyContent: 'center' }}>
+          <Ionicons name={action.icon} size={22} color={action.color} />
         </View>
-        <Text numberOfLines={1} style={{ color: t.text, fontSize: 12.5, fontWeight: '500', opacity: 0.85 }}>{action.name}</Text>
+        <Text numberOfLines={1} style={{ color: t.text, fontSize: 12, fontWeight: '500', opacity: 0.85 }}>{action.name}</Text>
       </Pressable>
     </Animated.View>
   )
@@ -49,7 +49,7 @@ const MemoItem = memo(ActionItem)
 
 /** Open grid, no card chrome: the page itself is the surface. */
 const QuickActions = () => (
-  <View style={{ flexDirection: 'row', flexWrap: 'wrap', paddingTop: 22 }}>
+  <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginBottom: -14 }}>
     {actions.map((a) => <MemoItem key={a.name} action={a} />)}
   </View>
 )

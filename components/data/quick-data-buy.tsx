@@ -1,3 +1,4 @@
+import { SectionHeader } from '@/components/home/section-header'
 import PurchaseSheet, { type PurchaseSpec } from '@/components/purchase/purchase-sheet'
 import { useSession } from '@/components/session-context'
 import { Tap } from '@/components/ui/tap'
@@ -71,10 +72,7 @@ const QuickDataBuy = ({ onPick, title = 'Buy again' }: { onPick?: (p: RecentData
 
   return (
     <View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 4, marginBottom: 10 }}>
-        <Ionicons name="refresh" size={14} color={t.muted} />
-        <Text style={{ color: t.muted, fontSize: 13, fontWeight: '600', letterSpacing: 0.6, textTransform: 'uppercase' }}>{title}</Text>
-      </View>
+      <SectionHeader title={title} icon="refresh" />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }} contentContainerStyle={{ paddingHorizontal: 20, gap: 10 }}>
         {isLoading
           ? [0, 1, 2].map((i) => <View key={i} style={{ width: 196, height: 100, borderRadius: 20, backgroundColor: t.fill }} />)

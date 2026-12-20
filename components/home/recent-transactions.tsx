@@ -1,6 +1,7 @@
 import { Tables } from '@/types/database';
 import { EVENT_TYPE } from '@/utils/events';
 import { formatNigerianNaira } from '@/utils/format-naira';
+import { SectionHeader } from '@/components/home/section-header';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React from 'react';
@@ -160,13 +161,8 @@ const RecentTransactions = ({ }: TransactionProps) => {
   const colors = COLORS[theme]
 
   return (
-    <View className="mt-2">
-      <View className="flex-row justify-between items-center mb-4">
-        <Text className="text-foreground font-bold text-lg">Recent Transactions</Text>
-        <TouchableOpacity onPress={() => router.push(`/history`)}>
-          <Text className="text-primary font-semibold text-sm">See All</Text>
-        </TouchableOpacity>
-      </View>
+    <View>
+      <SectionHeader title="Recent activity" icon="time-outline" action="See all" onAction={() => router.push(`/history`)} />
       <View>
         {loadingTransactions ? (
           Array(3).fill(0).map((_, index) => (

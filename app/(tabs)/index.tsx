@@ -14,7 +14,7 @@ import { getGreeting } from "@/utils";
 import { Ionicons } from "@expo/vector-icons";
 import { useCallback, useEffect, useState } from "react";
 import { Platform, RefreshControl, ScrollView, Text, View } from "react-native";
-import PromoCarousel from "@/components/home/promo-carousel";
+import OffersCarousel from "@/components/home/offers-carousel";
 import QuickDataBuy from "@/components/data/quick-data-buy";
 import { useTokens } from "@/hooks/useTokens";
 import { useColorScheme } from '@/hooks/useColorScheme'
@@ -61,7 +61,7 @@ export default function Index() {
       <ScrollView
         style={{ flex: 1, backgroundColor: t.bg }}
         contentInsetAdjustmentBehavior="automatic"
-        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 140, gap: 8 }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 140, gap: 22 }}
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={loadingTransactions || loadingBalance} onRefresh={handleRefresh} tintColor={t.primary} colors={[t.primary]} />}
       >
@@ -69,7 +69,7 @@ export default function Index() {
         <WalletBox />
         <QuickActions />
         <QuickDataBuy />
-        <PromoCarousel />
+        <OffersCarousel />
         <RecentTransactions />
         <CustomerReviewsCard onPress={() => setShowRatingsModal(true)} />
         <SocialHandles />

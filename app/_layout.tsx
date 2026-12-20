@@ -83,6 +83,7 @@ function Routes() {
           <Stack.Screen name="reset-pin" />
           <Stack.Screen name="profile-update" />
           <Stack.Screen name="coming-soon" />
+          <Stack.Screen name="promo" />
           <Stack.Screen name="help" />
           <Stack.Screen name="faq" />
           <Stack.Screen name="about" />

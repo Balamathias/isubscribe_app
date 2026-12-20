@@ -1015,3 +1015,67 @@ export const getFundingFee = async (amount: number, channel: FundingChannel): Pr
     if (!q || typeof q.fee !== 'number' || typeof q.credit !== 'number') throw new Error('Fee quote unavailable')
     return q
 }
+
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Dynamic promos (admin managed; the same data the website uses)
+// ---------------------------------------------------------------------------------------------------------------------
+export interface PromoTheme { palette?: string; from?: string; to?: string; accent?: string; emoji?: string }
+export interface ActivePromo {
+    slug: string
+    name: string
+    kind: string
+    headline: string | null
+    subtitle: string | null
+    bonus_name: string | null
+    cta_label: string | null
+    not_active_message: string | null
+    banner_image_url: string | null
+    theme: PromoTheme | null
+    max_plan_price: number
+    starts_at: string
+    ends_at: string
+    claims_per_user: number
+    phase: 'live' | 'upcoming' | 'off' | 'ended'
+}
+
+/** The promo running now (`active`) and the next scheduled one (`upcoming`). Never throws: no promo is a valid answer. */
+export const getActivePromo = async (): Promise<{ active: ActivePromo | null; upcoming: ActivePromo | null }> => {
+    try {
+        const { data } = await microservice.get('/mobile/promo/active/')
+        return { active: data?.data?.active ?? null, upcoming: data?.data?.upcoming ?? null }
+    } catch {
+        return { active: null, upcoming: null }
+    }
+}
+
+export interface PromoPlan {
+    id: number | string
+    category: 'super' | 'best' | 'regular'
+    network_name: string
+    final_price: number
+    name?: string | null
+    quantity?: string | null
+    duration?: string | null
+    value?: string | null
+}
+
+/** One gift plan per network for this user, or [] with the server's reason (already claimed, not live, fully claimed). */
+export const getPromoPlans = async (): Promise<{ plans: PromoPlan[]; message: string }> => {
+    const { data } = await microservice.get('/mobile/promo/plans/')
+    return { plans: Array.isArray(data?.data) ? data.data : [], message: data?.message || '' }
+}
+
+export interface PromoClaimResult { ok: boolean; pending: boolean; message: string }
+
+/** Claim the free gift. Server rules (eligibility, one per user, caps) decide; we just relay the outcome. */
+export const claimPromo = async (body: { phone: string; category: string; plan_id: number | string }): Promise<PromoClaimResult> => {
+    try {
+        const { data } = await microservice.post('/mobile/promo/claim/', body)
+        const pending = /pending/i.test(data?.message || '')
+        return { ok: !pending, pending, message: data?.message || 'Promo claimed successfully!' }
+    } catch (error: any) {
+        const d = error?.response?.data
+        return { ok: false, pending: false, message: d?.message || (typeof d?.error === 'string' ? d.error : '') || error?.message || 'Could not claim the promo.' }
+    }
+}

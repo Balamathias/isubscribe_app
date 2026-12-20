@@ -1,5 +1,5 @@
 import QuickDataBuy from '@/components/data/quick-data-buy'
-import { Chip, FieldLabel, NetworkPicker, PageHeader, PhoneField } from '@/components/purchase/fields'
+import { Chip, FieldLabel, NetworkPicker, PhoneField } from '@/components/purchase/fields'
 import PurchaseSheet, { type PurchaseSpec } from '@/components/purchase/purchase-sheet'
 import { useSession } from '@/components/session-context'
 import { Tap } from '@/components/ui/tap'
@@ -87,7 +87,6 @@ export default function BuyDataScreen() {
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: t.bg }}>
       <ScrollView ref={scroller} contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 20, paddingBottom: 60, gap: 20 }}>
-        <PageHeader title="Data" subtitle="Live plans. The price you see is the price you pay." />
 
         <View>
           <PhoneField value={phone} onChange={(v) => { setPhone(v); setPhoneHint(false) }} network={network} onNetwork={setNetwork} />
@@ -95,7 +94,6 @@ export default function BuyDataScreen() {
         </View>
 
         <View>
-          <FieldLabel>Network</FieldLabel>
           <NetworkPicker value={network} onChange={setNetwork} />
         </View>
 

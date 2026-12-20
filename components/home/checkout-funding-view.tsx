@@ -23,7 +23,7 @@ export function useFundingForm(text: string) {
   const hint = useMemo(() => {
     if (tooLow) return { text: `Minimum is ${formatNaira(MIN_AMOUNT)}`, color: '#ef4444' }
     if (tooHigh) return { text: `Maximum is ${formatNaira(MAX_AMOUNT)}`, color: '#ef4444' }
-    return { text: 'Pick an amount or type your own' }
+    return { text: '' }
   }, [tooLow, tooHigh])
   return { amount, valid, hint, quote, isCalculating, isError }
 }

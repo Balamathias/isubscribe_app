@@ -2,8 +2,8 @@ import { useTokens } from '@/hooks/useTokens'
 import { Ionicons } from '@expo/vector-icons'
 import * as Haptics from 'expo-haptics'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ActivityIndicator, LayoutChangeEvent, PanResponder, Text, View } from 'react-native'
-import Animated, { interpolate, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated'
+import { ActivityIndicator, LayoutChangeEvent, PanResponder, Pressable, Text, View } from 'react-native'
+import Animated, { interpolate, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated'
 
 const HANDLE = 56
 const PAD = 4
@@ -32,6 +32,17 @@ export function SlideToConfirm({ label, onConfirm, disabled, loading, resetKey }
 
   useEffect(() => { committed.current = false; x.value = withSpring(0, { damping: 20, stiffness: 300 }) }, [resetKey, x])
 
+  // A small periodic nudge of the handle says "this slides" without a word. It stops once the person touches it.
+  const touched = useRef(false)
+  useEffect(() => {
+    if (disabled || loading) return
+    const id = setInterval(() => {
+      if (touched.current || committed.current || x.value > 1) return
+      x.value = withSequence(withTiming(20, { duration: 280 }), withSpring(0, { damping: 9, stiffness: 260 }))
+    }, 3600)
+    return () => clearInterval(id)
+  }, [disabled, loading, x])
+
   const commit = useCallback(async () => {
     if (committed.current || live.current.disabled || live.current.loading) return
     committed.current = true
@@ -41,7 +52,7 @@ export function SlideToConfirm({ label, onConfirm, disabled, loading, resetKey }
   }, [x])
 
   const pan = useMemo(() => PanResponder.create({
-    onStartShouldSetPanResponder: () => !live.current.disabled && !live.current.loading && !committed.current,
+    onStartShouldSetPanResponder: () => { touched.current = true; return !live.current.disabled && !live.current.loading && !committed.current },
     onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > 4,
     onPanResponderMove: (_, g) => {
       const v = Math.min(maxRef.current, Math.max(0, g.dx))
@@ -62,7 +73,7 @@ export function SlideToConfirm({ label, onConfirm, disabled, loading, resetKey }
   const handle = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }))
 
   return (
-    <View onLayout={onLayout} accessible accessibilityRole="adjustable" accessibilityLabel={label} accessibilityActions={[{ name: 'activate' }]} onAccessibilityAction={() => void commit()}
+    <Pressable onLayout={onLayout} onPress={() => { touched.current = true; void commit() }} accessible accessibilityRole="button" accessibilityLabel={label} accessibilityHint="Slide or tap to pay" accessibilityActions={[{ name: 'activate' }]} onAccessibilityAction={() => void commit()}
       style={{ height: 64, borderRadius: 32, backgroundColor: t.fill, overflow: 'hidden', justifyContent: 'center', opacity: disabled ? 0.5 : 1 }}>
       <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: 0, bottom: 0, borderRadius: 32, backgroundColor: t.primary + '55' }, fill]} />
       <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, right: 0, alignItems: 'center', paddingLeft: 40 }, labelStyle]}>
@@ -71,6 +82,6 @@ export function SlideToConfirm({ label, onConfirm, disabled, loading, resetKey }
       <Animated.View {...pan.panHandlers} style={[{ position: 'absolute', left: PAD, top: PAD, width: HANDLE, height: HANDLE, borderRadius: HANDLE / 2, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', boxShadow: `0 6px 20px -6px ${t.primary}b3` }, handle]}>
         {loading ? <ActivityIndicator color={t.primary} /> : <Ionicons name="chevron-forward" size={26} color={t.primary} />}
       </Animated.View>
-    </View>
+    </Pressable>
   )
 }

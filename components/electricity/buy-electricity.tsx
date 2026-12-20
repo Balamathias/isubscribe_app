@@ -1,4 +1,4 @@
-import { AmountCard, FieldLabel, NumberField, PageHeader, PhoneField } from '@/components/purchase/fields'
+import { AmountCard, NumberField, PhoneField } from '@/components/purchase/fields'
 import PurchaseSheet, { type PurchaseSpec } from '@/components/purchase/purchase-sheet'
 import { useAccountVerification, VerifiedCard } from '@/components/purchase/verify-account'
 import { useSession } from '@/components/session-context'
@@ -128,17 +128,15 @@ export default function BuyElectricity() {
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: t.bg }}>
-      <ScrollView contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 20, paddingBottom: 130, gap: 20 }}>
-        <PageHeader title="Electricity" subtitle="Pay your meter and get your token instantly." />
+      <ScrollView automaticallyAdjustKeyboardInsets contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 20, paddingBottom: 28, gap: 20 }}>
 
         <View>
-          <FieldLabel>Electricity company</FieldLabel>
           {loadingProviders ? <ActivityIndicator color={t.primary} style={{ padding: 30 }} /> : (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
               {providers.map((p) => {
                 const on = provider?.id === p.id
                 return (
-                  <Tap key={p.id} haptic="selection" scaleTo={0.95} wrapStyle={{ width: '31%' }} onPress={() => setProvider(p)}
+                  <Tap key={p.id} accessibilityRole="radio" accessibilityLabel={p.name ?? undefined} accessibilityState={{ selected: provider?.id === p.id }} haptic="selection" scaleTo={0.95} wrapStyle={{ width: '31%' }} onPress={() => setProvider(p)}
                     style={{ alignItems: 'center', gap: 7, paddingVertical: 12, borderRadius: 18, borderCurve: 'continuous', backgroundColor: on ? t.primary + '24' : t.fill }}>
                     {LOGOS[p.service_id || ''] ? <Image source={LOGOS[p.service_id || '']} style={{ width: 44, height: 44, borderRadius: 22 }} resizeMode="contain" /> : <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: t.fillStrong }} />}
                     <Text numberOfLines={1} style={{ color: t.text, fontSize: 12, fontWeight: '600' }}>{SHORT[p.service_id || ''] || (p.name || 'DISCO').slice(0, 5)}</Text>
@@ -168,7 +166,7 @@ export default function BuyElectricity() {
         <AmountCard amountText={amountText} setAmountText={setAmountText} quick={QUICK} hint={hint} />
       </ScrollView>
 
-      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 20, paddingTop: 10, paddingBottom: insets.bottom + 10, backgroundColor: t.bg }}>
+      <View style={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: insets.bottom + 10, backgroundColor: t.bg }}>
         <Button label={ready ? `Continue · ${formatNaira(total)}` : !provider ? 'Select a company' : !verified ? 'Verify your meter' : 'Continue'} disabled={!ready} onPress={() => { Haptics.selectionAsync(); setOpen(true) }} />
       </View>
       <PurchaseSheet open={open} onClose={() => setOpen(false)} spec={spec} />

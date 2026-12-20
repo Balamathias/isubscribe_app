@@ -4,12 +4,13 @@ import { useTokens } from '@/hooks/useTokens'
 import { NETWORKS, networkMeta } from '@/lib/purchase/networks'
 import { formatPhone, networkFromPrefix, phoneState, toLocalPhone, type NetworkId } from '@/lib/purchase/phone'
 import { useVerifyPhone } from '@/services/api-hooks'
+import { MenuView } from '@react-native-menu/menu'
 import { Ionicons } from '@expo/vector-icons'
 import * as Contacts from 'expo-contacts'
 import * as Haptics from 'expo-haptics'
 import React, { useEffect, useRef, useState } from 'react'
-import { ActionSheetIOS, Alert, Image, Platform, ScrollView, Text, TextInput, View } from 'react-native'
-import Animated, { useAnimatedStyle, withSpring } from 'react-native-reanimated'
+import { ActionSheetIOS, Alert, Image, Platform, Text, TextInput, View } from 'react-native'
+import Animated, { ZoomIn } from 'react-native-reanimated'
 
 export function FieldLabel({ children, right }: { children: React.ReactNode; right?: React.ReactNode }) {
   const t = useTokens()
@@ -32,20 +33,13 @@ export function PageHeader({ title, subtitle }: { title: string; subtitle?: stri
   )
 }
 
-const ValidMark = ({ state }: { state: string }) => {
-  const style = useAnimatedStyle(() => ({ opacity: state === 'valid' || state === 'invalid' ? withSpring(1) : withSpring(0), transform: [{ scale: withSpring(state === 'valid' || state === 'invalid' ? 1 : 0.6) }] }))
-  return (
-    <Animated.View style={style}>
-      {state === 'invalid'
-        ? <Ionicons name="alert-circle" size={22} color="#ef4444" />
-        : <Ionicons name="checkmark-circle" size={22} color="#10b981" />}
-    </Animated.View>
-  )
-}
+/** Digits grouped for reading (0915 402 9724) without touching the stored value. */
+const group = (v: string) => v.replace(/(\d{4})(\d{0,3})(\d{0,4}).*/, (_, a, b, c) => [a, b, c].filter(Boolean).join(' '))
 
 /**
- * Phone input, same behaviour as the web: instant validation, network hint from the prefix (then confirmed by the server,
- * which handles ported numbers), the field takes the network's colour on focus, recent numbers as chips.
+ * Phone input. One quiet row: the network's logo appears as soon as the number is recognised (it is the "valid" signal, so
+ * no tick), the number is big and tabular, a caret opens the recent numbers in the system's own menu, and one icon picks from
+ * contacts. The network is guessed from the prefix at once and confirmed by the server (which knows ported numbers).
  */
 export function PhoneField({ value, onChange, network, onNetwork, autoFocus }: {
   value: string
@@ -61,7 +55,6 @@ export function PhoneField({ value, onChange, network, onNetwork, autoFocus }: {
   const reqId = useRef(0)
   const [focused, setFocused] = useState(false)
   const meta = network ? networkMeta(network) : null
-  const accent = meta?.hex ?? t.primary
 
   useEffect(() => {
     const hint = networkFromPrefix(value)
@@ -99,67 +92,79 @@ export function PhoneField({ value, onChange, network, onNetwork, autoFocus }: {
     } catch {}
   }
 
-  const recents = ((beneficiaries as any[]) || []).filter((b) => b?.phone).slice(0, 5)
+  const recents = ((beneficiaries as any[]) || []).filter((b) => b?.phone).slice(0, 8)
+  const bad = state === 'invalid'
 
   return (
     <View>
-      <FieldLabel>Phone number</FieldLabel>
       <View
         style={{
-          flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, minHeight: 58, borderRadius: 16, borderCurve: 'continuous',
-          backgroundColor: focused ? t.strong : t.fill,
-          borderWidth: 1, borderColor: state === 'invalid' ? '#ef444499' : focused ? accent + '8c' : 'transparent',
-          boxShadow: focused ? `0 0 0 4px ${accent}1f` : undefined
+          flexDirection: 'row', alignItems: 'center', gap: 12, height: 68, paddingLeft: 14, paddingRight: 8, borderRadius: 22, borderCurve: 'continuous',
+          backgroundColor: focused ? t.fillStrong : t.fill,
+          boxShadow: focused ? `0 0 0 2px ${(meta?.hex ?? t.primary)}66` : bad ? '0 0 0 2px #ef444466' : undefined,
         }}
       >
-        <Ionicons name="call-outline" size={18} color={t.muted} />
+        {/* network badge: the logo once recognised, a quiet phone mark before */}
+        <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: meta ? '#ffffff' : t.primary + '1a', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+          {meta
+            ? <Animated.View key={meta.id} entering={ZoomIn.springify().damping(14)}><Image source={meta.logo} style={{ width: 32, height: 32, borderRadius: 16 }} resizeMode="contain" /></Animated.View>
+            : <Ionicons name="call-outline" size={19} color={t.primary} />}
+        </View>
+
         <TextInput
           autoFocus={autoFocus}
           value={value}
-          onChangeText={(v) => onChange(v.replace(/[^\d+ ]/g, ''))}
+          onChangeText={(v) => onChange(v.replace(/[^\d+]/g, '').slice(0, 14))}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           keyboardType="phone-pad"
           autoComplete="tel"
           textContentType="telephoneNumber"
-          placeholder="0801 234 5678"
+          placeholder="Phone number"
           placeholderTextColor={t.muted + '99'}
-          selectionColor={accent}
+          selectionColor={meta?.hex ?? t.primary}
           accessibilityLabel="Phone number"
-          style={{ flex: 1, color: t.text, fontSize: 19, fontWeight: '500', letterSpacing: 0.5, paddingVertical: 14, fontVariant: ['tabular-nums'] }}
+          style={{ flex: 1, color: bad ? '#ef4444' : t.text, fontSize: 22, fontWeight: '600', letterSpacing: 1.2, paddingVertical: 12, fontVariant: ['tabular-nums'] }}
         />
-        <ValidMark state={state} />
-        <Tap haptic="selection" onPress={pickContact} accessibilityLabel="Pick from contacts" style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: t.primary + '1f', alignItems: 'center', justifyContent: 'center' }}>
-          <Ionicons name="person-add-outline" size={17} color={t.primary} />
+
+        {recents.length > 0 && (
+          <MenuView
+            title="Recent numbers"
+            themeVariant={t.dark ? 'dark' : 'light'}
+            shouldOpenOnLongPress={false}
+            actions={recents.map((b) => ({
+              id: toLocalPhone(b.phone),
+              title: group(toLocalPhone(b.phone)),
+              ...(b.network ? { subtitle: networkMeta(b.network === 'etisalat' ? '9mobile' : b.network).name } : {}),
+              image: Platform.select({ ios: 'clock', android: 'ic_menu_recent_history' }),
+              state: toLocalPhone(value) === toLocalPhone(b.phone) ? ('on' as const) : ('off' as const),
+            }))}
+            onPressAction={({ nativeEvent }) => {
+              const picked = recents.find((b) => toLocalPhone(b.phone) === nativeEvent.event)
+              Haptics.selectionAsync().catch(() => {})
+              onChange(nativeEvent.event)
+              if (picked?.network) onNetwork?.(networkMeta(picked.network === 'etisalat' ? '9mobile' : picked.network).id)
+            }}
+          >
+            <View accessibilityRole="button" accessibilityLabel="Recent numbers" style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: t.fillStrong, alignItems: 'center', justifyContent: 'center' }}>
+              <Ionicons name="chevron-down" size={16} color={t.text} />
+            </View>
+          </MenuView>
+        )}
+        <Tap haptic="selection" onPress={pickContact} accessibilityLabel="Pick from contacts" style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' }}>
+          <Ionicons name="person-circle-outline" size={26} color={t.primary} />
         </Tap>
       </View>
-      <View style={{ minHeight: 20, paddingHorizontal: 4, paddingTop: 4 }}>
-        {state === 'invalid' && <Text style={{ color: '#ef4444', fontSize: 12 }}>Enter a valid 11-digit Nigerian number</Text>}
-      </View>
-      {recents.length > 0 && (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={{ marginHorizontal: -20 }} contentContainerStyle={{ paddingHorizontal: 20, gap: 8 }}>
-          {recents.map((b) => {
-            const n = networkMeta(b.network === 'etisalat' ? '9mobile' : b.network)
-            const active = toLocalPhone(value) === toLocalPhone(b.phone)
-            return (
-              <Tap key={b.id} haptic="selection" onPress={() => { onChange(toLocalPhone(b.phone)); if (b.network) onNetwork?.(n.id) }}
-                style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 7, paddingLeft: 10, paddingRight: 14, borderRadius: 999, backgroundColor: active ? t.primary + '24' : t.fill }}>
-                <Ionicons name="time-outline" size={15} color={t.muted} />
-                <Text style={{ color: t.text, fontSize: 14, fontVariant: ['tabular-nums'] }}>{formatPhone(b.phone)}</Text>
-              </Tap>
-            )
-          })}
-        </ScrollView>
-      )}
+      {bad && <Text style={{ color: '#ef4444', fontSize: 12.5, paddingHorizontal: 6, paddingTop: 6 }}>{"That number doesn't look right"}</Text>}
     </View>
   )
 }
 
-/** Four glass pills, the selected one takes the network's own colour (MTN yellow, Airtel red, Glo green, 9mobile teal). */
+/** Four logos in one slim row; the selected one takes the network's own colour. Names are for screen readers only. */
 export function NetworkPicker({ value, onChange }: { value: NetworkId; onChange: (n: NetworkId) => void }) {
   const t = useTokens()
   return (
-    <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', gap: 8 }}>
+    <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', gap: 10 }}>
       {NETWORKS.map((n) => {
         const active = n.id === value
         return (
@@ -169,12 +174,14 @@ export function NetworkPicker({ value, onChange }: { value: NetworkId; onChange:
             haptic="selection"
             scaleTo={0.95}
             accessibilityRole="radio"
+            accessibilityLabel={n.name}
             accessibilityState={{ checked: active }}
             onPress={() => onChange(n.id)}
-            style={{ alignItems: 'center', gap: 6, paddingVertical: 12, borderRadius: 16, borderCurve: 'continuous', backgroundColor: active ? n.hex + '24' : t.fill }}
+            style={{ alignItems: 'center', justifyContent: 'center', height: 56, borderRadius: 18, borderCurve: 'continuous', backgroundColor: active ? n.hex + '2e' : t.fill }}
           >
-            <Image source={n.logo} style={{ width: 36, height: 36, borderRadius: 18 }} resizeMode="contain" />
-            <Text style={{ color: t.text, fontSize: 12, fontWeight: '500' }}>{n.name}</Text>
+            <View style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', opacity: active ? 1 : 0.9 }}>
+              <Image source={n.logo} style={{ width: 30, height: 30, borderRadius: 15 }} resizeMode="contain" />
+            </View>
           </Tap>
         )
       })}
@@ -206,7 +213,6 @@ export function NumberField({ label, value, onChange, placeholder, icon, maxLeng
   const [focused, setFocused] = useState(false)
   return (
     <View>
-      <FieldLabel>{label}</FieldLabel>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, minHeight: 58, borderRadius: 16, borderCurve: 'continuous', backgroundColor: focused ? t.strong : t.fill, borderWidth: 1, borderColor: focused ? t.primary + '8c' : 'transparent', boxShadow: focused ? `0 0 0 4px ${t.primary}1f` : undefined }}>
         <Ionicons name={icon} size={18} color={t.muted} />
         <TextInput value={value} onChangeText={(v) => onChange(v.replace(/\D/g, '').slice(0, maxLength))} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
@@ -229,7 +235,6 @@ export function AmountCard({ amountText, setAmountText, quick, hint, chipLabel }
   const chipW = rowW > 0 ? Math.floor((rowW - 16) / 3) : undefined
   return (
     <GlassCard>
-      <FieldLabel>Amount</FieldLabel>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', gap: 4, paddingVertical: 8 }}>
         <Text style={{ color: t.muted, fontSize: 30, fontWeight: '500' }}>₦</Text>
         <TextInput value={amountText ? Number(amountText).toLocaleString('en-NG') : ''} onChangeText={(v) => setAmountText(v.replace(/\D/g, '').slice(0, 6))}

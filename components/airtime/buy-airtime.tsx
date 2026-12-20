@@ -1,4 +1,4 @@
-import { FieldLabel, GlassCard, NetworkPicker, PageHeader, PhoneField } from '@/components/purchase/fields'
+import { FieldLabel, GlassCard, NetworkPicker, PhoneField } from '@/components/purchase/fields'
 import PurchaseSheet, { type PurchaseSpec } from '@/components/purchase/purchase-sheet'
 import { useSession } from '@/components/session-context'
 import { Button } from '@/components/ui/button'
@@ -60,23 +60,20 @@ export default function BuyAirtimeScreen() {
   const hint = amount > 0 && !amountOk
     ? { text: `Enter ${formatNaira(MIN)} to ${formatNaira(MAX)}`, color: '#ef4444' }
     : amount > 0 ? { text: `Earn ${formatNaira(Math.round(amount * 0.005 * 100) / 100)} back`, color: t.primary }
-    : { text: 'Pick an amount or type your own', color: t.muted }
+    : { text: '', color: t.muted }
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: t.bg }}>
-      <ScrollView contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ padding: 20, paddingBottom: 130, gap: 20 }}>
-        <PageHeader title="Airtime" subtitle="Top up any network instantly." />
+      <ScrollView automaticallyAdjustKeyboardInsets contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ padding: 20, paddingBottom: 28, gap: 20 }}>
 
         <PhoneField value={phone} onChange={setPhone} network={network} onNetwork={setNetwork} />
 
         <View>
-          <FieldLabel>Network</FieldLabel>
           <NetworkPicker value={network} onChange={setNetwork} />
         </View>
 
         <GlassCard>
-          <FieldLabel>Amount</FieldLabel>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', gap: 4, paddingVertical: 8 }}>
             <Text style={{ color: t.muted, fontSize: 30, fontWeight: '500' }}>₦</Text>
             <TextInput
@@ -105,7 +102,7 @@ export default function BuyAirtimeScreen() {
         </GlassCard>
       </ScrollView>
 
-      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 20, paddingTop: 10, paddingBottom: insets.bottom + 10, backgroundColor: t.bg }}>
+      <View style={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: insets.bottom + 10, backgroundColor: t.bg }}>
         <Button label={ready ? `Continue · ${formatNaira(amount)}` : 'Continue'} disabled={!ready} onPress={() => { Haptics.selectionAsync(); setOpen(true) }} />
       </View>
 

@@ -3,9 +3,10 @@ import Header from '@/components/transactions/header';
 import { COLORS } from '@/constants/colors';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { ScrollView, Text, useColorScheme, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useColorScheme } from '@/hooks/useColorScheme'
 
 const PrivacyScreen = () => {
   const colorScheme = useColorScheme();
@@ -82,7 +83,7 @@ We will respond to your inquiry within 30 days.`
   ];
 
   return (
-    <SafeAreaView className={`flex-1 bg-background ${theme}`} edges={['bottom']}>
+    <SafeAreaView className="flex-1 bg-background" edges={['bottom']}>
       <StarryBackground intensity="light">
         <Header title={'Privacy Policy'} />
 

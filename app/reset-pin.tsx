@@ -1,6 +1,7 @@
 import StackHeader from '@/components/header.stack';
 import { useSession } from '@/components/session-context';
 import { useThemedColors } from '@/hooks/useThemedColors';
+import { useTokens } from '@/hooks/useTokens';
 import {
   useRequestPinResetOTP,
   useResetPinWithOTP,
@@ -22,12 +23,17 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
 
+type TIRef = React.ElementRef<typeof TextInput>;
+
 type ResetMethod = 'remember' | 'forgot' | null;
 type Step = 'method' | 'verify-old' | 'new-pin' | 'otp-sent' | 'verify-otp' | 'reset-complete';
 
 const ResetPinScreen = () => {
   const { user } = useSession();
   const { theme, colors } = useThemedColors();
+  const tk = useTokens();
+  // Empty PIN/OTP cells need a visible fill (the borders are gone), otherwise the user can't see how many digits to enter.
+  const cell = (filled: boolean) => ({ backgroundColor: filled ? tk.primary + '1f' : tk.fill, color: tk.text })
 
   const [resetMethod, setResetMethod] = useState<ResetMethod>(null);
   const [currentStep, setCurrentStep] = useState<Step>('method');
@@ -43,10 +49,10 @@ const ResetPinScreen = () => {
   const scaleAnimation = useRef(new Animated.Value(1)).current;
 
   // Input refs for auto-focus
-  const oldPinRefs = useRef<(TextInput | null)[]>([]);
-  const newPinRefs = useRef<(TextInput | null)[]>([]);
-  const confirmPinRefs = useRef<(TextInput | null)[]>([]);
-  const otpRefs = useRef<(TextInput | null)[]>([]);
+  const oldPinRefs = useRef<(TIRef | null)[]>([]);
+  const newPinRefs = useRef<(TIRef | null)[]>([]);
+  const confirmPinRefs = useRef<(TIRef | null)[]>([]);
+  const otpRefs = useRef<(TIRef | null)[]>([]);
 
   // API hooks
   const verifyPinMutation = useVerifyPin();
@@ -294,7 +300,7 @@ const ResetPinScreen = () => {
   const renderPinInputs = (
     pin: string,
     setPinValue: (value: string) => void,
-    refs: React.MutableRefObject<(TextInput | null)[]>,
+    refs: React.MutableRefObject<(TIRef | null)[]>,
     autoFocus: boolean = false
   ) => {
     const handlePinChange = (value: string, index: number) => {
@@ -349,11 +355,8 @@ const ResetPinScreen = () => {
           <View key={index} className="relative">
             <TextInput
               ref={(ref) => { refs.current[index] = ref; }}
-              className={`w-14 h-14 rounded-2xl text-center text-2xl font-bold  ${
-                pin[index] 
-                  ? 'border-primary bg-primary/5 text-foreground' 
-                  : 'border-border bg-card text-muted-foreground'
-              }`}
+              className="w-14 h-14 rounded-2xl text-center text-2xl font-bold"
+              style={cell(!!pin[index])}
               value={pin[index] || ''}
               onChangeText={(value) => handlePinChange(value, index)}
               onKeyPress={({ nativeEvent }) => handleKeyPress(nativeEvent.key, index)}
@@ -407,11 +410,8 @@ const ResetPinScreen = () => {
           <TextInput
             key={index}
             ref={(ref) => { otpRefs.current[index] = ref; }}
-            className={`w-12 h-14 rounded-2xl text-center text-xl font-bold  ${
-              otpCode[index] 
-                ? 'border-primary bg-primary/5 text-foreground' 
-                : 'border-border bg-card text-muted-foreground'
-            }`}
+            className="w-12 h-14 rounded-2xl text-center text-xl font-bold"
+            style={cell(!!otpCode[index])}
             value={otpCode[index] || ''}
             onChangeText={(value) => handleOTPChange(value, index)}
             onKeyPress={({ nativeEvent }) => handleKeyPress(nativeEvent.key, index)}
@@ -657,7 +657,7 @@ const ResetPinScreen = () => {
   };
 
   return (
-    <SafeAreaView className={`flex-1 bg-background ${theme}`} edges={['bottom']}>
+    <SafeAreaView className="flex-1 bg-background" edges={['bottom']}>
       {/* Header */}
       <StackHeader 
         title="Reset PIN"

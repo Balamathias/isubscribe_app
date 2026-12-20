@@ -38,6 +38,17 @@ const QuickDataBuy = ({ onPick, title = 'Buy again' }: { onPick?: (p: RecentData
     setPriceOverride(null); setPicked({ plan, phone: toLocalPhone(r.phone), network: net }); setOpen(true)
   }
 
+  // Live plan behind each card: the price on the card must be today's price, not what was paid last time.
+  const plansReady = !!dataPlans
+  const liveOf = useMemo(() => {
+    const byNet: Record<string, NormalizedPlan[]> = {}
+    return (r: RecentDataPurchase) => {
+      const net = r.network === 'etisalat' ? '9mobile' : r.network
+      byNet[net] ??= Object.values(normalizeDataPlans(dataPlans as any, net)).flat()
+      return findRecentPlan(byNet[net], r)
+    }
+  }, [dataPlans])
+
   const spec: PurchaseSpec | null = useMemo(() => {
     if (!picked) return null
     const { plan, phone, network } = picked
@@ -69,6 +80,8 @@ const QuickDataBuy = ({ onPick, title = 'Buy again' }: { onPick?: (p: RecentData
           ? [0, 1, 2].map((i) => <View key={i} style={{ width: 196, height: 100, borderRadius: 20, backgroundColor: t.fill }} />)
           : purchases.map((p, i) => {
               const n = networkMeta(p.network === 'etisalat' ? '9mobile' : p.network)
+              const live = plansReady ? liveOf(p) : undefined
+              const gone = plansReady && !live
               return (
                 <Tap key={`${p.id}-${i}`} haptic="selection" onPress={() => (onPick ? onPick(p) : pickHere(p))}
                   style={{ width: 196, height: 100, borderRadius: 20, borderCurve: 'continuous', padding: 14, justifyContent: 'space-between', backgroundColor: t.fill, borderWidth: 1, borderColor: t.hair }}>
@@ -80,8 +93,12 @@ const QuickDataBuy = ({ onPick, title = 'Buy again' }: { onPick?: (p: RecentData
                     </View>
                   </View>
                   <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <Text style={{ color: t.text, fontSize: 15, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{formatNaira(p.amount)}</Text>
-                    <View style={{ backgroundColor: t.primary + '1f', borderRadius: 999, paddingHorizontal: 11, paddingVertical: 3 }}><Text style={{ color: t.primary, fontSize: 12, fontWeight: '700' }}>Buy</Text></View>
+                    {live
+                      ? <Text style={{ color: t.text, fontSize: 15, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{formatNaira(live.price)}</Text>
+                      : gone
+                        ? <Text style={{ color: t.muted, fontSize: 13, fontWeight: '600' }}>Unavailable</Text>
+                        : <View style={{ width: 56, height: 14, borderRadius: 7, backgroundColor: t.fillStrong }} />}
+                    <View style={{ backgroundColor: gone ? t.fill : t.primary + '1f', borderRadius: 999, paddingHorizontal: 11, paddingVertical: 3 }}><Text style={{ color: gone ? t.muted : t.primary, fontSize: 12, fontWeight: '700' }}>{gone ? 'Gone' : 'Buy'}</Text></View>
                   </View>
                 </Tap>
               )

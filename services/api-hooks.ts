@@ -1,10 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 import {
     createRating,
     deleteAccount,
     generatePalmpayAccount,
     getAccount,
     getAppConfig,
+    getFundingFee,
+    type FundingChannel,
     getBeneficiaries,
     getLatestTransactions,
     getNotifications,
@@ -50,6 +53,7 @@ export const QUERY_KEYS = {
     generatePalmpayAccount: 'generatePalmpayAccount',
     getUserProfile: 'getUserProfile',
     getWalletBalance: 'getWalletBalance',
+    fundingFee: 'fundingFee',
     getLatestTransactions: 'getLatestTransactions',
     getRecentDataPurchases: 'getRecentDataPurchases',
     getTransactions: 'getTransactions',
@@ -390,3 +394,28 @@ export const useGetRecentTransferRecipients = (limit: number = 5, enabled?: bool
     enabled: enabled !== false,
     staleTime: 60 * 1000, // Consider fresh for 1 minute
 });
+
+/**
+ * The funding fee for a deposit of `amount` on `channel`. `quote` is only set once the amount stops changing and the
+ * quote has loaded; `isError` means "unknown", which the UI must say instead of promising the full amount.
+ */
+export const useFundingFeeQuote = (amount: number, channel: FundingChannel) => {
+    const [debounced, setDebounced] = useState(amount)
+    useEffect(() => {
+        const t = setTimeout(() => setDebounced(amount), 350)
+        return () => clearTimeout(t)
+    }, [amount])
+    const settled = debounced === amount
+    const q = useQuery({
+        queryKey: [QUERY_KEYS.fundingFee, channel, debounced],
+        queryFn: () => getFundingFee(debounced, channel),
+        enabled: debounced > 0,
+        staleTime: 15_000,
+        retry: 1,
+    })
+    return {
+        quote: settled && amount > 0 ? q.data : undefined,
+        isCalculating: amount > 0 && (!settled || q.isLoading),
+        isError: amount > 0 && settled && q.isError,
+    }
+}

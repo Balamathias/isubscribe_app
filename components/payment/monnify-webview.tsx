@@ -27,6 +27,9 @@ interface MonnifyWebViewProps {
  * Full-screen WebView modal for Monnify checkout
  * Detects payment completion via URL changes
  */
+// react-native-webview's class typings resolve to `props: never` under the React 19 types, so type the element loosely.
+const WebViewElement = WebView as unknown as React.ComponentType<any>
+
 const MonnifyWebView: React.FC<MonnifyWebViewProps> = ({
   isVisible,
   checkoutUrl,
@@ -332,7 +335,7 @@ const MonnifyWebView: React.FC<MonnifyWebViewProps> = ({
             </View>
           ) : (
             <>
-              <WebView
+              <WebViewElement
                 ref={webViewRef}
                 source={{ uri: checkoutUrl }}
                 onNavigationStateChange={handleNavigationStateChange}

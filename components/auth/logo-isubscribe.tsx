@@ -1,7 +1,8 @@
 import { COLORS } from '@/constants/colors';
 import React from 'react';
-import { useColorScheme } from 'react-native';
+;
 import { Image, Text, View } from 'react-native';
+import { useColorScheme } from '@/hooks/useColorScheme'
 
 const IsubscribeLogo = () => {
   const colorScheme = useColorScheme()

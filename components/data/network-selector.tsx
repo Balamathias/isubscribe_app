@@ -1,9 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import React, { useEffect } from 'react';
-import { Image, Text, TouchableOpacity, useColorScheme, View } from 'react-native';
+import { Image, Text, TouchableOpacity, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useVerifyPhone } from '../../services/api-hooks';
 import { COLORS } from '@/constants/colors';
+import { useColorScheme } from '@/hooks/useColorScheme'
 
 interface Network {
   id: string;

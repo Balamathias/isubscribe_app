@@ -5,9 +5,10 @@ import { APP_VERSION } from '@/constants';
 import { COLORS } from '@/constants/colors';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { Image, Linking, ScrollView, Text, TouchableOpacity, useColorScheme, View } from 'react-native';
+import { Image, Linking, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useColorScheme } from '@/hooks/useColorScheme'
 
 const AboutScreen = () => {
   const colorScheme = useColorScheme();
@@ -38,7 +39,7 @@ const AboutScreen = () => {
   };
 
   return (
-    <SafeAreaView className={`flex-1 bg-background ${theme}`} edges={['bottom']}>
+    <SafeAreaView className="flex-1 bg-background" edges={['bottom']}>
       <StarryBackground intensity="light">
         <Header title={'About isubscribe'} />
 
@@ -95,28 +96,6 @@ const AboutScreen = () => {
           </Animated.View>
 
           {/* Stats */}
-          <Animated.View entering={FadeInDown.duration(600).delay(600)} style={{ marginBottom: 32 }}>
-            <View className="bg-primary/5 rounded-xl p-6">
-              <Text className="text-foreground font-bold text-lg mb-4 text-center">
-                Trusted by Thousands
-              </Text>
-              <View className="flex-row justify-around">
-                <View className="items-center">
-                  <Text className="text-primary font-bold text-xl">50K+</Text>
-                  <Text className="text-muted-foreground text-xs">Users</Text>
-                </View>
-                <View className="items-center">
-                  <Text className="text-primary font-bold text-xl">1M+</Text>
-                  <Text className="text-muted-foreground text-xs">Transactions</Text>
-                </View>
-                <View className="items-center">
-                  <Text className="text-primary font-bold text-xl">99.9%</Text>
-                  <Text className="text-muted-foreground text-xs">Uptime</Text>
-                </View>
-              </View>
-            </View>
-          </Animated.View>
-
           {/* Contact */}
           <Animated.View entering={FadeInDown.duration(600).delay(800)} style={{ marginBottom: 32 }}>
             <View className="bg-secondary/70 rounded-xl p-4  ">

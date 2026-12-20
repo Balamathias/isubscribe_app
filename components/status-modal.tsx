@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
 import { LinearGradient } from '@/components/ui/solid-gradient';
 import React, { useState } from 'react';
-import { ScrollView, Text, TouchableOpacity, useColorScheme, View } from 'react-native';
+import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -15,6 +15,7 @@ import Animated, {
 import Toast from 'react-native-toast-message';
 import RatingModal from './ratings/rating-modal';
 import BottomSheet from './ui/bottom-sheet';
+import { useColorScheme } from '@/hooks/useColorScheme'
 
 interface StatusModalProps {
   isVisible: boolean;

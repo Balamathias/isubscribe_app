@@ -224,6 +224,9 @@ export function AmountCard({ amountText, setAmountText, quick, hint, chipLabel }
 }) {
   const t = useTokens()
   const amount = Number(amountText) || 0
+  // Chip width from the real container width, so three always fit whether the card is full-screen or inside a sheet.
+  const [rowW, setRowW] = useState(0)
+  const chipW = rowW > 0 ? Math.floor((rowW - 16) / 3) : undefined
   return (
     <GlassCard>
       <FieldLabel>Amount</FieldLabel>
@@ -234,11 +237,11 @@ export function AmountCard({ amountText, setAmountText, quick, hint, chipLabel }
           style={{ color: t.text, fontSize: 46, fontWeight: '700', letterSpacing: -1.2, minWidth: 40, textAlign: 'center', fontVariant: ['tabular-nums'] }} />
       </View>
       <Text style={{ color: hint.color ?? t.muted, fontSize: 13, textAlign: 'center', minHeight: 20 }}>{hint.text}</Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 16 }}>
+      <View onLayout={(e) => setRowW(e.nativeEvent.layout.width)} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 16 }}>
         {quick.map((q) => {
           const on = amount === q
           return (
-            <Tap key={q} haptic="selection" wrapStyle={{ width: '31.6%' }} onPress={() => setAmountText(String(q))}
+            <Tap key={q} haptic="selection" wrapStyle={{ width: chipW ?? '31%' }} onPress={() => setAmountText(String(q))}
               style={{ paddingVertical: 13, borderRadius: 16, borderCurve: 'continuous', alignItems: 'center', backgroundColor: on ? t.primary + '24' : t.fill, borderWidth: 1, borderColor: on ? t.primary + '73' : t.hair }}>
               <Text style={{ color: t.text, fontSize: 15, fontWeight: '600', fontVariant: ['tabular-nums'] }}>{chipLabel ? chipLabel(q) : '₦' + q.toLocaleString('en-NG')}</Text>
             </Tap>

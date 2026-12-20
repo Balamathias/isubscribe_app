@@ -4,7 +4,7 @@ import { formatNigerianNaira } from '@/utils/format-naira';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React from 'react';
-import { Text, TouchableOpacity, useColorScheme, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   withRepeat,
@@ -17,6 +17,7 @@ import { tintBg, useTokens } from '@/hooks/useTokens';
 import { useSession } from '../session-context';
 import { LinearGradient } from '@/components/ui/solid-gradient';
 import { COLORS } from '@/constants/colors';
+import { useColorScheme } from '@/hooks/useColorScheme'
 
 interface TransactionItemProps {
   icon: string;
@@ -216,14 +217,14 @@ export const getItemConfig = (item: Tables<'history'>) => {
 
   if (item.type === EVENT_TYPE.airtime_topup) {
     return {
-      icon: 'wifi',
+      icon: 'call',
       iconColor: '#328fcd'
     }
   }
 
   if (item.type === EVENT_TYPE.data_topup) {
     return {
-      icon: 'phone-portrait',
+      icon: 'cellular',
       iconColor: '#32CD32'
     }
   }

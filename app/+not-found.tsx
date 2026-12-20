@@ -1,9 +1,10 @@
 import { COLORS } from '@/constants/colors';
 import { useThemedColors } from '@/hooks/useThemedColors';
 import { Ionicons } from '@expo/vector-icons';
-import { Link } from 'expo-router';
+import { router } from 'expo-router';
+import { Button } from '@/components/ui/button';
 import React from 'react';
-import { Text, View, useColorScheme } from 'react-native';
+import { Text, View } from 'react-native';
 import Animated, { 
   useAnimatedStyle, 
   useSharedValue, 
@@ -13,6 +14,7 @@ import Animated, {
   Easing
 } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useColorScheme } from '@/hooks/useColorScheme'
 
 const NotFoundScreen = () => {
   const { theme, colors } = useThemedColors()
@@ -51,7 +53,7 @@ const NotFoundScreen = () => {
   }));
 
   return (
-    <SafeAreaView className={`flex-1 items-center justify-center p-4 bg-background ${theme}`} style={{ backgroundColor: colors.background }}>
+    <SafeAreaView className="flex-1 items-center justify-center p-4 bg-background" style={{ backgroundColor: colors.background }}>
       <Animated.View style={sadIconStyle}>
         <Ionicons name="sad-outline" size={100} color={colors.primary} className="mb-4" />
       </Animated.View>
@@ -64,12 +66,9 @@ const NotFoundScreen = () => {
         Oops! This page {"doesn't"} exist.
       </Text>
 
-      <Link href="/" className="rounded-xl py-3 px-6 overflow-hidden bg-primary">
-        <View className="flex-row items-center justify-center">
-          <Ionicons name="home-outline" size={20} color={'white'} className="mr-2" />
-          <Text className="text-lg font-bold text-primary-foreground">Go to Home</Text>
-        </View>
-      </Link>
+      <View style={{ alignSelf: 'stretch', paddingHorizontal: 24 }}>
+        <Button label="Go to Home" onPress={() => router.replace('/')} />
+      </View>
     </SafeAreaView>
   );
 };

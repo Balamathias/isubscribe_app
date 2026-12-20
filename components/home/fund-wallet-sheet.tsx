@@ -134,6 +134,11 @@ const FundWalletBottomSheet: React.FC<FundWalletBottomSheetProps> = ({ isVisible
   // Track wallet balance to detect successful payment
   const previousBalanceRef = useRef<number | null>(null);
 
+  // iOS can present only one modal at a time. The sheet and the checkout are both modals, so: the checkout waits until the
+  // sheet has fully closed, and the sheet waits until the checkout has fully dismissed.
+  const [sheetGone, setSheetGone] = useState(false);
+  const [cooling, setCooling] = useState(false);
+
   // API hooks
   const { mutateAsync: initiateCheckout, isPending: isInitiating } = useInitiateGuestTransaction();
 
@@ -151,6 +156,7 @@ const FundWalletBottomSheet: React.FC<FundWalletBottomSheetProps> = ({ isVisible
     if (isVisible) {
       // Always reset to initial state when opening
       setState(initialState);
+      setSheetGone(false);
       setAmountText('');
       refetchAccount();
     }
@@ -300,6 +306,13 @@ const FundWalletBottomSheet: React.FC<FundWalletBottomSheetProps> = ({ isVisible
       });
     }
   }, [initiateCheckout, profile?.email, walletBalance?.balance]);
+
+  useEffect(() => { if (flow !== 'webview') setSheetGone(false) }, [flow])
+  const showWebview = flow === 'webview' && sheetGone && !!checkoutUrl && !!paymentReference
+  useEffect(() => {
+    if (!showWebview) return
+    return () => { setCooling(true); setTimeout(() => setCooling(false), 450) }
+  }, [showWebview])
 
   // Handle Monnify payment completion
   const handlePaymentComplete = useCallback((status: MonnifyPaymentStatus) => {
@@ -451,8 +464,9 @@ const FundWalletBottomSheet: React.FC<FundWalletBottomSheetProps> = ({ isVisible
   return (
     <>
       <GlassSheet
-        open={isVisible && flow !== 'webview'}
+        open={isVisible && flow !== 'webview' && !showWebview && !cooling}
         onClose={handleDone}
+        onClosed={() => setSheetGone(true)}
         footer={flow === 'checkout_form' ? <FundingFooter form={form} onProceed={handleProceedWithAmount} isLoading={isInitiating} /> : undefined}
       >
         {/* Title row: back (when a step can go back), title, close */}
@@ -519,7 +533,7 @@ const FundWalletBottomSheet: React.FC<FundWalletBottomSheetProps> = ({ isVisible
       </GlassSheet>
 
       {/* Monnify WebView (full screen) */}
-      {flow === 'webview' && checkoutUrl && paymentReference && (
+      {showWebview && checkoutUrl && paymentReference && (
         <MonnifyWebView
           isVisible={true}
           checkoutUrl={checkoutUrl}

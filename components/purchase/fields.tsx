@@ -230,23 +230,36 @@ export function AmountCard({ amountText, setAmountText, quick, hint, chipLabel }
 }) {
   const t = useTokens()
   const amount = Number(amountText) || 0
+  const shown = amountText ? Number(amountText).toLocaleString('en-NG') : ''
+  // The amount is drawn as plain text; a hidden input only collects the keys. The native input drew stale, clipped text when a chip
+  // changed its value from outside (10,000 appeared as 0,000 or 1,0).
+  const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null)
+  const [focused, setFocused] = useState(false)
+  const pick = (q: number) => setAmountText(String(q))
+  const numStyle = { fontSize: 46, fontWeight: '700' as const, letterSpacing: -1.2, fontVariant: ['tabular-nums' as const] }
   // Chip width from the real container width, so three always fit whether the card is full-screen or inside a sheet.
   const [rowW, setRowW] = useState(0)
   const chipW = rowW > 0 ? Math.floor((rowW - 16) / 3) : undefined
   return (
     <GlassCard>
-      <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', gap: 4, paddingVertical: 8 }}>
-        <Text style={{ color: t.muted, fontSize: 30, fontWeight: '500' }}>₦</Text>
-        <TextInput value={amountText ? Number(amountText).toLocaleString('en-NG') : ''} onChangeText={(v) => setAmountText(v.replace(/\D/g, '').slice(0, 6))}
-          keyboardType="number-pad" placeholder="0" placeholderTextColor={t.muted + '66'} selectionColor={t.primary} accessibilityLabel="Amount"
-          style={{ color: t.text, fontSize: 46, fontWeight: '700', letterSpacing: -1.2, minWidth: 40, textAlign: 'center', fontVariant: ['tabular-nums'] }} />
-      </View>
+      <Tap scaleTo={1} onPress={() => inputRef.current?.focus()} accessibilityRole="button" accessibilityLabel={`Amount, ${shown || 'zero'}. Double tap to edit`}
+        wrapStyle={{ alignSelf: 'stretch' }} style={{ alignSelf: 'stretch', height: 66, justifyContent: 'center', marginVertical: 4 }}>
+        {/* One full-width, centred Text (the naira sign is a nested span): a content-sized row kept its old width when the text grew
+            (a chip showing 2,000 as "2,0"). */}
+        <Text style={[numStyle, { alignSelf: 'stretch', textAlign: 'center', color: shown ? t.text : t.muted + '66' }]}>
+          <Text style={{ color: t.muted, fontSize: 30, fontWeight: '500', letterSpacing: 0 }}>₦ </Text>
+          {shown || '0'}
+          {focused ? <Text style={{ color: t.primary, fontWeight: '300' }}>|</Text> : null}
+        </Text>
+        <TextInput ref={inputRef} value={amountText} onChangeText={(v) => setAmountText(v.replace(/\D/g, '').slice(0, 6))} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
+          keyboardType="number-pad" caretHidden style={{ position: 'absolute', width: 1, height: 1, opacity: 0 }} />
+      </Tap>
       <Text style={{ color: hint.color ?? t.muted, fontSize: 13, textAlign: 'center', minHeight: 20 }}>{hint.text}</Text>
       <View onLayout={(e) => setRowW(e.nativeEvent.layout.width)} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 16 }}>
         {quick.map((q) => {
           const on = amount === q
           return (
-            <Tap key={q} haptic="selection" wrapStyle={{ width: chipW ?? '31%' }} onPress={() => setAmountText(String(q))}
+            <Tap key={q} haptic="selection" wrapStyle={{ width: chipW ?? '31%' }} onPress={() => pick(q)}
               style={{ paddingVertical: 13, borderRadius: 16, borderCurve: 'continuous', alignItems: 'center', backgroundColor: on ? t.primary + '24' : t.fill }}>
               <Text style={{ color: t.text, fontSize: 15, fontWeight: '600', fontVariant: ['tabular-nums'] }}>{chipLabel ? chipLabel(q) : '₦' + q.toLocaleString('en-NG')}</Text>
             </Tap>

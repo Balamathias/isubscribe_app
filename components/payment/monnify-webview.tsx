@@ -5,13 +5,13 @@ import {
   Text,
   TouchableOpacity,
   ActivityIndicator,
-  SafeAreaView,
   StatusBar,
   Platform,
 } from 'react-native';
 import { WebView, WebViewNavigation, WebViewMessageEvent } from 'react-native-webview';
 import { Ionicons } from '@expo/vector-icons';
 import { useThemedColors } from '@/hooks/useThemedColors';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export type MonnifyPaymentStatus = 'success' | 'failed' | 'cancelled' | 'pending';
 
@@ -37,7 +37,9 @@ const MonnifyWebView: React.FC<MonnifyWebViewProps> = ({
   onPaymentComplete,
   onClose,
 }) => {
-  const { colors } = useThemedColors();
+  const { colors, theme } = useThemedColors();
+  const dark = theme === 'dark';
+  const insets = useSafeAreaInsets();
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const webViewRef = useRef<WebView>(null);
@@ -213,10 +215,13 @@ const MonnifyWebView: React.FC<MonnifyWebViewProps> = ({
       visible={isVisible}
       animationType="slide"
       presentationStyle="fullScreen"
+      statusBarTranslucent
+      navigationBarTranslucent
       onRequestClose={handleClose}
     >
-      <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
-        <StatusBar barStyle="dark-content" />
+      {/* RN's SafeAreaView does nothing on Android, and the modal draws edge to edge there: pad by the real insets (measured outside the modal). */}
+      <View style={{ flex: 1, backgroundColor: colors.background, paddingTop: insets.top, paddingBottom: insets.bottom }}>
+        <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} />
 
         {/* Header */}
         <View
@@ -412,7 +417,7 @@ const MonnifyWebView: React.FC<MonnifyWebViewProps> = ({
             Secured by Monnify
           </Text>
         </View>
-      </SafeAreaView>
+      </View>
     </Modal>
   );
 };

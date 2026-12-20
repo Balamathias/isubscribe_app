@@ -3,15 +3,14 @@ import { PinKeypad } from '@/components/purchase/pin-keypad'
 import { OtpInput } from '@/components/ui/otp-input'
 import { Tap } from '@/components/ui/tap'
 import { Button } from '@/components/ui/button'
-import { useThemedColors } from '@/hooks/useThemedColors'
 import { useTokens } from '@/hooks/useTokens'
-import { largeTitle } from '@/lib/headers'
+import { CollapsingScroll } from '@/components/ui/collapsing-scroll'
 import { useRequestPinResetOTP, useResetPinWithOTP, useVerifyPin, useVerifyResetPinOTP } from '@/services/api-hooks'
 import { Ionicons } from '@expo/vector-icons'
 import * as Haptics from 'expo-haptics'
 import { Stack, router } from 'expo-router'
 import React, { useState } from 'react'
-import { ScrollView, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
 import Animated, { FadeIn, FadeInDown, ZoomIn } from 'react-native-reanimated'
 import Toast from 'react-native-toast-message'
 
@@ -30,7 +29,6 @@ const messageOf = (e: unknown, fallback: string) => {
  */
 export default function ResetPinScreen() {
   const t = useTokens()
-  const { colors } = useThemedColors()
   const { user } = useSession()
   const [step, setStep] = useState<Step>('method')
   const [method, setMethod] = useState<Method>('remember')
@@ -99,7 +97,6 @@ export default function ResetPinScreen() {
   const header = (
     <Stack.Screen
       options={{
-        ...largeTitle('Reset PIN', colors),
         ...(step !== 'method' && step !== 'done' ? {
           headerLeft: () => (
             <Tap haptic="light" onPress={back} accessibilityRole="button" accessibilityLabel="Back" style={{ width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }}>
@@ -114,7 +111,7 @@ export default function ResetPinScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
       {header}
-      <ScrollView contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 20, paddingBottom: 60, flexGrow: 1 }}>
+      <CollapsingScroll title="Reset PIN" keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 20, paddingBottom: 60, flexGrow: 1 }}>
         {step === 'method' && (
           <Animated.View entering={FadeInDown.duration(300)} style={{ gap: 12, marginTop: 8 }}>
             {([
@@ -157,7 +154,7 @@ export default function ResetPinScreen() {
             <View style={{ alignSelf: 'stretch', marginTop: 24 }}><Button label="Done" onPress={() => router.replace('/(tabs)/settings')} /></View>
           </View>
         )}
-      </ScrollView>
+      </CollapsingScroll>
     </View>
   )
 }

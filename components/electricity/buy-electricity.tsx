@@ -2,7 +2,10 @@ import { AmountCard, NumberField, PhoneField } from '@/components/purchase/field
 import PurchaseSheet, { type PurchaseSpec } from '@/components/purchase/purchase-sheet'
 import { useAccountVerification, VerifiedCard } from '@/components/purchase/verify-account'
 import { useSession } from '@/components/session-context'
+import { StickyFooter } from '@/components/purchase/sticky-footer'
 import { Button } from '@/components/ui/button'
+import { CollapsingScroll } from '@/components/ui/collapsing-scroll'
+import { GlassSheet } from '@/components/ui/glass-sheet'
 import { Tap } from '@/components/ui/tap'
 import { useTokens } from '@/hooks/useTokens'
 import { formatNaira } from '@/lib/purchase/money'
@@ -10,11 +13,12 @@ import { phoneState, toLocalPhone } from '@/lib/purchase/phone'
 import { getQuote, type Quote } from '@/lib/purchase/verify'
 import { useGetAppConfig, useListElectricityServices } from '@/services/api-hooks'
 import { Tables } from '@/types/database'
+import { Ionicons } from '@expo/vector-icons'
 import * as Clipboard from 'expo-clipboard'
 import * as Haptics from 'expo-haptics'
 import { useLocalSearchParams } from 'expo-router'
 import React, { useEffect, useMemo, useState } from 'react'
-import { ActivityIndicator, Image, KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native'
+import { ActivityIndicator, Image, ScrollView, Text, TextInput, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Toast from 'react-native-toast-message'
 
@@ -38,6 +42,60 @@ const LOGOS: Record<string, any> = {
   'yola-electric': require('../../assets/services/electricity/yola.jpeg')
 }
 const SHORT: Record<string, string> = { 'ikeja-electric': 'IKEDC', 'eko-electric': 'EKEDC', 'kano-electric': 'KEDCO', 'portharcourt-electric': 'PHED', 'jos-electric': 'JED', 'ibadan-electric': 'IBEDC', 'kaduna-electric': 'KAEDCO', 'abuja-electric': 'AEDC', 'enugu-electric': 'EEDC', 'benin-electric': 'BEDC', 'aba-electric': 'ABA', 'yola-electric': 'YEDC' }
+
+
+/** The company, as one field. Tapping it opens a searchable list of every disco with its logo (the 12-tile grid pushed the meter field off the screen). */
+function ProviderPicker({ providers, value, onChange, loading }: { providers: Tables<'electricity'>[]; value: Tables<'electricity'> | null; onChange: (p: Tables<'electricity'>) => void; loading: boolean }) {
+  const t = useTokens()
+  const [open, setOpen] = useState(false)
+  const [q, setQ] = useState('')
+  const list = useMemo(() => {
+    const needle = q.trim().toLowerCase()
+    return needle ? providers.filter((p) => `${p.name} ${SHORT[p.service_id || ''] || ''}`.toLowerCase().includes(needle)) : providers
+  }, [providers, q])
+  const logo = (p: Tables<'electricity'> | null, size: number) => {
+    const src = p ? LOGOS[p.service_id || ''] : null
+    return (
+      <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: src ? '#fff' : t.primary + '1a', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+        {src ? <Image source={src} style={{ width: size - 4, height: size - 4, borderRadius: (size - 4) / 2 }} resizeMode="contain" /> : <Ionicons name="flash-outline" size={size * 0.5} color={t.primary} />}
+      </View>
+    )
+  }
+  return (
+    <>
+      <Tap haptic="selection" disabled={loading} onPress={() => { setQ(''); setOpen(true) }} accessibilityRole="button" accessibilityLabel={value ? `Electricity company: ${value.name}. Change` : 'Choose your electricity company'}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: 12, height: 68, paddingLeft: 14, paddingRight: 16, borderRadius: 22, borderCurve: 'continuous', backgroundColor: t.fill }}>
+        {logo(value, 40)}
+        <Text numberOfLines={1} style={{ flex: 1, color: value ? t.text : t.muted + 'cc', fontSize: 19, fontWeight: value ? '600' : '500' }}>{value ? value.name : 'Electricity company'}</Text>
+        {loading ? <ActivityIndicator color={t.primary} /> : <Ionicons name="chevron-down" size={20} color={t.muted} />}
+      </Tap>
+      <GlassSheet open={open} onClose={() => setOpen(false)} maxHeightRatio={0.85}>
+        <Text style={{ color: t.text, fontSize: 20, fontWeight: '700', letterSpacing: -0.3 }}>Electricity company</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, height: 48, paddingHorizontal: 14, borderRadius: 16, backgroundColor: t.fill }}>
+          <Ionicons name="search" size={18} color={t.muted} />
+          <TextInput value={q} onChangeText={setQ} placeholder="Search" placeholderTextColor={t.muted + '99'} autoCorrect={false} autoCapitalize="none" accessibilityLabel="Search companies" style={{ flex: 1, color: t.text, fontSize: 16, paddingVertical: 10 }} />
+        </View>
+        <View style={{ gap: 4 }}>
+          {list.map((p) => {
+            const on = value?.id === p.id
+            return (
+              <Tap key={p.id} haptic="selection" scaleTo={0.985} accessibilityRole="radio" accessibilityLabel={p.name ?? undefined} accessibilityState={{ selected: on }} onPress={() => { onChange(p); setOpen(false) }}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, paddingHorizontal: 10, borderRadius: 18, backgroundColor: on ? t.primary + '1f' : 'transparent' }}>
+                {logo(p, 42)}
+                <View style={{ flex: 1 }}>
+                  <Text numberOfLines={1} style={{ color: t.text, fontSize: 16, fontWeight: '600' }}>{p.name}</Text>
+                  {!!SHORT[p.service_id || ''] && <Text style={{ color: t.muted, fontSize: 12.5 }}>{SHORT[p.service_id || '']}</Text>}
+                </View>
+                {on && <Ionicons name="checkmark-circle" size={22} color={t.primary} />}
+              </Tap>
+            )
+          })}
+          {list.length === 0 && <Text style={{ color: t.muted, textAlign: 'center', paddingVertical: 24 }}>No match</Text>}
+        </View>
+      </GlassSheet>
+    </>
+  )
+}
 
 /** Same flow as the web: company, meter type, verified meter, phone, amount (+ live quote), glass sheet with the token on success. */
 export default function BuyElectricity() {
@@ -127,25 +185,10 @@ export default function BuyElectricity() {
     : { text: `Minimum ${formatNaira(MIN)}`, color: t.muted }
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: t.bg }}>
-      <ScrollView automaticallyAdjustKeyboardInsets contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 20, paddingBottom: 28, gap: 20 }}>
+    <>
+      <CollapsingScroll title="Electricity" automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 20, paddingBottom: 130, gap: 20 }}>
 
-        <View>
-          {loadingProviders ? <ActivityIndicator color={t.primary} style={{ padding: 30 }} /> : (
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-              {providers.map((p) => {
-                const on = provider?.id === p.id
-                return (
-                  <Tap key={p.id} accessibilityRole="radio" accessibilityLabel={p.name ?? undefined} accessibilityState={{ selected: provider?.id === p.id }} haptic="selection" scaleTo={0.95} wrapStyle={{ width: '31%' }} onPress={() => setProvider(p)}
-                    style={{ alignItems: 'center', gap: 7, paddingVertical: 12, borderRadius: 18, borderCurve: 'continuous', backgroundColor: on ? t.primary + '24' : t.fill }}>
-                    {LOGOS[p.service_id || ''] ? <Image source={LOGOS[p.service_id || '']} style={{ width: 44, height: 44, borderRadius: 22 }} resizeMode="contain" /> : <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: t.fillStrong }} />}
-                    <Text numberOfLines={1} style={{ color: t.text, fontSize: 12, fontWeight: '600' }}>{SHORT[p.service_id || ''] || (p.name || 'DISCO').slice(0, 5)}</Text>
-                  </Tap>
-                )
-              })}
-            </View>
-          )}
-        </View>
+        <ProviderPicker providers={providers} value={provider} onChange={setProvider} loading={loadingProviders} />
 
         <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', backgroundColor: t.fill, borderRadius: 999, padding: 4 }}>
           {(['prepaid', 'postpaid'] as MeterType[]).map((m) => (
@@ -164,12 +207,12 @@ export default function BuyElectricity() {
         <PhoneField value={phone} onChange={setPhone} network={null} />
 
         <AmountCard amountText={amountText} setAmountText={setAmountText} quick={QUICK} hint={hint} />
-      </ScrollView>
+      </CollapsingScroll>
 
-      <View style={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: insets.bottom + 10, backgroundColor: t.bg }}>
+      <StickyFooter>
         <Button label={ready ? `Continue · ${formatNaira(total)}` : !provider ? 'Select a company' : !verified ? 'Verify your meter' : 'Continue'} disabled={!ready} onPress={() => { Haptics.selectionAsync(); setOpen(true) }} />
-      </View>
+      </StickyFooter>
       <PurchaseSheet open={open} onClose={() => setOpen(false)} spec={spec} />
-    </KeyboardAvoidingView>
+    </>
   )
 }

@@ -1,7 +1,9 @@
 import { FieldLabel, GlassCard, NetworkPicker, PhoneField } from '@/components/purchase/fields'
 import PurchaseSheet, { type PurchaseSpec } from '@/components/purchase/purchase-sheet'
 import { useSession } from '@/components/session-context'
+import { StickyFooter } from '@/components/purchase/sticky-footer'
 import { Button } from '@/components/ui/button'
+import { CollapsingScroll } from '@/components/ui/collapsing-scroll'
 import { Tap } from '@/components/ui/tap'
 import { useTokens } from '@/hooks/useTokens'
 import { formatNaira } from '@/lib/purchase/money'
@@ -63,9 +65,9 @@ export default function BuyAirtimeScreen() {
     : { text: '', color: t.muted }
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: t.bg }}>
-      <ScrollView automaticallyAdjustKeyboardInsets contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ padding: 20, paddingBottom: 28, gap: 20 }}>
+    <>
+      <CollapsingScroll title="Airtime" automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ padding: 20, paddingBottom: 130, gap: 20 }}>
 
         <PhoneField value={phone} onChange={setPhone} network={network} onNetwork={setNetwork} />
 
@@ -100,13 +102,13 @@ export default function BuyAirtimeScreen() {
             })}
           </View>
         </GlassCard>
-      </ScrollView>
+      </CollapsingScroll>
 
-      <View style={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: insets.bottom + 10, backgroundColor: t.bg }}>
+      <StickyFooter>
         <Button label={ready ? `Continue · ${formatNaira(amount)}` : 'Continue'} disabled={!ready} onPress={() => { Haptics.selectionAsync(); setOpen(true) }} />
-      </View>
+      </StickyFooter>
 
       <PurchaseSheet open={open} onClose={() => setOpen(false)} spec={spec} />
-    </KeyboardAvoidingView>
+    </>
   )
 }

@@ -1,15 +1,12 @@
-/** The one large-title header used by every inner screen (services, Reset PIN, ...). iOS: collapses into the bar on scroll. */
-export const largeTitle = (title: string, c: { background: string; foreground: string }) => ({
+/** Base options for inner screens: native bar with a minimal back chevron, solid page colour, no shadow. The big title and the
+ *  small title that fades in live in <CollapsingScroll>. */
+export const innerScreen = (title: string, c: { background: string; foreground: string }) => ({
   headerShown: true,
   title,
   headerShadowVisible: false,
   headerBackButtonDisplayMode: 'minimal' as const,
   headerStyle: { backgroundColor: c.background },
   headerTintColor: c.foreground,
-  headerTitleStyle: { color: c.foreground, fontWeight: '700' as const },
-  headerLargeTitle: true,
-  headerLargeTitleShadowVisible: false,
-  headerLargeStyle: { backgroundColor: c.background },
-  headerLargeTitleStyle: { color: c.foreground, fontSize: 38, fontWeight: '800' as const },
+  contentStyle: { backgroundColor: c.background },
   animation: 'default' as const,
 })

@@ -1,7 +1,9 @@
 import { AmountCard } from '@/components/purchase/fields'
 import PurchaseSheet, { type PurchaseSpec } from '@/components/purchase/purchase-sheet'
 import { useSession } from '@/components/session-context'
+import { StickyFooter } from '@/components/purchase/sticky-footer'
 import { Button } from '@/components/ui/button'
+import { CollapsingScroll } from '@/components/ui/collapsing-scroll'
 import { Tap } from '@/components/ui/tap'
 import { useTokens } from '@/hooks/useTokens'
 import { formatNaira } from '@/lib/purchase/money'
@@ -94,8 +96,8 @@ export default function TransferMoney() {
   const field = (on: boolean) => ({ flexDirection: 'row' as const, alignItems: 'center' as const, gap: 12, paddingHorizontal: 16, minHeight: 56, borderRadius: 16, borderCurve: 'continuous' as const, backgroundColor: on ? t.strong : t.fill, borderWidth: 1, borderColor: on ? t.primary + '8c' : 'transparent', boxShadow: on ? `0 0 0 4px ${t.primary}1f` : undefined })
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: t.bg }}>
-      <ScrollView automaticallyAdjustKeyboardInsets contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 20, paddingBottom: 28, gap: 20 }}>
+    <>
+      <CollapsingScroll title="Send money" automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 20, paddingBottom: 130, gap: 20 }}>
 
         <View style={{ gap: 10 }}>
           <View>
@@ -143,12 +145,12 @@ export default function TransferMoney() {
               style={{ flex: 1, color: t.text, fontSize: 16, paddingVertical: 14 }} />
           </View>
         </View>
-      </ScrollView>
+      </CollapsingScroll>
 
-      <View style={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: insets.bottom + 10, backgroundColor: t.bg }}>
+      <StickyFooter>
         <Button label={ready ? `Send ${formatNaira(amount)}` : !recipient ? 'Choose a recipient' : 'Continue'} disabled={!ready} onPress={() => { Haptics.selectionAsync(); setOpen(true) }} />
-      </View>
+      </StickyFooter>
       <PurchaseSheet open={open} onClose={() => setOpen(false)} spec={spec} />
-    </KeyboardAvoidingView>
+    </>
   )
 }

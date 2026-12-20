@@ -162,14 +162,13 @@ export const getLatestTransactions = async (): Promise<Response<Tables<'history'
     }
 }
 
-export const getTransactions = async (limit: number = 30, offset: number = 0): Promise<PaginatedResponse<Tables<'history'>[]>> => {
+export interface TransactionFilters { search?: string; status?: string; type?: string; date_from?: string; date_to?: string; sort?: 'asc' | 'desc' }
+
+export const getTransactions = async (limit: number = 30, offset: number = 0, filters?: TransactionFilters): Promise<PaginatedResponse<Tables<'history'>[]>> => {
     try {
-        const { data, status } = await microservice.get('/mobile/transactions/', {
-            params: {
-                limit,
-                offset
-            }
-        })
+        const params: Record<string, any> = { limit, offset }
+        for (const [k, v] of Object.entries(filters ?? {})) if (v) params[k] = v
+        const { data, status } = await microservice.get('/mobile/transactions/', { params })
         return data
     } catch (error: any) {
         return {

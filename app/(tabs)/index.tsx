@@ -75,7 +75,7 @@ export default function Index() {
         scrollEventThrottle={16}
         style={{ flex: 1, backgroundColor: t.bg }}
         contentInsetAdjustmentBehavior="automatic"
-        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 140, gap: 22 }}
+        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: Platform.OS === 'android' ? insets.top : 0, paddingBottom: 140, gap: 22 }}
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={loadingTransactions || loadingBalance} onRefresh={handleRefresh} tintColor={t.primary} colors={[t.primary]} />}
       >

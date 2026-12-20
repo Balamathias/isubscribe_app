@@ -4,6 +4,7 @@ import { KronaMark } from '@/components/krona/krona-mark'
 import { Markdown } from '@/components/krona/markdown'
 import { GlassSurface } from '@/components/ui/glass-surface'
 import { useThemedColors } from '@/hooks/useThemedColors'
+import { useTokens } from '@/hooks/useTokens'
 import { getKronaConversation, getKronaConversations, KronaAction, KronaMsg, sendKronaMessage, toAppHref } from '@/services/krona'
 import { Icon } from '@/components/ui/icon'
 import { Ionicons } from '@expo/vector-icons'
@@ -49,6 +50,7 @@ const ActionCard = ({ a }: { a: KronaAction }) => {
 
 const Bubble = ({ m }: { m: KronaMsg }) => {
   const { colors } = useThemedColors()
+  const t = useTokens()
   if (m.role === 'user') {
     return (
       <View style={{ alignItems: 'flex-end' }}>
@@ -63,11 +65,11 @@ const Bubble = ({ m }: { m: KronaMsg }) => {
       <Markdown text={m.content} color={colors.foreground} muted={colors.mutedForeground} link={colors.primary} />
       {!!m.ticket && (
         <Pressable onPress={() => router.push({ pathname: '/support/[id]', params: { id: m.ticket!.id } } as any)} accessibilityRole="button" accessibilityLabel={`Open support request ${m.ticket.number}`}
-          style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.primary + '14', borderRadius: 18, paddingVertical: 12, paddingHorizontal: 14 }}>
-          <Ionicons name="chatbubbles-outline" size={20} color={colors.primary} />
-          <Text style={{ flex: 1, color: colors.foreground, fontSize: 15, fontWeight: '600' }}>Support request #{m.ticket.number}</Text>
-          <Text style={{ color: colors.primary, fontSize: 14, fontWeight: '600' }}>Open</Text>
-          <Ionicons name="chevron-forward" size={16} color={colors.primary} />
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: t.fill, borderRadius: 18, borderCurve: 'continuous', paddingVertical: 14, paddingHorizontal: 16 }}>
+          <Ionicons name="chatbubbles-outline" size={20} color={t.primary} />
+          <Text style={{ flex: 1, color: t.text, fontSize: 15.5, fontWeight: '600' }}>Support request #{m.ticket.number}</Text>
+          <Text style={{ color: t.primary, fontSize: 14, fontWeight: '600' }}>Open</Text>
+          <Ionicons name="chevron-forward" size={16} color={t.primary} />
         </Pressable>
       )}
       {m.actions?.map((a, i) => <ActionCard key={i} a={a} />)}

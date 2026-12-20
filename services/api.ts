@@ -1003,3 +1003,15 @@ export const getRecentTransferRecipients = async (
         }
     }
 }
+
+/** Where a deposit comes from; the fee can differ per channel (set in admin Pricing). */
+export type FundingChannel = 'checkout' | 'monnify_transfer' | 'palmpay_transfer'
+export interface FundingFeeQuote { fee: number; credit: number; enabled: boolean }
+
+/** What a deposit costs in funding fee, from the same database function that credits the wallet. Throws if unreadable. */
+export const getFundingFee = async (amount: number, channel: FundingChannel): Promise<FundingFeeQuote> => {
+    const { data } = await microservice.get('/mobile/funding-fee/', { params: { amount, channel } })
+    const q = data?.data
+    if (!q || typeof q.fee !== 'number' || typeof q.credit !== 'number') throw new Error('Fee quote unavailable')
+    return q
+}

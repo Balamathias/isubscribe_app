@@ -1,243 +1,75 @@
-import React, { useState, useCallback } from 'react';
-import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  ActivityIndicator,
-  ScrollView,
-} from 'react-native';
-import { LinearGradient } from '@/components/ui/solid-gradient';
-import { Ionicons } from '@expo/vector-icons';
-import { useThemedColors } from '@/hooks/useThemedColors';
-import { formatNigerianNaira } from '@/utils/format-naira';
+import { AmountCard } from '@/components/purchase/fields'
+import { Button } from '@/components/ui/button'
+import { useTokens } from '@/hooks/useTokens'
+import { formatNaira } from '@/lib/purchase/money'
+import { useFundingFeeQuote } from '@/services/api-hooks'
+import React, { useMemo } from 'react'
+import { Text, View } from 'react-native'
 
-interface CheckoutFundingViewProps {
-  onBack: () => void;
-  onProceed: (amount: number) => void;
-  isLoading?: boolean;
-}
-
-// Quick amount options
-const QUICK_AMOUNTS = [500, 1000, 2000, 5000, 10000];
-
-// Amount limits
-const MIN_AMOUNT = 100;
-const MAX_AMOUNT = 1000000;
+const QUICK_AMOUNTS = [500, 1000, 2000, 5000, 10000, 20000]
+const MIN_AMOUNT = 100
+const MAX_AMOUNT = 1_000_000
 
 /**
- * Amount entry form for wallet funding via Monnify checkout
+ * State for the "fund by card, bank or USSD" step. The funding fee comes from the same database function that credits
+ * the wallet, so the figure shown before paying is the figure deducted.
  */
-const CheckoutFundingView: React.FC<CheckoutFundingViewProps> = ({
-  onBack,
-  onProceed,
-  isLoading = false,
-}) => {
-  const { colors } = useThemedColors();
-  const [amount, setAmount] = useState<string>('');
-  const [error, setError] = useState<string | null>(null);
+export function useFundingForm(text: string) {
+  const amount = Number(text) || 0
+  const tooLow = amount > 0 && amount < MIN_AMOUNT
+  const tooHigh = amount > MAX_AMOUNT
+  const valid = amount >= MIN_AMOUNT && amount <= MAX_AMOUNT
+  const { quote, isCalculating, isError } = useFundingFeeQuote(valid ? amount : 0, 'checkout')
+  const hint = useMemo(() => {
+    if (tooLow) return { text: `Minimum is ${formatNaira(MIN_AMOUNT)}`, color: '#ef4444' }
+    if (tooHigh) return { text: `Maximum is ${formatNaira(MAX_AMOUNT)}`, color: '#ef4444' }
+    return { text: 'Pick an amount or type your own' }
+  }, [tooLow, tooHigh])
+  return { amount, valid, hint, quote, isCalculating, isError }
+}
 
-  // Format display value with thousand separators
-  const displayValue = amount ? Number(amount).toLocaleString() : '';
+/** Scrolling part of the step: the amount and quick picks. */
+export function FundingAmountInput({ text, setText, hint }: { text: string; setText: (v: string) => void; hint: { text: string; color?: string } }) {
+  return <AmountCard amountText={text} setAmountText={setText} quick={QUICK_AMOUNTS} hint={hint} chipLabel={(q) => '₦' + q.toLocaleString('en-NG')} />
+}
 
-  // Handle amount input
-  const handleAmountChange = useCallback((text: string) => {
-    // Remove non-numeric characters
-    const numericValue = text.replace(/[^0-9]/g, '');
-    setAmount(numericValue);
-    setError(null);
-  }, []);
-
-  // Handle quick amount selection
-  const handleQuickAmount = useCallback((value: number) => {
-    setAmount(String(value));
-    setError(null);
-  }, []);
-
-  // Validate and submit
-  const handleProceed = useCallback(() => {
-    const numAmount = Number(amount);
-
-    if (!numAmount || numAmount < MIN_AMOUNT) {
-      setError(`Minimum amount is ${formatNigerianNaira(MIN_AMOUNT)}`);
-      return;
-    }
-
-    if (numAmount > MAX_AMOUNT) {
-      setError(`Maximum amount is ${formatNigerianNaira(MAX_AMOUNT)}`);
-      return;
-    }
-
-    onProceed(numAmount);
-  }, [amount, onProceed]);
-
-  const numAmount = Number(amount);
-  const isValid = numAmount >= MIN_AMOUNT && numAmount <= MAX_AMOUNT;
-
+const Row = ({ label, value, color, bold }: { label: string; value: string; color?: string; bold?: boolean }) => {
+  const t = useTokens()
   return (
-    <ScrollView
-      showsVerticalScrollIndicator={false}
-      keyboardShouldPersistTaps="handled"
-      contentContainerStyle={{ paddingBottom: 20 }}
-      nestedScrollEnabled
-    >
-        {/* Header with Back Button */}
-        <View className="flex-row items-center mb-4">
-          <TouchableOpacity
-            onPress={onBack}
-            disabled={isLoading}
-            className="w-10 h-10 rounded-full bg-muted/30 items-center justify-center mr-3"
-          >
-            <Ionicons name="arrow-back" size={20} color={colors.foreground} />
-          </TouchableOpacity>
-          <View className="flex-1">
-            <Text className="text-foreground font-semibold text-lg">
-              Fund Wallet
-            </Text>
-            <Text className="text-muted-foreground text-xs">
-              Enter amount to fund
-            </Text>
-          </View>
-        </View>
+    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 5 }}>
+      <Text style={{ color: t.muted, fontSize: 15 }}>{label}</Text>
+      <Text style={{ color: color ?? t.text, fontSize: bold ? 18 : 15, fontWeight: bold ? '700' : '600', fontVariant: ['tabular-nums'] }}>{value}</Text>
+    </View>
+  )
+}
 
-        {/* Quick Amount Chips */}
-        <View className="mb-4">
-          <Text className="text-muted-foreground text-xs font-medium mb-2">
-            Quick Select
-          </Text>
-          <View className="flex-row flex-wrap gap-2">
-            {QUICK_AMOUNTS.map((amt) => {
-              const isSelected = amount === String(amt);
-              return (
-                <TouchableOpacity
-                  key={amt}
-                  onPress={() => handleQuickAmount(amt)}
-                  disabled={isLoading}
-                  className={`px-4 py-2 rounded-xl ${
-                    isSelected ? 'bg-primary' : 'bg-muted/30'
-                  }`}
-                >
-                  <Text
-                    className={`font-semibold text-sm ${
-                      isSelected ? 'text-white' : 'text-foreground'
-                    }`}
-                  >
-                    {amt >= 1000 ? `${amt / 1000}K` : amt}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-        </View>
-
-        {/* Amount Input */}
-        <View className="mb-4">
-          <Text className="text-muted-foreground text-xs font-medium mb-2">
-            Or enter custom amount
-          </Text>
-          <View
-            className={`flex-row items-center bg-muted/20 rounded-2xl px-4 h-16 ${
-              error ? 'border-2 border-red-500' : 'border border-border'
-            }`}
-          >
-            <Text className="text-foreground font-bold text-2xl mr-1">
-              ₦
+/** Pinned under the sheet (always above the keyboard): what will be credited, and the button. */
+export function FundingFooter({ form, onProceed, isLoading }: { form: ReturnType<typeof useFundingForm>; onProceed: (amount: number) => void; isLoading?: boolean }) {
+  const t = useTokens()
+  const { amount, valid, quote, isCalculating, isError } = form
+  const fee = quote?.fee ?? 0
+  const credit = quote ? quote.credit : amount
+  return (
+    <>
+      {valid && (
+        <View style={{ backgroundColor: t.fill, borderRadius: 20, borderCurve: 'continuous', paddingHorizontal: 16, paddingVertical: 6 }}>
+          <Row label="Amount" value={formatNaira(amount)} />
+          {fee > 0 && <Row label="Funding fee" value={`−${formatNaira(fee)}`} color="#d97706" />}
+          {isError ? (
+            <Text style={{ color: t.muted, fontSize: 13, paddingVertical: 8 }}>
+              We couldn't check the funding fee just now. Any fee is deducted from this amount and your wallet is credited the rest.
             </Text>
-            <TextInput
-              value={displayValue}
-              onChangeText={handleAmountChange}
-              placeholder="0"
-              placeholderTextColor={colors.mutedForeground}
-              keyboardType="numeric"
-              editable={!isLoading}
-              className="flex-1 text-foreground font-bold text-2xl text-center"
-              style={{ color: colors.foreground }}
-            />
-          </View>
-          {error && (
-            <View className="flex-row items-center mt-2">
-              <Ionicons name="alert-circle" size={14} color="#EF4444" />
-              <Text className="text-red-500 text-xs ml-1">{error}</Text>
-            </View>
+          ) : (
+            <Row label="You'll receive" value={isCalculating ? 'Calculating…' : formatNaira(credit)} color={t.primary} bold />
           )}
         </View>
-
-        {/* Summary */}
-        {isValid && (
-          <View className="bg-muted/20 rounded-2xl p-4 mb-4">
-            <View className="flex-row justify-between items-center mb-2">
-              <Text className="text-muted-foreground text-sm">Amount</Text>
-              <Text className="text-foreground font-semibold">
-                {formatNigerianNaira(numAmount)}
-              </Text>
-            </View>
-            <View className="h-px bg-border my-2" />
-            <View className="flex-row justify-between items-center">
-              <Text className="text-muted-foreground text-sm">You will receive</Text>
-              <Text className="text-primary font-bold text-lg">
-                {formatNigerianNaira(numAmount)}
-              </Text>
-            </View>
-          </View>
-        )}
-
-        {/* Payment Methods Info */}
-        <View className="flex-row flex-wrap gap-2 mb-6">
-          <View className="flex-row items-center px-3 py-1.5 bg-muted/20 rounded-full">
-            <Ionicons name="card-outline" size={12} color={colors.mutedForeground} />
-            <Text className="text-muted-foreground text-xs ml-1">Card</Text>
-          </View>
-          <View className="flex-row items-center px-3 py-1.5 bg-muted/20 rounded-full">
-            <Ionicons name="swap-horizontal-outline" size={12} color={colors.mutedForeground} />
-            <Text className="text-muted-foreground text-xs ml-1">Bank Transfer</Text>
-          </View>
-          <View className="flex-row items-center px-3 py-1.5 bg-muted/20 rounded-full">
-            <Ionicons name="keypad-outline" size={12} color={colors.mutedForeground} />
-            <Text className="text-muted-foreground text-xs ml-1">USSD</Text>
-          </View>
-        </View>
-
-        {/* Fund Button */}
-        <TouchableOpacity
-          onPress={handleProceed}
-          disabled={!amount || numAmount < MIN_AMOUNT || isLoading}
-          activeOpacity={0.8}
-        >
-          <LinearGradient
-            colors={
-              !amount || numAmount < MIN_AMOUNT || isLoading
-                ? ['#9ca3af', '#9ca3af']
-                : ['#740faa', '#a13ae1']
-            }
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 0 }}
-            style={{
-              borderRadius: 16,
-              paddingVertical: 16,
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            {isLoading ? (
-              <>
-                <ActivityIndicator size="small" color="#fff" />
-                <Text style={{ color: '#fff', fontWeight: '600', fontSize: 16, marginLeft: 8 }}>
-                  Initializing...
-                </Text>
-              </>
-            ) : (
-              <>
-                <Ionicons name="card-outline" size={20} color="#fff" />
-                <Text style={{ color: '#fff', fontWeight: '600', fontSize: 16, marginLeft: 8 }}>
-                  {isValid ? `Fund ${formatNigerianNaira(numAmount)}` : 'Enter Amount'}
-                </Text>
-              </>
-            )}
-          </LinearGradient>
-        </TouchableOpacity>
-      </ScrollView>
-  );
-};
-
-export default CheckoutFundingView;
+      )}
+      <Button
+        label={valid ? `Fund ${formatNaira(amount)}` : 'Enter an amount'}
+        onPress={() => onProceed(amount)}
+        disabled={!valid || isCalculating}
+        loading={isLoading}
+      />
+    </>
+  )
+}

@@ -1,4 +1,4 @@
-import FundWalletBottomSheet, { CreditCard } from '@/components/home/fund-wallet-sheet'
+import FundWalletBottomSheet, { CreditCard, TransferFeeNotice } from '@/components/home/fund-wallet-sheet'
 import GenerateAccountForm from '@/components/home/generate-account-form'
 import Header from '@/components/transactions/header'
 import { COLORS } from '@/constants/colors'
@@ -99,6 +99,10 @@ const Accounts = () => {
                 onCopy={() => handleCopy(account?.palmpay_account_number || '')}
               />
             )}
+          </View>
+
+          <View className="mt-4">
+            <TransferFeeNotice monnify={!!hasReservedAccount} palmpay={!!hasPalmPayAccount} />
           </View>
 
           {/* Generate Additional Account Option */}

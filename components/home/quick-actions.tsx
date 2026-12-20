@@ -1,4 +1,5 @@
 import { tintBg, useTokens } from '@/hooks/useTokens'
+import { KronaGlyph } from '@/components/krona/krona-glyph'
 import { Ionicons } from '@expo/vector-icons'
 import * as Haptics from 'expo-haptics'
 import { router } from 'expo-router'
@@ -6,17 +7,17 @@ import React, { memo, useCallback } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated'
 
-interface Action { name: string; icon: keyof typeof Ionicons.glyphMap; href: string; color: string }
+interface Action { name: string; icon: keyof typeof Ionicons.glyphMap | 'krona'; href: string; color: string }
 
 const actions: Action[] = [
-  { name: 'Data', icon: 'cellular', href: '/services/data', color: '#10b981' },
-  { name: 'Airtime', icon: 'call', href: '/services/airtime', color: '#3b82f6' },
-  { name: 'Electricity', icon: 'bulb', href: '/services/electricity', color: '#f59e0b' },
-  { name: 'Education', icon: 'school', href: '/services/education', color: '#ec4899' },
-  { name: 'Transfer', icon: 'send', href: '/services/transfer', color: '#06b6d4' },
-  { name: 'TV Cable', icon: 'tv', href: '/services/tv-cable', color: '#8b5cf6' },
-  { name: 'Share & Earn', icon: 'gift', href: '/coming-soon', color: '#6366f1' },
-  { name: 'Krona', icon: 'chatbubble-ellipses', href: '/(tabs)/krona', color: '#7c3aed' },
+  { name: 'Data', icon: 'cellular-outline', href: '/services/data', color: '#10b981' },
+  { name: 'Airtime', icon: 'call-outline', href: '/services/airtime', color: '#3b82f6' },
+  { name: 'Electricity', icon: 'bulb-outline', href: '/services/electricity', color: '#f59e0b' },
+  { name: 'Education', icon: 'school-outline', href: '/services/education', color: '#ec4899' },
+  { name: 'Transfer', icon: 'paper-plane-outline', href: '/services/transfer', color: '#06b6d4' },
+  { name: 'TV Cable', icon: 'tv-outline', href: '/services/tv-cable', color: '#8b5cf6' },
+  { name: 'Share & Earn', icon: 'gift-outline', href: '/coming-soon', color: '#6366f1' },
+  { name: 'Krona', icon: 'krona', href: '/(tabs)/krona', color: '#7c3aed' },
 ]
 
 const ActionItem = ({ action }: { action: Action }) => {
@@ -38,7 +39,7 @@ const ActionItem = ({ action }: { action: Action }) => {
         style={{ alignItems: 'center', gap: 6 }}
       >
         <View style={{ width: 50, height: 50, borderRadius: 17, borderCurve: 'continuous', backgroundColor: tintBg(action.color, t.dark), alignItems: 'center', justifyContent: 'center' }}>
-          <Ionicons name={action.icon} size={22} color={action.color} />
+          {action.icon === 'krona' ? <KronaGlyph size={25} color={action.color} /> : <Ionicons name={action.icon} size={23} color={action.color} />}
         </View>
         <Text numberOfLines={1} style={{ color: t.text, fontSize: 12, fontWeight: '500', opacity: 0.85 }}>{action.name}</Text>
       </Pressable>

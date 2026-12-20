@@ -1,199 +1,55 @@
-import { COLORS } from '@/constants/colors';
-import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
-import React from 'react';
-import { Linking, Text, TouchableOpacity, View } from 'react-native';
-import Toast from 'react-native-toast-message';
-import { useColorScheme } from '@/hooks/useColorScheme'
+import { Tap } from '@/components/ui/tap'
+import { useTokens } from '@/hooks/useTokens'
+import { Ionicons } from '@expo/vector-icons'
+import { router } from 'expo-router'
+import React from 'react'
+import { Linking, Pressable, Text, View } from 'react-native'
+import Toast from 'react-native-toast-message'
 
-interface SocialLink {
-  id: string;
-  name: string;
-  icon: keyof typeof Ionicons.glyphMap;
-  color: string;
-  bgColor: string;
-  url: string;
-}
+const socialLinks: { id: string; name: string; icon: keyof typeof Ionicons.glyphMap; url: string }[] = [
+  { id: 'twitter', name: 'X (Twitter)', icon: 'logo-twitter', url: 'https://x.com/isubscribe_ng' },
+  { id: 'facebook', name: 'Facebook', icon: 'logo-facebook', url: 'https://facebook.com/isubscribe.ng' },
+  { id: 'instagram', name: 'Instagram', icon: 'logo-instagram', url: 'https://instagram.com/isubscribe_ng' },
+  { id: 'whatsapp', name: 'WhatsApp community', icon: 'logo-whatsapp', url: 'https://chat.whatsapp.com/FtUv7tE95Bt4vPbZ3DbNLS' },
+]
 
-const socialLinks: SocialLink[] = [
-  {
-    id: 'twitter',
-    name: 'Twitter',
-    icon: 'logo-twitter',
-    color: '#1DA1F2',
-    bgColor: 'rgba(29, 161, 242, 0.1)',
-    url: 'https://x.com/isubscribe_ng',
-  },
-  {
-    id: 'facebook',
-    name: 'Facebook',
-    icon: 'logo-facebook',
-    color: '#1877F2',
-    bgColor: 'rgba(24, 119, 242, 0.1)',
-    url: 'https://facebook.com/isubscribe.ng',
-  },
-  {
-    id: 'instagram',
-    name: 'Instagram',
-    icon: 'logo-instagram',
-    color: '#E4405F',
-    bgColor: 'rgba(228, 64, 95, 0.1)',
-    url: 'https://instagram.com/isubscribe_ng',
-  },
-  {
-    id: 'whatsapp',
-    name: 'WhatsApp',
-    icon: 'logo-whatsapp',
-    color: '#25D366',
-    bgColor: 'rgba(37, 211, 102, 0.1)',
-    url: 'https://chat.whatsapp.com/FtUv7tE95Bt4vPbZ3DbNLS',
-  },
-];
+const YEAR = new Date().getFullYear()
 
+const links: { label: string; href: string }[] = [
+  { label: 'Privacy', href: '/privacy' },
+  { label: 'Terms', href: '/terms' },
+  { label: 'About', href: '/about' },
+]
+
+/** Footer: four neutral social buttons, three quiet links, one line of small print. Nothing coloured, nothing boxed twice. */
 const SocialHandles = () => {
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === 'dark';
-  const colors = COLORS[isDark ? 'dark' : 'light'];
-
-  const handleSocialLink = async (url: string) => {
-    try {
-      const supported = await Linking.canOpenURL(url);
-      if (supported) {
-        await Linking.openURL(url);
-      } else {
-        router.navigate(url as any);
-      }
-    } catch (error) {
-      Toast.show({
-        type: 'error',
-        text1: 'Error',
-        text2: 'Failed to open URL',
-      });
-    }
-  };
-
+  const t = useTokens()
+  const open = async (url: string) => {
+    try { await Linking.openURL(url) } catch { Toast.show({ type: 'error', text1: 'Could not open the link' }) }
+  }
   return (
-    <View className="py-8 mt-4">
-      {/* Section Header */}
-      <View className="items-center mb-6">
-        <Text
-          className="text-base font-semibold mb-1"
-          style={{ color: isDark ? 'rgba(255,255,255,0.8)' : 'rgba(0,0,0,0.7)' }}
-        >
-          Connect With Us
-        </Text>
-        <Text
-          className="text-sm"
-          style={{ color: isDark ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.4)' }}
-        >
-          Follow us on social media
-        </Text>
-      </View>
-
-      {/* Social Icons */}
-      <View className="flex-row justify-center items-center mb-8">
-        {socialLinks.map((link, index) => (
-          <TouchableOpacity
-            key={link.id}
-            onPress={() => handleSocialLink(link.url)}
-            activeOpacity={0.8}
-            className="items-center"
-            style={{ marginHorizontal: 10 }}
-          >
-            <View
-              className="w-14 h-14 rounded-2xl items-center justify-center"
-              style={{
-                backgroundColor: isDark ? link.bgColor : link.bgColor,
-                borderColor: isDark
-                  ? 'rgba(255,255,255,0.05)'
-                  : 'rgba(0,0,0,0.03)',
-              }}
-            >
-              <Ionicons name={link.icon} size={24} color={link.color} />
-            </View>
-          </TouchableOpacity>
+    <View style={{ alignItems: 'center', gap: 18, paddingTop: 6, paddingBottom: 8 }}>
+      <View style={{ flexDirection: 'row', gap: 12 }}>
+        {socialLinks.map((l) => (
+          <Tap key={l.id} haptic="light" onPress={() => open(l.url)} accessibilityRole="link" accessibilityLabel={l.name}
+            style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: t.fill, alignItems: 'center', justifyContent: 'center' }}>
+            <Ionicons name={l.icon} size={21} color={t.text} style={{ opacity: 0.75 }} />
+          </Tap>
         ))}
       </View>
-
-      {/* Divider */}
-      <View
-        className="h-px mx-12 mb-6"
-        style={{
-          backgroundColor: isDark
-            ? 'rgba(255,255,255,0.08)'
-            : 'rgba(0,0,0,0.06)',
-        }}
-      />
-
-      {/* Footer Links */}
-      <View className="flex-row justify-center items-center flex-wrap">
-        <TouchableOpacity
-          onPress={() => router.push('/privacy')}
-          className="px-3 py-1"
-          activeOpacity={0.7}
-        >
-          <Text
-            className="text-sm font-medium"
-            style={{ color: colors.primary }}
-          >
-            Privacy Policy
-          </Text>
-        </TouchableOpacity>
-
-        <View
-          className="w-1 h-1 rounded-full mx-2"
-          style={{
-            backgroundColor: isDark
-              ? 'rgba(255,255,255,0.3)'
-              : 'rgba(0,0,0,0.2)',
-          }}
-        />
-
-        <TouchableOpacity
-          onPress={() => router.push('/about')}
-          className="px-3 py-1"
-          activeOpacity={0.7}
-        >
-          <Text
-            className="text-sm font-medium"
-            style={{ color: colors.primary }}
-          >
-            About Us
-          </Text>
-        </TouchableOpacity>
-
-        <View
-          className="w-1 h-1 rounded-full mx-2"
-          style={{
-            backgroundColor: isDark
-              ? 'rgba(255,255,255,0.3)'
-              : 'rgba(0,0,0,0.2)',
-          }}
-        />
-
-        <TouchableOpacity
-          onPress={() => router.push('/terms')}
-          className="px-3 py-1"
-          activeOpacity={0.7}
-        >
-          <Text
-            className="text-sm font-medium"
-            style={{ color: colors.primary }}
-          >
-            Terms
-          </Text>
-        </TouchableOpacity>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+        {links.map((l, i) => (
+          <React.Fragment key={l.label}>
+            {i > 0 && <View style={{ width: 3, height: 3, borderRadius: 2, backgroundColor: t.muted, opacity: 0.6 }} />}
+            <Pressable onPress={() => router.push(l.href as any)} hitSlop={8} accessibilityRole="link">
+              <Text style={{ color: t.muted, fontSize: 13.5, fontWeight: '500' }}>{l.label}</Text>
+            </Pressable>
+          </React.Fragment>
+        ))}
       </View>
-
-      {/* Copyright */}
-      <Text
-        className="text-center text-xs mt-6"
-        style={{ color: isDark ? 'rgba(255,255,255,0.3)' : 'rgba(0,0,0,0.3)' }}
-      >
-        © {new Date().getFullYear()} isubscribe. All rights reserved.
-      </Text>
+      <Text style={{ color: t.muted, fontSize: 12, opacity: 0.75 }}>© {YEAR} isubscribe</Text>
     </View>
-  );
-};
+  )
+}
 
-export default SocialHandles;
+export default SocialHandles

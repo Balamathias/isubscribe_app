@@ -19,3 +19,10 @@ export function promoColors(theme?: PromoTheme | null, kind?: string | null): Pr
   const base = PALETTES[theme?.palette || kind || 'custom'] ?? PALETTES.custom
   return { bg: theme?.from || base.bg, accent: theme?.accent || base.accent, fg: base.fg, emoji: theme?.emoji || base.emoji }
 }
+
+const hex = (h: string) => { const v = h.replace('#', ''); return [0, 2, 4].map((i) => parseInt(v.slice(i, i + 2), 16)) }
+/** Blend two #rrggbb colours (t = share of `to`). Used to derive wheel segments and shades from a promo's one colour. */
+export function mix(from: string, to: string, t: number): string {
+  const a = hex(from), b = hex(to)
+  return '#' + a.map((c, i) => Math.round(c + (b[i] - c) * t).toString(16).padStart(2, '0')).join('')
+}

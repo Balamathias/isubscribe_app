@@ -1,3 +1,4 @@
+import IsubscribeLogo from '@/components/auth/logo-isubscribe'
 import { Tap } from '@/components/ui/tap'
 import { useTokens } from '@/hooks/useTokens'
 import { Ionicons } from '@expo/vector-icons'
@@ -7,12 +8,14 @@ import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-na
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 /** Shared frame for the auth steps: back button, large title, subtitle, keyboard-safe scrolling content. */
-export function AuthScreen({ title, subtitle, children, back = true, footer }: {
+export function AuthScreen({ title, subtitle, children, back = true, footer, logo }: {
   title: string
   subtitle?: React.ReactNode
   children: React.ReactNode
   back?: boolean
   footer?: React.ReactNode
+  /** Show the full iSubscribe logo above the title (sign in / sign up). */
+  logo?: boolean
 }) {
   const t = useTokens()
   const insets = useSafeAreaInsets()
@@ -31,6 +34,7 @@ export function AuthScreen({ title, subtitle, children, back = true, footer }: {
           </Tap>
         ) : <View style={{ height: 42 }} />}
         <View style={{ gap: 10 }}>
+          {logo && <View style={{ marginBottom: 14 }}><IsubscribeLogo size={40} /></View>}
           <Text style={{ color: t.text, fontSize: 32, fontWeight: '700', letterSpacing: -0.6 }}>{title}</Text>
           {!!subtitle && <Text style={{ color: t.muted, fontSize: 17, lineHeight: 24 }}>{subtitle}</Text>}
         </View>

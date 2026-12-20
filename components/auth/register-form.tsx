@@ -46,6 +46,7 @@ export default function RegisterForm() {
   const submit = () => handleSubmit(onSubmit)()
   return (
     <AuthScreen
+      logo
       title="Create account"
       subtitle="Data, airtime, bills and more in a few taps."
       footer={

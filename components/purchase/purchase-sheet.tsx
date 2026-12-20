@@ -93,7 +93,10 @@ export default function PurchaseSheet({ open, onClose, spec }: { open: boolean; 
   const [price, setPrice] = useState(spec?.amount ?? 0)
   const [priceNotice, setPriceNotice] = useState<number | null>(null)
   const [result, setResult] = useState<ResultState | null>(null)
+  // Two modals cannot be on screen at once (iOS refuses the second): the purchase sheet closes fully first, then Fund wallet opens;
+  // when Fund wallet is fully gone the purchase sheet may come back.
   const [fundOpen, setFundOpen] = useState(false)
+  const [fundShown, setFundShown] = useState(false)
   const [slideKey, setSlideKey] = useState(0)
   const [statusLine, setStatusLine] = useState('')
   const attempts = useRef(createAttemptStore())
@@ -229,7 +232,7 @@ export default function PurchaseSheet({ open, onClose, spec }: { open: boolean; 
 
   return (
     <>
-      <GlassSheet open={open && !fundOpen} onClose={onClose} dismissible={dismissible} footer={footer}>
+      <GlassSheet open={open && !fundOpen} onClose={onClose} onClosed={() => { if (fundOpen) setFundShown(true) }} dismissible={dismissible} footer={footer}>
         {stage === 'review' && (
           <>
             <Text style={{ color: t.text, fontSize: 20, fontWeight: '700', textAlign: 'center' }}>{spec.title}</Text>
@@ -317,7 +320,7 @@ export default function PurchaseSheet({ open, onClose, spec }: { open: boolean; 
                   </View>
                   {spec.renderResult?.(result.row)}
                 </View>
-                <Tap haptic="selection" onPress={share} style={{ alignSelf: 'stretch', height: 46, borderRadius: 23, backgroundColor: t.fill, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+                <Tap haptic="selection" onPress={share} wrapStyle={{ alignSelf: 'stretch' }} accessibilityRole="button" accessibilityLabel="Share receipt" style={{ height: 46, borderRadius: 23, backgroundColor: t.fill, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
                   <Ionicons name="share-outline" size={18} color={t.text} /><Text style={{ color: t.text, fontSize: 15, fontWeight: '600' }}>Share receipt</Text>
                 </Tap>
               </>
@@ -325,7 +328,7 @@ export default function PurchaseSheet({ open, onClose, spec }: { open: boolean; 
           </View>
         )}
       </GlassSheet>
-      <FundWalletBottomSheet isVisible={fundOpen} onClose={() => { setFundOpen(false); refetchBalance?.() }} />
+      <FundWalletBottomSheet isVisible={fundOpen && fundShown} onClose={() => { setFundShown(false); refetchBalance?.(); setTimeout(() => setFundOpen(false), 500) }} />
     </>
   )
 }

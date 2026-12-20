@@ -23,8 +23,14 @@ export const getKronaConversations = async (): Promise<Result<KronaConversationR
   try { return (await microservice.get('/mobile/krona/conversations/')).data } catch (e) { return fail(e) }
 }
 
+/** Ids arrive from route params, which a crafted link can control: accept only UUID-shaped values and encode them into the path. */
+const ID = /^[0-9a-f-]{8,64}$/i
+const pathId = (id: string): string | null => (ID.test(id) ? encodeURIComponent(id) : null)
+const badId = (): Result<any> => ({ data: null, error: { message: 'That link is not valid.' }, status: 400 })
+
 export const getKronaConversation = async (id: string): Promise<Result<{ id: string; messages: KronaMsg[] }>> => {
-  try { return (await microservice.get(`/mobile/krona/conversations/${id}/`)).data } catch (e) { return fail(e) }
+  const pid = pathId(id); if (!pid) return badId()
+  try { return (await microservice.get(`/mobile/krona/conversations/${pid}/`)).data } catch (e) { return fail(e) }
 }
 
 /**
@@ -47,4 +53,19 @@ export const toAppHref = (href: string): string | null => {
   }
   const target = map[path]
   return target ? `${target}${suffix}` : null
+}
+
+
+// ---- support requests (a person on the team replies here) -------------------------------------------------------------
+export interface SupportMessage { id: string; from: 'you' | 'support' | 'krona' | 'system'; body: string; created_at: string }
+export interface SupportTicket { id: string; number: number; subject: string; status: 'open' | 'pending' | 'resolved' | 'closed' | string; messages: SupportMessage[] }
+
+export const getSupportTicket = async (id: string): Promise<Result<SupportTicket>> => {
+  const pid = pathId(id); if (!pid) return badId()
+  try { return (await microservice.get(`/mobile/support/tickets/${pid}/`)).data } catch (e) { return fail(e) }
+}
+
+export const replySupportTicket = async (id: string, body: string): Promise<Result<SupportTicket>> => {
+  const pid = pathId(id); if (!pid) return badId()
+  try { return (await microservice.post(`/mobile/support/tickets/${pid}/reply/`, { body })).data } catch (e) { return fail(e) }
 }

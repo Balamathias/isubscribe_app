@@ -337,7 +337,13 @@ export const useGuestTransactionStatus = (
  */
 export const useListEducationServices = () => useQuery({
     queryKey: [QUERY_KEYS.listEducationServices],
-    queryFn: listEducationServices,
+    // A failed request used to come back as an empty "success" and was cached for 5 minutes as "no services". Fail instead.
+    queryFn: async () => {
+        const r = await listEducationServices()
+        if (!r?.data) throw new Error(r?.message || 'Could not load education services')
+        return r
+    },
+    retry: 2,
     staleTime: 5 * 60 * 1000, // Consider fresh for 5 minutes
 });
 

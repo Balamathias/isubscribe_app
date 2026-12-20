@@ -1,4 +1,4 @@
-import { FieldLabel, GlassCard, PageHeader, PhoneField } from '@/components/purchase/fields'
+import { GlassCard, PhoneField } from '@/components/purchase/fields'
 import PurchaseSheet, { type PurchaseSpec } from '@/components/purchase/purchase-sheet'
 import { useSession } from '@/components/session-context'
 import { Button } from '@/components/ui/button'
@@ -29,7 +29,7 @@ export default function BuyEducation() {
   const t = useTokens()
   const insets = useSafeAreaInsets()
   const { profile } = useSession()
-  const { data: servicesData, isLoading } = useListEducationServices()
+  const { data: servicesData, isLoading, isError, refetch } = useListEducationServices()
   const { mutateAsync: verifyProfile } = useVerifyEducationMerchant()
 
   const [type, setType] = useState<ServiceType>('jamb')
@@ -43,7 +43,14 @@ export default function BuyEducation() {
   const [open, setOpen] = useState(false)
   const seq = useRef(0)
 
-  const services = useMemo(() => servicesData?.data?.[type] ?? [], [servicesData, type])
+  // The server files Direct Entry under JAMB, so group by what the service actually is.
+  const isDE = (x: EducationService) => /direct\s*entry|\bde\b/i.test(`${x.name} ${x.variation_code}`)
+  const byType = useMemo(() => {
+    const d = servicesData?.data
+    const jambish = [...(d?.jamb ?? []), ...(d?.de ?? [])]
+    return { jamb: jambish.filter((x) => !isDE(x)), de: jambish.filter(isDE), waec: d?.waec ?? [] } as Record<ServiceType, EducationService[]>
+  }, [servicesData])
+  const services = byType[type]
   const needsProfile = type === 'jamb' || type === 'de'
   const total = (service?.price ?? 0) * quantity
 
@@ -105,37 +112,35 @@ export default function BuyEducation() {
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: t.bg }}>
-      <ScrollView contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 20, paddingBottom: 130, gap: 20 }}>
-        <PageHeader title="Education" subtitle="WAEC, JAMB and Direct Entry PINs." />
+      <ScrollView automaticallyAdjustKeyboardInsets contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 20, paddingBottom: 28, gap: 20 }}>
 
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          {TYPES.map((x) => {
+          {TYPES.filter((x) => isLoading || isError || byType[x.id].length > 0 || x.id === type).map((x) => {
             const on = type === x.id
             return (
-              <Tap key={x.id} haptic="selection" scaleTo={0.96} wrapStyle={{ flex: 1 }} onPress={() => setType(x.id)}
+              <Tap key={x.id} accessibilityRole="radio" accessibilityLabel={x.name} accessibilityState={{ selected: on }} haptic="selection" scaleTo={0.96} wrapStyle={{ flex: 1 }} onPress={() => setType(x.id)}
                 style={{ alignItems: 'center', gap: 7, paddingVertical: 14, paddingHorizontal: 4, borderRadius: 18, borderCurve: 'continuous', backgroundColor: on ? x.color + '24' : t.fill }}>
                 <View style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: x.color + '26', alignItems: 'center', justifyContent: 'center' }}><Ionicons name={x.icon} size={21} color={x.color} /></View>
                 <Text style={{ color: t.text, fontSize: 13.5, fontWeight: '600' }}>{x.name}</Text>
-                <Text numberOfLines={1} style={{ color: t.muted, fontSize: 11 }}>{x.sub}</Text>
               </Tap>
             )
           })}
         </View>
 
         <View>
-          <FieldLabel>Choose a service</FieldLabel>
-          {isLoading ? <ActivityIndicator color={t.primary} style={{ padding: 28 }} /> : services.length === 0 ? (
+          {isLoading ? <ActivityIndicator color={t.primary} style={{ padding: 28 }} /> : isError ? (
+            <Tap haptic="light" onPress={() => refetch()} accessibilityRole="button" accessibilityLabel="Retry" style={{ padding: 24, borderRadius: 20, backgroundColor: t.fill, alignItems: 'center', gap: 6 }}><Ionicons name="refresh" size={22} color={t.primary} /><Text style={{ color: t.muted }}>{"Couldn't load the services. Tap to retry."}</Text></Tap>
+          ) : services.length === 0 ? (
             <View style={{ padding: 24, borderRadius: 20, backgroundColor: t.fill, alignItems: 'center' }}><Text style={{ color: t.muted }}>No services available right now.</Text></View>
           ) : (
             <View style={{ gap: 8 }}>
               {services.map((s) => {
                 const on = service?.id === s.id
                 return (
-                  <Tap key={s.id} haptic="selection" scaleTo={0.985} onPress={() => setService(s)}
+                  <Tap key={s.id} accessibilityRole="radio" accessibilityLabel={`${s.name}, ${formatNaira(s.price)}`} accessibilityState={{ selected: on }} haptic="selection" scaleTo={0.985} onPress={() => setService(s)}
                     style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingHorizontal: 16, paddingVertical: 14, borderRadius: 18, borderCurve: 'continuous', backgroundColor: on ? t.primary + '24' : t.fill }}>
                     <View style={{ flex: 1 }}>
                       <Text numberOfLines={1} style={{ color: t.text, fontSize: 16, fontWeight: '600' }}>{s.name}</Text>
-                      <Text style={{ color: t.muted, fontSize: 12.5 }}>per PIN</Text>
                     </View>
                     <Text style={{ color: t.text, fontSize: 17, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{formatNaira(s.price)}</Text>
                   </Tap>
@@ -168,7 +173,7 @@ export default function BuyEducation() {
         <PhoneField value={phone} onChange={setPhone} network={null} />
       </ScrollView>
 
-      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 20, paddingTop: 10, paddingBottom: insets.bottom + 10, backgroundColor: t.bg }}>
+      <View style={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: insets.bottom + 10, backgroundColor: t.bg }}>
         <Button label={ready ? `Continue · ${formatNaira(total)}` : !service ? 'Choose a service' : needsProfile && !verified ? 'Verify your profile ID' : 'Continue'} disabled={!ready} onPress={() => { Haptics.selectionAsync(); setOpen(true) }} />
       </View>
       <PurchaseSheet open={open} onClose={() => setOpen(false)} spec={spec} />

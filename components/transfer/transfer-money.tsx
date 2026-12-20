@@ -1,4 +1,4 @@
-import { AmountCard, FieldLabel, PageHeader } from '@/components/purchase/fields'
+import { AmountCard } from '@/components/purchase/fields'
 import PurchaseSheet, { type PurchaseSpec } from '@/components/purchase/purchase-sheet'
 import { useSession } from '@/components/session-context'
 import { Button } from '@/components/ui/button'
@@ -95,12 +95,10 @@ export default function TransferMoney() {
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: t.bg }}>
-      <ScrollView contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 20, paddingBottom: 130, gap: 20 }}>
-        <PageHeader title="Send money" subtitle="Zero fees, instant transfer." />
+      <ScrollView automaticallyAdjustKeyboardInsets contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 20, paddingBottom: 28, gap: 20 }}>
 
         <View style={{ gap: 10 }}>
           <View>
-            <FieldLabel>Recipient</FieldLabel>
             <View style={field(focus === 'to')}>
               <Ionicons name="search" size={18} color={t.muted} />
               <TextInput value={identifier} onChangeText={onIdentifier} onFocus={() => setFocus('to')} onBlur={() => setFocus(null)} autoCapitalize="none" autoCorrect={false}
@@ -125,7 +123,6 @@ export default function TransferMoney() {
 
         {user && recents.length > 0 && !recipient && (
           <View>
-            <FieldLabel>Recent</FieldLabel>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20 }} contentContainerStyle={{ paddingHorizontal: 20, gap: 16 }}>
               {recents.map((r) => (
                 <Tap key={r.id} haptic="selection" onPress={() => pickRecent(r)} style={{ alignItems: 'center', gap: 6, width: 72 }}>
@@ -140,7 +137,6 @@ export default function TransferMoney() {
         <AmountCard amountText={amountText} setAmountText={setAmountText} quick={QUICK} hint={hint} />
 
         <View>
-          <FieldLabel>Note (optional)</FieldLabel>
           <View style={field(focus === 'note')}>
             <Ionicons name="create-outline" size={18} color={t.muted} />
             <TextInput value={note} onChangeText={setNote} onFocus={() => setFocus('note')} onBlur={() => setFocus(null)} maxLength={80} placeholder="Add a note for the recipient" placeholderTextColor={t.muted + '99'} selectionColor={t.primary} accessibilityLabel="Note"
@@ -149,7 +145,7 @@ export default function TransferMoney() {
         </View>
       </ScrollView>
 
-      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 20, paddingTop: 10, paddingBottom: insets.bottom + 10, backgroundColor: t.bg }}>
+      <View style={{ paddingHorizontal: 20, paddingTop: 10, paddingBottom: insets.bottom + 10, backgroundColor: t.bg }}>
         <Button label={ready ? `Send ${formatNaira(amount)}` : !recipient ? 'Choose a recipient' : 'Continue'} disabled={!ready} onPress={() => { Haptics.selectionAsync(); setOpen(true) }} />
       </View>
       <PurchaseSheet open={open} onClose={() => setOpen(false)} spec={spec} />

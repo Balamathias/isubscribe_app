@@ -1,4 +1,5 @@
 import { AuthScreen } from '@/components/auth/auth-screen'
+import { GoogleButton } from '@/components/auth/google-button'
 import { PasswordStrength } from '@/components/auth/password-strength'
 import { Button } from '@/components/ui/button'
 import { Field, FieldRef } from '@/components/ui/field'
@@ -19,8 +20,7 @@ const schema = z.object({
   phoneNumber: z.string().trim().regex(/^(?:\+?234|0)[789][01]\d{8}$/, 'Enter a Nigerian number like 08012345678'),
   email: z.string().trim().min(1, 'Enter your email').email('That email does not look right'),
   password: z.string().min(8, 'Use at least 8 characters'),
-  confirmPassword: z.string().min(1, 'Confirm your password'),
-}).refine((d) => d.password === d.confirmPassword, { message: 'Passwords do not match', path: ['confirmPassword'] })
+})
 type Inputs = z.infer<typeof schema>
 
 const toLocalPhone = (p: string) => { const d = p.replace(/\D/g, ''); return d.startsWith('234') ? '0' + d.slice(3) : d }
@@ -28,9 +28,9 @@ const toLocalPhone = (p: string) => { const d = p.replace(/\D/g, ''); return d.s
 export default function RegisterForm() {
   const t = useTokens()
   const { mutate: register, isPending } = useSignUp()
-  const phone = useRef<FieldRef>(null), email = useRef<FieldRef>(null), pw = useRef<FieldRef>(null), pw2 = useRef<FieldRef>(null)
+  const phone = useRef<FieldRef>(null), email = useRef<FieldRef>(null), pw = useRef<FieldRef>(null)
   const { control, handleSubmit, watch, formState: { errors } } = useForm<Inputs>({
-    resolver: zodResolver(schema), defaultValues: { fullName: '', phoneNumber: '', email: '', password: '', confirmPassword: '' },
+    resolver: zodResolver(schema), defaultValues: { fullName: '', phoneNumber: '', email: '', password: '' },
   })
   const password = watch('password')
 
@@ -62,6 +62,12 @@ export default function RegisterForm() {
         </View>
       }
     >
+      <GoogleButton />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <View style={{ flex: 1, height: 1, backgroundColor: t.hair }} />
+        <Text style={{ color: t.muted, fontSize: 13 }}>or with email</Text>
+        <View style={{ flex: 1, height: 1, backgroundColor: t.hair }} />
+      </View>
       <Controller control={control} name="fullName" render={({ field: { onChange, value, onBlur } }) => (
         <Field label="Full name" icon="person-outline" value={value} onChangeText={onChange} onBlur={onBlur} error={errors.fullName?.message}
           placeholder="Ada Okafor" autoCapitalize="words" autoComplete="name" textContentType="name" returnKeyType="next" onSubmitEditing={() => phone.current?.focus()} />
@@ -76,15 +82,11 @@ export default function RegisterForm() {
           returnKeyType="next" onSubmitEditing={() => pw.current?.focus()} />
       )} />
       <Controller control={control} name="password" render={({ field: { onChange, value, onBlur } }) => (
-        <View style={{ gap: 10 }}>
+        <View style={{ gap: 8 }}>
           <Field ref={pw} label="Password" icon="lock-closed-outline" secure value={value} onChangeText={onChange} onBlur={onBlur} error={errors.password?.message}
-            placeholder="At least 8 characters" autoCapitalize="none" autoComplete="new-password" textContentType="newPassword" returnKeyType="next" onSubmitEditing={() => pw2.current?.focus()} />
+            placeholder="At least 8 characters" autoCapitalize="none" autoComplete="new-password" textContentType="newPassword" returnKeyType="go" onSubmitEditing={submit} />
           <PasswordStrength password={password} />
         </View>
-      )} />
-      <Controller control={control} name="confirmPassword" render={({ field: { onChange, value, onBlur } }) => (
-        <Field ref={pw2} label="Confirm password" icon="lock-closed-outline" secure value={value} onChangeText={onChange} onBlur={onBlur} error={errors.confirmPassword?.message}
-          placeholder="Repeat your password" autoCapitalize="none" autoComplete="new-password" textContentType="newPassword" returnKeyType="go" onSubmitEditing={submit} />
       )} />
       <Button label="Create account" loading={isPending} onPress={submit} />
     </AuthScreen>

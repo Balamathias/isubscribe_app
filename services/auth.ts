@@ -1,3 +1,4 @@
+import { microservice } from './ai.ms'
 import { makeRedirectUri } from 'expo-auth-session'
 import * as WebBrowser from 'expo-web-browser'
 import { supabase } from '@/lib/supabase'
@@ -75,10 +76,17 @@ export const signIn = async (email: string, password: string) => {
 
 export const signUp = async ({ email, password, metadata={} }: { email: string, password: string, metadata?: Record<string, string> }) => {
 
-    const { data: _user, error: _error } = await supabase.from('profile').select('id, onboarded').eq('email', email).single()
+    // Ask the server (service role) whether this email is registered. This used to read the `profile` table directly with
+    // the anonymous key before login, which is what kept that table publicly readable. Any failure means "unknown": carry
+    // on to Supabase sign-up, which enforces uniqueness itself.
+    let status: { exists: boolean, onboarded: boolean } | null = null
+    try {
+        const { data } = await microservice.post('/mobile/auth/email-status/', { email: email.trim().toLowerCase() })
+        status = data?.data ?? null
+    } catch { }
 
-    if (_user && _user?.id) {
-        if (!_user?.onboarded) {
+    if (status?.exists) {
+        if (!status.onboarded) {
             await supabase.auth.resend({ email, type: "signup" })
             return { message: 'Account created successfully.', status: 200, statusText: 'OK', data: null}
         }

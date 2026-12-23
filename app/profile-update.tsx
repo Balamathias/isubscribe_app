@@ -2,6 +2,8 @@ import { useSession } from '@/components/session-context';
 import { Button } from '@/components/ui/button';
 import { CollapsingScroll } from '@/components/ui/collapsing-scroll';
 import { Field } from '@/components/ui/field';
+import { ContactChangeSheet } from '@/components/profile/contact-change-sheet';
+import type { ContactKind } from '@/services/contact';
 import { StickyFooter } from '@/components/purchase/sticky-footer';
 import { Tap } from '@/components/ui/tap';
 import { useTokens } from '@/hooks/useTokens';
@@ -15,8 +17,6 @@ import Toast from 'react-native-toast-message';
 
 interface ProfileFormData {
   full_name: string;
-  phone: string;
-  email: string;
   state: string;
   username: string;
 }
@@ -30,8 +30,6 @@ const ProfileUpdateScreen = () => {
 
   const [formData, setFormData] = useState<ProfileFormData>({
     full_name: '',
-    phone: '',
-    email: '',
     state: '',
     username: '',
   });
@@ -44,8 +42,6 @@ const ProfileUpdateScreen = () => {
     if (profile || user) {
       const initialData = {
         full_name: profile?.full_name || user?.user_metadata?.full_name || '',
-        phone: profile?.phone || user?.phone || '',
-        email: profile?.email || user?.email || '',
         state: profile?.state || '',
         username: profile?.username || '',
       };
@@ -58,8 +54,6 @@ const ProfileUpdateScreen = () => {
     if (profile) {
       const hasFormChanges =
         formData.full_name !== (profile.full_name || '') ||
-        formData.phone !== (profile.phone || '') ||
-        formData.email !== (profile.email || '') ||
         formData.state !== (profile.state || '') ||
         formData.username !== (profile.username || '');
 
@@ -81,14 +75,6 @@ const ProfileUpdateScreen = () => {
       newErrors.full_name = 'Full name is required';
     }
 
-    if (formData.email && !/\S+@\S+\.\S+/.test(formData.email)) {
-      newErrors.email = 'Please enter a valid email address';
-    }
-
-    if (formData.phone && !/^\+?[\d\s-()]{10,}$/.test(formData.phone)) {
-      newErrors.phone = 'Please enter a valid phone number';
-    }
-
     if (formData.username && formData.username.length < 3) {
       newErrors.username = 'Username must be at least 3 characters';
     }
@@ -106,8 +92,7 @@ const ProfileUpdateScreen = () => {
       const updateData: Partial<Tables<'profile'>> = {};
 
       if (formData.full_name.trim()) updateData.full_name = formData.full_name.trim();
-      if (formData.phone.trim()) updateData.phone = formData.phone.trim();
-      if (formData.email.trim()) updateData.email = formData.email.trim();
+      // email and phone are NOT sent: they change only through the verified code flow (ContactChangeSheet).
       if (formData.state.trim()) updateData.state = formData.state.trim();
       if (formData.username.trim()) updateData.username = formData.username.trim();
 
@@ -141,8 +126,6 @@ const ProfileUpdateScreen = () => {
   const handleReset = () => {
     setFormData({
       full_name: profile?.full_name || user?.user_metadata?.full_name || '',
-      phone: profile?.phone || user?.phone || '',
-      email: profile?.email || user?.email || '',
       state: profile?.state || '',
       username: profile?.username || '',
     });
@@ -166,6 +149,22 @@ const ProfileUpdateScreen = () => {
   );
 
   const saving = updateProfileMutation.isPending;
+  const [contactSheet, setContactSheet] = useState<ContactKind | null>(null);
+  const [sheetKind, setSheetKind] = useState<ContactKind>('email');
+  const openContact = (k: ContactKind) => { setSheetKind(k); setContactSheet(k); };
+  const afterContactChange = () => queryClient.invalidateQueries({ queryKey: ['getUserProfile'] });
+
+  const contactRow = (kind: ContactKind, label: string, icon: keyof typeof Ionicons.glyphMap, value?: string | null) => (
+    <Tap haptic="selection" onPress={() => openContact(kind)} accessibilityRole="button" accessibilityLabel={`${value ? 'Change' : 'Add'} ${label}`}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, paddingHorizontal: 16, borderRadius: 18, borderCurve: 'continuous', backgroundColor: t.fill }}>
+      <Ionicons name={icon} size={20} color={t.muted} />
+      <View style={{ flex: 1 }}>
+        <Text style={{ color: t.muted, fontSize: 13, fontWeight: '500' }}>{label}</Text>
+        <Text numberOfLines={1} style={{ color: t.text, fontSize: 16 }}>{value || 'Not set'}</Text>
+      </View>
+      <Text style={{ color: t.primary, fontSize: 15, fontWeight: '600' }}>{value ? 'Change' : 'Add'}</Text>
+    </Tap>
+  );
 
   return (
     <>
@@ -189,11 +188,17 @@ const ProfileUpdateScreen = () => {
           {field('username', 'Username', 'at', { autoCapitalize: 'none', autoCorrect: false })}
         </View>
         <View style={{ gap: 14 }}>
-          {field('email', 'Email', 'mail-outline', { keyboardType: 'email-address', autoCapitalize: 'none', autoCorrect: false, textContentType: 'emailAddress' })}
-          {field('phone', 'Phone number', 'call-outline', { keyboardType: 'phone-pad', textContentType: 'telephoneNumber' })}
           {field('state', 'State', 'location-outline', { autoCapitalize: 'words' })}
         </View>
+        <View style={{ gap: 10 }}>
+          <Text style={{ color: t.muted, fontSize: 13, fontWeight: '600', letterSpacing: 0.6, textTransform: 'uppercase', paddingHorizontal: 4 }}>Contact</Text>
+          {contactRow('email', 'Email', 'mail-outline', profile?.email || user?.email)}
+          {contactRow('phone', 'Phone number', 'call-outline', profile?.phone)}
+          <Text style={{ color: t.muted, fontSize: 13, paddingHorizontal: 4 }}>Each change needs your transaction PIN and a code sent to the new address or number.</Text>
+        </View>
       </CollapsingScroll>
+
+      <ContactChangeSheet kind={sheetKind} open={contactSheet !== null} onClose={() => setContactSheet(null)} onChanged={afterContactChange} />
 
       {hasChanges && (
         <StickyFooter>

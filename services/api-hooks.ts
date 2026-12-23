@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import {
     createRating,
     deleteAccount,
-    generatePalmpayAccount,
     getAccount,
     getAppConfig,
     getFundingFee,
@@ -53,7 +52,6 @@ import {
 
 export const QUERY_KEYS = {
     getAccount: 'getAccount',
-    generatePalmpayAccount: 'generatePalmpayAccount',
     getUserProfile: 'getUserProfile',
     getWalletBalance: 'getWalletBalance',
     fundingFee: 'fundingFee',
@@ -107,11 +105,6 @@ export const useGetAccount = (id?: string) => useQuery({
     refetchOnMount: 'always',
     // Refetch when window regains focus
     refetchOnWindowFocus: true,
-})
-
-export const useGeneratePalmpayAccount = () => useMutation({
-    mutationKey: [QUERY_KEYS.generatePalmpayAccount],
-    mutationFn: generatePalmpayAccount,
 })
 
 export const useGetUserProfile = () => useQuery({

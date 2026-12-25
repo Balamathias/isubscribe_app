@@ -1,11 +1,10 @@
-import { Image } from 'expo-image';
+import { Image, type ImageSource } from 'expo-image';
 import React from 'react';
 import { TouchableOpacity } from 'react-native';
 import { Text, View } from 'react-native';
-import { ImageSourcePropType } from 'react-native';
 
 interface AvatarProps {
-  source?: ImageSourcePropType;
+  source?: ImageSource | number | string | null;
   size?: number;
   fallback?: string;
   className?: string;
@@ -33,7 +32,6 @@ const Avatar: React.FC<AvatarProps> = ({
           style={{ width: '100%', height: '100%' }}
           contentFit="cover"
           transition={200}
-          resizeMode={resizeMode}
         />
       ) : (
         <View className="w-full h-full items-center justify-center">

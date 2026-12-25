@@ -3,7 +3,7 @@ import { COLORS } from '@/constants/colors';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
-import { Text, TouchableOpacity, useColorScheme, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -13,6 +13,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSession } from './session-context';
 import LoadingSpinner from './ui/loading-spinner';
+import { useColorScheme } from '@/hooks/useColorScheme'
 
 interface PinPadProps {
   isVisible: boolean;
@@ -70,8 +71,6 @@ const AnimatedDot = ({
           borderRadius: 8,
           marginHorizontal: 8,
           backgroundColor: getColor(),
-          borderWidth: filled || error || success ? 0 : 1,
-          borderColor: isDark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.1)',
         },
       ]}
     />

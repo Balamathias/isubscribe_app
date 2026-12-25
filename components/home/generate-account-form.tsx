@@ -133,7 +133,7 @@ const GenerateAccountForm: React.FC<GenerateAccountFormProps> = ({
 
         <TouchableOpacity
           onPress={() => setSelectedMethod('nin')}
-          className={`flex-1 p-4 rounded-xl border-2 ${
+          className={`flex-1 p-4 rounded-xl  ${
             selectedMethod === 'nin'
               ? 'border-primary bg-primary/10'
               : 'border-border bg-card'
@@ -160,7 +160,7 @@ const GenerateAccountForm: React.FC<GenerateAccountFormProps> = ({
 
         <TouchableOpacity
           onPress={() => setSelectedMethod('bvn')}
-          className={`flex-1 p-4 rounded-xl border-2 ${
+          className={`flex-1 p-4 rounded-xl  ${
             selectedMethod === 'bvn'
               ? 'border-primary bg-primary/10'
               : 'border-border bg-card'
@@ -199,7 +199,7 @@ const GenerateAccountForm: React.FC<GenerateAccountFormProps> = ({
         placeholder={`Enter your ${selectedMethod.toUpperCase()}`}
         keyboardType="numeric"
         maxLength={11}
-        className="border border-border rounded-xl p-4 text-foreground bg-card mb-2"
+        className="  rounded-xl p-4 text-foreground bg-secondary mb-2"
         placeholderTextColor={colors.mutedForeground}
       />
 

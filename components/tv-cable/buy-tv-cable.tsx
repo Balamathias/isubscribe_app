@@ -1,275 +1,119 @@
-import { useThemedColors } from '@/hooks/useThemedColors';
-import { TVProviders } from '@/types/utils';
-import { Ionicons } from '@expo/vector-icons';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { LinearGradient } from 'expo-linear-gradient';
-import React, { useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
-import {
-  ActivityIndicator,
-  ScrollView,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import Toast from 'react-native-toast-message';
-import * as z from 'zod';
-import ComingSoon from '../coming-soon';
-import StackHeader from '../header.stack';
-import { useSession } from '../session-context';
-import BottomSheet from '../ui/bottom-sheet';
-import LoadingSpinner from '../ui/loading-spinner';
-import TvPlanSelector from './tv-plan-selector';
-import TvProviderSelector, { Provider } from './tv-provider-selector';
+import { NumberField, PhoneField } from '@/components/purchase/fields'
+import PurchaseSheet, { type PurchaseSpec } from '@/components/purchase/purchase-sheet'
+import { useAccountVerification, VerifiedCard } from '@/components/purchase/verify-account'
+import { useSession } from '@/components/session-context'
+import { StickyFooter } from '@/components/purchase/sticky-footer'
+import { Button } from '@/components/ui/button'
+import { CollapsingScroll } from '@/components/ui/collapsing-scroll'
+import { Tap } from '@/components/ui/tap'
+import { useTokens } from '@/hooks/useTokens'
+import { normalizeBouquets, TV_PROVIDERS, validSmartcard, type Bouquet, type TvProviderId } from '@/lib/purchase/cable'
+import { formatNaira } from '@/lib/purchase/money'
+import { phoneState, toLocalPhone } from '@/lib/purchase/phone'
+import { Ionicons } from '@expo/vector-icons'
+import * as Haptics from 'expo-haptics'
+import React, { useMemo, useState } from 'react'
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-const electricitySchema = z.object({
-  phoneNumber: z
-    .string()
-    .min(10, 'Phone number must be at least 10 digits')
-    .regex(/^[0-9]+$/, 'Phone number must contain only digits'),
-  smartCardNumber: z
-    .string()
-    .min(5, 'Decoder number is required'),
-  amount: z
-    .string()
-    .min(1, 'Amount is required'),
-});
+export default function BuyTVCable() {
+  const t = useTokens()
+  const insets = useSafeAreaInsets()
+  const { profile, tvServices, loadingTVServices, refetchTVServices } = useSession()
+  const [provider, setProvider] = useState<TvProviderId>('dstv')
+  const [card, setCard] = useState('')
+  const [phone, setPhone] = useState(() => toLocalPhone(profile?.phone || ''))
+  const [bouquet, setBouquet] = useState<Bouquet | null>(null)
+  const [open, setOpen] = useState(false)
+  const [priceOverride, setPriceOverride] = useState<Record<string, number>>({})
 
-type ElectricityFormInputs = z.infer<typeof electricitySchema>;
+  const accent = TV_PROVIDERS.find((p) => p.id === provider)!
+  const bouquets = useMemo(() => normalizeBouquets(tvServices, provider), [tvServices, provider])
+  const anyCatalog = TV_PROVIDERS.some((p) => normalizeBouquets(tvServices, p.id).length > 0)
 
-const BuyTvCableScreen = () => {
-  const [isPending, setIsPending] = useState(false);
-  const [selectedProvider, setSelectedProvider] = useState<string | null>(null);
-  const [selectedProviderId, setSelectedProviderId] = useState<TVProviders>('dstv');
-  const [selectedPlan, setSelectedPlan] = useState<any>(null);
+  const cardValid = validSmartcard(card)
+  const { state, retry } = useAccountVerification(provider, card.replace(/\s/g, ''), cardValid)
+  const verified = state.phase === 'done' && state.result.ok ? state.result : null
+  const ready = !!bouquet && !!verified && phoneState(phone) === 'valid'
+  const price = bouquet ? priceOverride[bouquet.id] ?? bouquet.price : 0
 
-  const { user, tvServices } = useSession();
-  const colors = useThemedColors().colors
-
-  const [comingSoon, setComingSoon] = useState(false);
-
-  const {
-    control,
-    handleSubmit,
-    setValue,
-    getValues,
-    formState: { errors },
-    trigger,
-  } = useForm<ElectricityFormInputs>({
-    resolver: zodResolver(electricitySchema),
-    defaultValues: {
-      phoneNumber: user?.user_metadata?.phone || '',
-      smartCardNumber: '',
-      amount: '',
-    },
-  });
-
-
-    const handleSelectProvider = (providerId: TVProviders) => {
-    setSelectedProviderId(providerId);
-  };
-
-  const onSubmit = (data: ElectricityFormInputs) => {
-    if (!selectedProvider) {
-      Toast.show({ type: 'error', text1: 'Please select a provider.' });
-      return;
+  const spec: PurchaseSpec | null = useMemo(() => {
+    if (!ready || !bouquet || !verified) return null
+    const p = toLocalPhone(phone)
+    const c = card.replace(/\s/g, '')
+    return {
+      channel: 'tv',
+      title: bouquet.name,
+      amount: price,
+      cashback: price,
+      rows: [{ label: 'Provider', value: accent.name }, { label: 'Bouquet', value: bouquet.name }, { label: 'Smartcard', value: c }, { label: 'Customer', value: verified.name }],
+      buildBody: () => ({ channel: 'tv', provider, plan_code: bouquet.planCode, smartcard: c, phone: p }),
+      onPriceChanged: (np) => setPriceOverride((o) => ({ ...o, [bouquet.id]: np })),
+      onPlanUnavailable: () => { refetchTVServices?.() },
+      friendlyFailure: (m) => (/channel|invalid|unsupported|not supported|unknown/i.test(m) ? 'Cable TV is coming soon. You have not been charged.' : null)
     }
+  }, [ready, bouquet, verified, phone, card, price, provider, accent.name, refetchTVServices])
 
-    const payload = {
-            billersCode: data.smartCardNumber,
-            phone: data.phoneNumber,
-            serviceID: selectedProvider,
-            variation_code: selectedPlan.variation_code,
-            amount: selectedPlan.variation_amount,
-       };
-
-    console.log('Payload:', payload);
-    Toast.show({ type: 'success', text1: 'Submitted!', text2: 'Check console for payload.' });
-  };
+  if (!loadingTVServices && !anyCatalog) {
+    return (
+      <View style={{ flex: 1, backgroundColor: t.bg, padding: 20, gap: 20 }}>
+        <View style={{ alignItems: 'center', gap: 10, padding: 36, borderRadius: 28, backgroundColor: t.fill }}>
+          <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: t.primary + '1f', alignItems: 'center', justifyContent: 'center' }}><Ionicons name="tv-outline" size={26} color={t.primary} /></View>
+          <Text style={{ color: t.text, fontSize: 18, fontWeight: '700' }}>Cable TV is coming soon</Text>
+          <Text style={{ color: t.muted, fontSize: 14, textAlign: 'center', maxWidth: 280 }}>We are putting the finishing touches on DStv, GOtv and StarTimes renewals.</Text>
+          <Tap haptic="light" onPress={() => refetchTVServices?.()} style={{ marginTop: 6, paddingHorizontal: 18, paddingVertical: 10, borderRadius: 999, backgroundColor: t.fill }}><Text style={{ color: t.text, fontWeight: '600' }}>Check again</Text></Tap>
+        </View>
+      </View>
+    )
+  }
 
   return (
-    <SafeAreaView edges={['bottom']} className="flex-1 bg-background">
-      <StackHeader title={'TV & Cable'} />
-      <LoadingSpinner isPending={isPending} />
+    <>
+      <CollapsingScroll title="Cable TV" automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 20, paddingBottom: 130, gap: 20 }}>
 
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        className="flex-1 px-4"
-        contentContainerStyle={{ paddingVertical: 12, paddingBottom: 32 }}
-      >
-        
-        {/* TV Provider Selection */}
-        <TvProviderSelector
-          providers={providers}
-          selectedProviderId={selectedProviderId}
-          onSelectProvider={handleSelectProvider}
-        />
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          {TV_PROVIDERS.map((p) => {
+            const on = provider === p.id
+            return (
+              <Tap key={p.id} accessibilityRole="radio" accessibilityLabel={p.name} accessibilityState={{ selected: on }} haptic="selection" scaleTo={0.95} wrapStyle={{ flex: 1 }} onPress={() => { setProvider(p.id); setBouquet(null) }}
+                style={{ alignItems: 'center', gap: 8, paddingVertical: 14, borderRadius: 18, borderCurve: 'continuous', backgroundColor: on ? p.accent + '24' : t.fill }}>
+                <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: p.accent, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: '#fff', fontSize: 14, fontWeight: '700' }}>{p.name.slice(0, 2)}</Text></View>
+                <Text style={{ color: t.text, fontSize: 13, fontWeight: '600' }}>{p.name}</Text>
+              </Tap>
+            )
+          })}
+        </View>
 
-        {/* Decoder Number */}
-        <View className="bg-card rounded-2xl p-5 mb-4 shadow-sm border border-border/20">
-          <View className="flex-row items-center mb-3">
-            <Ionicons name="hardware-chip" size={18} color={colors.primary} />
-            <Text className="text-base font-semibold text-foreground ml-2">Decoder Information</Text>
-          </View>
-          <Controller
-            control={control}
-            name="smartCardNumber"
-            render={({ field: { onChange, value } }) => (
-              <TextInput
-                placeholder="Enter decoder/smart card number"
-                value={value}
-                onChangeText={onChange}
-                placeholderTextColor={colors.mutedForeground}
-                className="bg-input border border-border rounded-xl px-4 py-4 text-base text-foreground font-medium"
-                keyboardType="numeric"
-              />
-            )}
-          />
-          {errors.smartCardNumber && (
-            <View className="mt-2 flex-row items-center">
-              <Ionicons name="alert-circle" size={16} color={colors.destructive} />
-              <Text className="text-destructive text-sm ml-2">{errors.smartCardNumber.message}</Text>
+        <View>
+          {loadingTVServices ? <ActivityIndicator color={t.primary} style={{ padding: 30 }} /> : (
+            <View style={{ gap: 8 }}>
+              {bouquets.map((b) => {
+                const on = bouquet?.id === b.id
+                return (
+                  <Tap key={b.id} accessibilityRole="radio" accessibilityLabel={`${b.name}, ${formatNaira(priceOverride[b.id] ?? b.price)}`} accessibilityState={{ selected: on }} haptic="selection" scaleTo={0.985} onPress={() => setBouquet(b)}
+                    style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingHorizontal: 16, paddingVertical: 14, borderRadius: 18, borderCurve: 'continuous', backgroundColor: on ? t.primary + '24' : t.fill }}>
+                    <Text numberOfLines={1} style={{ color: t.text, fontSize: 16, fontWeight: '600', flex: 1 }}>{b.name.replace(/\s*N[\d,]+$/, '')}</Text>
+                    <Text style={{ color: t.text, fontSize: 17, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{formatNaira(priceOverride[b.id] ?? b.price)}</Text>
+                  </Tap>
+                )
+              })}
             </View>
           )}
         </View>
 
-        {/* Phone Number */}
-        <View className="bg-card rounded-2xl p-5 mb-4 shadow-sm border border-border/20">
-          <View className="flex-row items-center mb-3">
-            <Ionicons name="call" size={18} color={colors.primary} />
-            <Text className="text-base font-semibold text-foreground ml-2">Contact Information</Text>
-          </View>
-          <Controller
-            control={control}
-            name="phoneNumber"
-            render={({ field: { onChange, value } }) => (
-              <TextInput
-                placeholder="Enter phone number"
-                value={value}
-                onChangeText={onChange}
-                keyboardType="phone-pad"
-                placeholderTextColor={colors.mutedForeground}
-                className="bg-input border border-border rounded-xl px-4 py-4 text-base text-foreground font-medium"
-              />
-            )}
-          />
-          {errors.phoneNumber && (
-            <View className="mt-2 flex-row items-center">
-              <Ionicons name="alert-circle" size={16} color={colors.destructive} />
-              <Text className="text-destructive text-sm ml-2">{errors.phoneNumber.message}</Text>
-            </View>
-          )}
+        <View style={{ gap: 10 }}>
+          <NumberField label="Smartcard / IUC number" icon="tv-outline" value={card} onChange={setCard} placeholder="Enter smartcard number" maxLength={12} />
+          <VerifiedCard state={state} onRetry={retry} />
         </View>
 
-        {/* Subscription Plan */}
-        <View className="bg-card rounded-2xl p-5 mb-6 shadow-sm border border-border/20">
-          <View className="flex-row items-center mb-4">
-            <Ionicons name="list" size={18} color={colors.primary} />
-            <Text className="text-base font-semibold text-foreground ml-2">Subscription Plan</Text>
-          </View>
-          <TvPlanSelector
-            selectedProviderId={selectedProviderId}
-            plans={tvServices?.[selectedProviderId] || []}
-            selectedPlan={selectedPlan}
-            setSelectedPlan={setSelectedPlan}
-          />
-          
-          {selectedPlan && (
-            <View className="mt-4 bg-gradient-to-r from-primary/5 to-purple-500/5 rounded-xl p-4 border border-primary/20">
-              <Text className="text-sm font-semibold text-foreground mb-3">Plan Details</Text>
-              <View className="space-y-2">
-                <View className="flex-row justify-between items-center">
-                  <Text className="text-muted-foreground text-sm">Plan Name</Text>
-                  <Text className="text-foreground font-semibold">{selectedPlan.name}</Text>
-                </View>
-                <View className="flex-row justify-between items-center">
-                  <Text className="text-muted-foreground text-sm">Amount</Text>
-                  <Text className="text-primary font-bold text-lg">₦{parseFloat(selectedPlan.amount || '0').toLocaleString()}</Text>
-                </View>
-                {selectedPlan.cashback && (
-                  <View className="flex-row justify-between items-center">
-                    <Text className="text-muted-foreground text-sm">Cashback</Text>
-                    <Text className="text-green-600 font-semibold">₦{parseFloat(selectedPlan.cashback || '0').toLocaleString()} eqv.</Text>
-                  </View>
-                )}
-              </View>
-            </View>
-          )}
-        </View>
+        <PhoneField value={phone} onChange={setPhone} network={null} />
+        {bouquet && <Text style={{ color: t.primary, fontSize: 12.5, textAlign: 'center' }}>Earn {formatNaira(Math.round(price * 0.005 * 100) / 100)} back</Text>}
+      </CollapsingScroll>
 
-        {/* Submit Button */}
-        <View className="pt-4 pb-6 px-4">
-          <TouchableOpacity
-            onPress={() => setComingSoon(true)}
-            activeOpacity={0.8}
-            disabled={!selectedPlan || isPending}
-            className={`rounded-2xl overflow-hidden shadow-lg ${
-              !selectedPlan || isPending ? 'opacity-50' : ''
-            }`}
-            style={{ elevation: 8 }}
-          >
-            <LinearGradient
-              colors={['#7B2FF2', '#F357A8', '#FF6B9D']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
-              style={{ paddingVertical: 20, alignItems: 'center', justifyContent: 'center' }}
-            >
-              <View className="flex-row items-center">
-                {isPending ? (
-                  <>
-                    <ActivityIndicator color="white" size="small" />
-                    <Text className="text-white font-bold text-lg ml-2">Processing...</Text>
-                  </>
-                ) : (
-                  <>
-                    <Ionicons name="tv" size={20} color="white" />
-                    <Text className="text-white font-bold text-lg ml-2">
-                      {selectedPlan ? `Pay ₦${parseFloat(selectedPlan?.amount || '0').toLocaleString()}` : 'Select Plan to Continue'}
-                    </Text>
-                  </>
-                )}
-              </View>
-              {!isPending && (
-                <Text className="text-white/80 text-sm mt-1">Instant TV subscription</Text>
-              )}
-            </LinearGradient>
-          </TouchableOpacity>
-          
-          <View className="mt-4 bg-muted/30 rounded-xl p-4">
-            <View className="flex-row items-center mb-2">
-              <Ionicons name="information-circle" size={16} color={colors.primary} />
-              <Text className="text-sm font-semibold text-foreground ml-2">Quick Tips</Text>
-            </View>
-            <Text className="text-xs text-muted-foreground leading-4">
-              • Ensure your decoder number is correct{'\n'}
-              • Subscription will be activated instantly{'\n'}
-              • You'll receive an SMS confirmation after payment
-            </Text>
-          </View>
-        </View>
-
-        <BottomSheet
-          isVisible={comingSoon}
-          onClose={() => setComingSoon(false)}
-          title="Feature Coming Soon"
-        >
-          <ComingSoon />
-        </BottomSheet>
-
-      </ScrollView>
-    </SafeAreaView>
-  );
-};
-
-export default BuyTvCableScreen;
-
-
-
-export const providers: Provider[] = [
-    { id: 'dstv', name: 'DSTV', logo: require('../../assets/services/tv-cables/ds-tv-logo.jpg') },
-    { id: 'gotv', name: 'GOTV', logo: require('../../assets/services/tv-cables/go-tv-logo.png') },
-    { id: 'startimes', name: 'Star Times', logo: require('../../assets/services/tv-cables/star-times-logo.png') },
-    { id: 'showmax', name: 'ShowMax', logo: require('../../assets/services/tv-cables/show-max-logo.png') },
-];
+      <StickyFooter>
+        <Button label={ready ? `Continue · ${formatNaira(price)}` : !verified ? 'Verify your smartcard' : !bouquet ? 'Choose a bouquet' : 'Continue'} disabled={!ready} onPress={() => { Haptics.selectionAsync(); setOpen(true) }} />
+      </StickyFooter>
+      <PurchaseSheet open={open} onClose={() => setOpen(false)} spec={spec} />
+    </>
+  )
+}

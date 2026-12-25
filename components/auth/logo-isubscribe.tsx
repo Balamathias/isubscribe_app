@@ -1,23 +1,16 @@
-import { COLORS } from '@/constants/colors';
-import React from 'react';
-import { useColorScheme } from 'react-native';
-import { Image, Text, View } from 'react-native';
+import { useTokens } from '@/hooks/useTokens'
+import React from 'react'
+import { Image, Text, View } from 'react-native'
 
-const IsubscribeLogo = () => {
-  const colorScheme = useColorScheme()
-  const theme = colorScheme === 'dark' ? 'dark' : 'light'
-
-  const colors = COLORS[theme];
+/** The full iSubscribe logo: the mark plus the wordmark, in the brand colour. No box behind it. */
+const IsubscribeLogo = ({ size = 40 }: { size?: number }) => {
+  const t = useTokens()
   return (
-    <View className="flex-row items-center justify-center mb-10">
-      <Image
-        source={require('@/assets/images/logo-icon.png')}
-        className="w-11 h-11 mr-0.5"
-        style={{ tintColor: colors.primary }}
-      />
-      <Text className="text-[26px] font-semibold" style={{ color: colors.primary }}>isubscribe</Text>
+    <View accessible accessibilityRole="image" accessibilityLabel="iSubscribe" style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' }}>
+      <Image source={require('@/assets/images/logo-icon.png')} style={{ width: size, height: size, tintColor: t.primary }} resizeMode="contain" />
+      <Text style={{ color: t.primary, fontSize: size * 0.62, fontWeight: '700', letterSpacing: -0.6 }}>isubscribe</Text>
     </View>
-  );
-};
+  )
+}
 
-export default IsubscribeLogo;
+export default IsubscribeLogo

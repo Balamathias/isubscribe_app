@@ -162,8 +162,6 @@ const PhoneNumberInput: React.FC<PhoneNumberInputProps> = ({
           flexDirection: 'row',
           alignItems: 'center',
           backgroundColor: colors.input,
-          borderWidth: 1.5,
-          borderColor: getBorderColor(),
           borderRadius: 12,
           paddingHorizontal: 14,
           paddingVertical: 12,

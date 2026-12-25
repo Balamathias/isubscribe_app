@@ -1,811 +1,218 @@
-import { useThemedColors } from '@/hooks/useThemedColors';
-import { formatNigerianNaira } from '@/utils/format-naira';
-import { useVerifyMerchant } from '@/services/api-hooks';
-import { Ionicons } from '@expo/vector-icons';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { LinearGradient } from 'expo-linear-gradient';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
-import {
-  RefreshControl,
-  ScrollView,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import Toast from 'react-native-toast-message';
-import Animated, {
-  FadeIn,
-  FadeInDown,
-  FadeInLeft,
-  FadeInRight,
-  FadeOut,
-  Layout,
-  LinearTransition,
-} from 'react-native-reanimated';
-import * as z from 'zod';
-import PhoneNumberInput from '../data/phone-number-input';
-import StackHeader from '../header.stack';
-import { useSession } from '../session-context';
-import ElectricityConfirmationModal from './electricity-confirmation-modal';
-import ProviderSelector from './provider-selector';
+import { AmountCard, NumberField, PhoneField } from '@/components/purchase/fields'
+import PurchaseSheet, { type PurchaseSpec } from '@/components/purchase/purchase-sheet'
+import { useAccountVerification, VerifiedCard } from '@/components/purchase/verify-account'
+import { useSession } from '@/components/session-context'
+import { StickyFooter } from '@/components/purchase/sticky-footer'
+import { Button } from '@/components/ui/button'
+import { CollapsingScroll } from '@/components/ui/collapsing-scroll'
+import { GlassSheet } from '@/components/ui/glass-sheet'
+import { Tap } from '@/components/ui/tap'
+import { useTokens } from '@/hooks/useTokens'
+import { formatNaira } from '@/lib/purchase/money'
+import { phoneState, toLocalPhone } from '@/lib/purchase/phone'
+import { getQuote, type Quote } from '@/lib/purchase/verify'
+import { useGetAppConfig, useListElectricityServices } from '@/services/api-hooks'
+import { Tables } from '@/types/database'
+import { Ionicons } from '@expo/vector-icons'
+import * as Clipboard from 'expo-clipboard'
+import * as Haptics from 'expo-haptics'
+import { useLocalSearchParams } from 'expo-router'
+import React, { useEffect, useMemo, useState } from 'react'
+import { ActivityIndicator, Image, ScrollView, Text, TextInput, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import Toast from 'react-native-toast-message'
 
-const electricitySchema = z.object({
-  phoneNumber: z
-    .string()
-    .min(10, 'Phone number must be at least 10 digits')
-    .regex(/^[0-9]+$/, 'Phone number must contain only digits'),
-  meterNumber: z
-    .string()
-    .min(5, 'Meter number is required'),
-  amount: z
-    .number()
-    .min(1000, 'Minimum amount is ₦1,000'),
-  isPrepaid: z.boolean(),
-});
+type MeterType = 'prepaid' | 'postpaid'
+const QUICK = [1000, 2000, 3000, 5000, 10000, 20000]
+const MIN = 1000
+const MAX = 100000
 
-type ElectricityFormInputs = z.infer<typeof electricitySchema>;
+const LOGOS: Record<string, any> = {
+  'ikeja-electric': require('../../assets/services/electricity/ikeja.jpeg'),
+  'eko-electric': require('../../assets/services/electricity/eko.png'),
+  'kano-electric': require('../../assets/services/electricity/kano.png'),
+  'portharcourt-electric': require('../../assets/services/electricity/port.jpeg'),
+  'jos-electric': require('../../assets/services/electricity/jos.jpeg'),
+  'ibadan-electric': require('../../assets/services/electricity/ibadan.jpeg'),
+  'kaduna-electric': require('../../assets/services/electricity/kaduna.jpeg'),
+  'abuja-electric': require('../../assets/services/electricity/abuja.png'),
+  'enugu-electric': require('../../assets/services/electricity/enugu.png'),
+  'benin-electric': require('../../assets/services/electricity/benin.jpeg'),
+  'aba-electric': require('../../assets/services/electricity/aba.jpeg'),
+  'yola-electric': require('../../assets/services/electricity/yola.jpeg')
+}
+const SHORT: Record<string, string> = { 'ikeja-electric': 'IKEDC', 'eko-electric': 'EKEDC', 'kano-electric': 'KEDCO', 'portharcourt-electric': 'PHED', 'jos-electric': 'JED', 'ibadan-electric': 'IBEDC', 'kaduna-electric': 'KAEDCO', 'abuja-electric': 'AEDC', 'enugu-electric': 'EEDC', 'benin-electric': 'BEDC', 'aba-electric': 'ABA', 'yola-electric': 'YEDC' }
 
-const quickAmounts = [1000, 2000, 3000, 5000, 10000, 20000];
 
-// Meter Type Toggle Component with polished styling
-const MeterTypeToggle = React.memo(({
-  isPrepaid,
-  onToggle
-}: {
-  isPrepaid: boolean;
-  onToggle: (value: boolean) => void;
-}) => {
-  return (
-    <View className="bg-secondary/50 rounded-2xl p-1.5">
-      <View className="flex-row">
-        <TouchableOpacity
-          onPress={() => onToggle(true)}
-          activeOpacity={0.8}
-          className={`flex-1 py-3.5 px-4 rounded-xl items-center justify-center ${isPrepaid ? 'bg-amber-500' : 'bg-transparent'
-            }`}
-        >
-          <View className="flex-row items-center gap-x-2">
-            <Ionicons
-              name="flash"
-              size={16}
-              color={isPrepaid ? 'white' : '#9ca3af'}
-            />
-            <Text className={`font-semibold text-sm ${isPrepaid ? 'text-white' : 'text-muted-foreground'
-              }`}>
-              Prepaid
-            </Text>
-          </View>
-        </TouchableOpacity>
-        <TouchableOpacity
-          onPress={() => onToggle(false)}
-          activeOpacity={0.8}
-          className={`flex-1 py-3.5 px-4 rounded-xl items-center justify-center ${!isPrepaid ? 'bg-amber-500' : 'bg-transparent'
-            }`}
-        >
-          <View className="flex-row items-center gap-x-2">
-            <Ionicons
-              name="calendar"
-              size={16}
-              color={!isPrepaid ? 'white' : '#9ca3af'}
-            />
-            <Text className={`font-semibold text-sm ${!isPrepaid ? 'text-white' : 'text-muted-foreground'
-              }`}>
-              Postpaid
-            </Text>
-          </View>
-        </TouchableOpacity>
+/** The company, as one field. Tapping it opens a searchable list of every disco with its logo (the 12-tile grid pushed the meter field off the screen). */
+function ProviderPicker({ providers, value, onChange, loading }: { providers: Tables<'electricity'>[]; value: Tables<'electricity'> | null; onChange: (p: Tables<'electricity'>) => void; loading: boolean }) {
+  const t = useTokens()
+  const [open, setOpen] = useState(false)
+  const [q, setQ] = useState('')
+  const list = useMemo(() => {
+    const needle = q.trim().toLowerCase()
+    return needle ? providers.filter((p) => `${p.name} ${SHORT[p.service_id || ''] || ''}`.toLowerCase().includes(needle)) : providers
+  }, [providers, q])
+  const logo = (p: Tables<'electricity'> | null, size: number) => {
+    const src = p ? LOGOS[p.service_id || ''] : null
+    return (
+      <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: src ? '#fff' : t.primary + '1a', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+        {src ? <Image source={src} style={{ width: size - 4, height: size - 4, borderRadius: (size - 4) / 2 }} resizeMode="contain" /> : <Ionicons name="flash-outline" size={size * 0.5} color={t.primary} />}
       </View>
-    </View>
-  );
-});
-
-// Meter Verification Card Component
-const MeterVerificationCard = React.memo(({
-  verificationStatus,
-  customerInfo,
-  isVerifying,
-  onClear,
-}: {
-  verificationStatus: 'idle' | 'loading' | 'success' | 'error';
-  customerInfo: any;
-  isVerifying: boolean;
-  onClear: () => void;
-}) => {
-  if (verificationStatus === 'idle') return null;
-
+    )
+  }
   return (
-    <Animated.View
-      entering={FadeIn.duration(300)}
-      exiting={FadeOut.duration(200)}
-      layout={Layout}
-    >
-      {verificationStatus === 'loading' && (
-        <View className="p-4 rounded-2xl bg-blue-500/10 border border-blue-500/30">
-          <View className="flex-row items-center gap-x-3">
-            <View className="w-10 h-10 rounded-xl bg-blue-500/20 items-center justify-center">
-              <Ionicons name="sync" size={20} color="#3b82f6" />
-            </View>
-            <View className="flex-1">
-              <Text className="text-blue-600 dark:text-blue-400 font-semibold text-sm">
-                Verifying meter number...
-              </Text>
-              <Text className="text-blue-500 dark:text-blue-300 text-xs mt-0.5">
-                Please wait while we fetch your details
-              </Text>
-            </View>
-          </View>
+    <>
+      <Tap haptic="selection" disabled={loading} onPress={() => { setQ(''); setOpen(true) }} accessibilityRole="button" accessibilityLabel={value ? `Electricity company: ${value.name}. Change` : 'Choose your electricity company'}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: 12, height: 68, paddingLeft: 14, paddingRight: 16, borderRadius: 22, borderCurve: 'continuous', backgroundColor: t.fill }}>
+        {logo(value, 40)}
+        <Text numberOfLines={1} style={{ flex: 1, color: value ? t.text : t.muted + 'cc', fontSize: 19, fontWeight: value ? '600' : '500' }}>{value ? value.name : 'Electricity company'}</Text>
+        {loading ? <ActivityIndicator color={t.primary} /> : <Ionicons name="chevron-down" size={20} color={t.muted} />}
+      </Tap>
+      <GlassSheet open={open} onClose={() => setOpen(false)} maxHeightRatio={0.85}>
+        <Text style={{ color: t.text, fontSize: 20, fontWeight: '700', letterSpacing: -0.3 }}>Electricity company</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, height: 48, paddingHorizontal: 14, borderRadius: 16, backgroundColor: t.fill }}>
+          <Ionicons name="search" size={18} color={t.muted} />
+          <TextInput value={q} onChangeText={setQ} placeholder="Search" placeholderTextColor={t.muted + '99'} autoCorrect={false} autoCapitalize="none" accessibilityLabel="Search companies" style={{ flex: 1, color: t.text, fontSize: 16, paddingVertical: 10 }} />
         </View>
-      )}
-
-      {verificationStatus === 'success' && customerInfo && (
-        <View className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30">
-          <View className="flex-row items-start justify-between mb-3">
-            <View className="flex-row items-center gap-x-2">
-              <View className="w-8 h-8 rounded-lg bg-emerald-500/20 items-center justify-center">
-                <Ionicons name="checkmark-circle" size={18} color="#10b981" />
-              </View>
-              <Text className="text-emerald-600 dark:text-emerald-400 font-semibold text-sm">
-                Verified Successfully
-              </Text>
-            </View>
-            <TouchableOpacity onPress={onClear} activeOpacity={0.7}>
-              <Ionicons name="close-circle" size={22} color="#9ca3af" />
-            </TouchableOpacity>
-          </View>
-
-          <View className="bg-emerald-500/5 rounded-xl p-3 space-y-2">
-            <View className="flex-row items-center gap-x-2">
-              <Ionicons name="person" size={14} color="#10b981" />
-              <Text className="text-foreground font-medium text-sm flex-1" numberOfLines={1}>
-                {customerInfo.Customer_Name}
-              </Text>
-            </View>
-            {customerInfo.Address && (
-              <View className="flex-row items-start gap-x-2">
-                <Ionicons name="location" size={14} color="#10b981" />
-                <Text className="text-muted-foreground text-xs flex-1" numberOfLines={2}>
-                  {customerInfo.Address}
-                </Text>
-              </View>
-            )}
-          </View>
-
-          {customerInfo.Outstanding > 0 && (
-            <View className="mt-3 bg-orange-500/10 rounded-xl p-3 flex-row items-center gap-x-2">
-              <Ionicons name="alert-circle" size={16} color="#f59e0b" />
-              <Text className="text-orange-600 dark:text-orange-400 text-xs font-medium">
-                Outstanding: ₦{customerInfo.Outstanding.toLocaleString()}
-              </Text>
-            </View>
-          )}
+        <View style={{ gap: 4 }}>
+          {list.map((p) => {
+            const on = value?.id === p.id
+            return (
+              <Tap key={p.id} haptic="selection" scaleTo={0.985} accessibilityRole="radio" accessibilityLabel={p.name ?? undefined} accessibilityState={{ selected: on }} onPress={() => { onChange(p); setOpen(false) }}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, paddingHorizontal: 10, borderRadius: 18, backgroundColor: on ? t.primary + '1f' : 'transparent' }}>
+                {logo(p, 42)}
+                <View style={{ flex: 1 }}>
+                  <Text numberOfLines={1} style={{ color: t.text, fontSize: 16, fontWeight: '600' }}>{p.name}</Text>
+                  {!!SHORT[p.service_id || ''] && <Text style={{ color: t.muted, fontSize: 12.5 }}>{SHORT[p.service_id || '']}</Text>}
+                </View>
+                {on && <Ionicons name="checkmark-circle" size={22} color={t.primary} />}
+              </Tap>
+            )
+          })}
+          {list.length === 0 && <Text style={{ color: t.muted, textAlign: 'center', paddingVertical: 24 }}>No match</Text>}
         </View>
-      )}
+      </GlassSheet>
+    </>
+  )
+}
 
-      {verificationStatus === 'error' && (
-        <View className="p-4 rounded-2xl bg-red-500/10 border border-red-500/30">
-          <View className="flex-row items-center gap-x-3">
-            <View className="w-10 h-10 rounded-xl bg-red-500/20 items-center justify-center">
-              <Ionicons name="close-circle" size={20} color="#ef4444" />
-            </View>
-            <View className="flex-1">
-              <Text className="text-red-600 dark:text-red-400 font-semibold text-sm">
-                Verification Failed
-              </Text>
-              <Text className="text-red-500 dark:text-red-300 text-xs mt-0.5">
-                Please check the meter number and try again
-              </Text>
-            </View>
-          </View>
-        </View>
-      )}
-    </Animated.View>
-  );
-});
+/** Same flow as the web: company, meter type, verified meter, phone, amount (+ live quote), glass sheet with the token on success. */
+export default function BuyElectricity() {
+  const t = useTokens()
+  const insets = useSafeAreaInsets()
+  const { profile } = useSession()
+  const params = useLocalSearchParams<{ meter?: string; amount?: string }>()
+  const { data: providersData, isLoading: loadingProviders } = useListElectricityServices()
+  const { data: configData } = useGetAppConfig()
+  const providers = (providersData?.data || []) as Tables<'electricity'>[]
+  const cfg: any = configData?.data
+  const rate = cfg?.electricity_commission_rate ?? 0.1
+  const unified = !!cfg?.gsub_unified?.electricity
 
-const BuyElectricityScreen = () => {
-  const { colors } = useThemedColors();
-  const [selectedProvider, setSelectedProvider] = useState<string | number | null>(8);
-  const [showConfirmationModal, setShowConfirmationModal] = useState(false);
-  const [verificationStatus, setVerificationStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
-  const [customerInfo, setCustomerInfo] = useState<any>(null);
-  const [lastVerifiedMeter, setLastVerifiedMeter] = useState<string>('');
-  const [lastVerifiedProvider, setLastVerifiedProvider] = useState<string | number | null>(null);
-  const [lastVerifiedType, setLastVerifiedType] = useState<boolean | null>(null);
+  const [provider, setProvider] = useState<Tables<'electricity'> | null>(null)
+  const [meterType, setMeterType] = useState<MeterType>('prepaid')
+  const [meter, setMeter] = useState(params.meter && /^\d{10,13}$/.test(params.meter) ? params.meter : '')
+  const [phone, setPhone] = useState(() => toLocalPhone(profile?.phone || ''))
+  const [amountText, setAmountText] = useState(params.amount && /^\d{3,6}$/.test(params.amount) ? params.amount : '')
+  const [open, setOpen] = useState(false)
+  const [quote, setQuote] = useState<Quote | null>(null)
+  const [quoting, setQuoting] = useState(false)
 
-  const { mutateAsync: verifyMerchant, isPending: isVerifyingMeter } = useVerifyMerchant();
+  const meterValid = /^\d{10,13}$/.test(meter)
+  const { state, retry } = useAccountVerification(provider?.service_id ?? null, meter, meterValid, meterType)
+  const verified = state.phase === 'done' && state.result.ok ? state.result : null
+  const canVend = verified ? verified.canVend !== false : false
 
-  const {
-    user,
-    refetchElectricityServices,
-    loadingElectricityServices,
-    walletBalance,
-    electricityServices,
-    appConfig
-  } = useSession();
-
-  const {
-    control,
-    handleSubmit,
-    setValue,
-    getValues,
-    formState: { errors },
-    trigger,
-    watch,
-  } = useForm<ElectricityFormInputs>({
-    resolver: zodResolver(electricitySchema),
-    defaultValues: {
-      phoneNumber: user?.user_metadata?.phone || '',
-      meterNumber: '',
-      amount: 0,
-      isPrepaid: true,
-    },
-  });
-
-  const watchedAmount = watch('amount');
-  const watchedMeterNumber = watch('meterNumber');
-  const watchedIsPrepaid = watch('isPrepaid');
-
-  // Calculate commission (10% of the amount)
-  const commissionRate = appConfig?.electricity_commission_rate || 0.1;
-  const commissionAmount = watchedAmount * commissionRate;
-  const totalAmount = watchedAmount + commissionAmount;
-
-  // Calculate data bonus (2.5% of total amount)
-  const dataBonus = Math.floor(totalAmount * 0.025);
-  const dataBonusMB = dataBonus > 0 ? `${dataBonus}MB` : null;
-
-  // Check if user can afford
-  const canAfford = useMemo(() => {
-    if (!walletBalance) return false;
-    return walletBalance.balance >= totalAmount;
-  }, [walletBalance, totalAmount]);
-
-  const electricityData = useMemo(() => ({
-    serviceID: selectedProvider!,
-    meterNumber: getValues('meterNumber'),
-    phoneNumber: getValues('phoneNumber'),
-    amount: getValues('amount'),
-    commissionAmount: commissionAmount,
-    totalAmount: totalAmount,
-    isPrepaid: watchedIsPrepaid,
-    customerInfo: customerInfo,
-    dataBonus: dataBonusMB
-  }), [selectedProvider, getValues, commissionAmount, totalAmount, watchedIsPrepaid, customerInfo, dataBonusMB]);
-
-  const handleVerifyMeter = useCallback(async () => {
-    try {
-      if (isVerifyingMeter || verificationStatus === 'loading') {
-        return;
-      }
-
-      if (!selectedProvider || !watchedMeterNumber || watchedMeterNumber.length < 5) {
-        return;
-      }
-
-      if (lastVerifiedMeter === watchedMeterNumber &&
-        lastVerifiedProvider === selectedProvider &&
-        lastVerifiedType === watchedIsPrepaid &&
-        verificationStatus === 'success') {
-        return;
-      }
-
-      const selectedProviderData = electricityServices?.find(p => p.id === selectedProvider);
-
-      if (!selectedProviderData?.service_id) {
-        Toast.show({ type: 'error', text1: 'Invalid provider selected.' });
-        return;
-      }
-
-      setVerificationStatus('loading');
-      setCustomerInfo(null);
-
-      const result = await verifyMerchant({
-        type: watchedIsPrepaid ? 'prepaid' : 'postpaid',
-        billersCode: watchedMeterNumber,
-        serviceID: selectedProviderData.service_id
-      });
-
-      if (result?.data && !result.data.WrongBillersCode) {
-        setVerificationStatus('success');
-        setCustomerInfo(result.data);
-        setLastVerifiedMeter(watchedMeterNumber);
-        setLastVerifiedProvider(selectedProvider);
-        setLastVerifiedType(watchedIsPrepaid);
-        Toast.show({
-          type: 'success',
-          text1: 'Meter verified successfully!',
-          text2: `Customer: ${result.data.Customer_Name}`
-        });
-      } else {
-        setVerificationStatus('error');
-        setCustomerInfo(null);
-        setLastVerifiedMeter('');
-        setLastVerifiedProvider(null);
-        setLastVerifiedType(null);
-      }
-    } catch (error: any) {
-      setVerificationStatus('error');
-      setCustomerInfo(null);
-      setLastVerifiedMeter('');
-      setLastVerifiedProvider(null);
-      setLastVerifiedType(null);
-      Toast.show({
-        type: 'error',
-        text1: 'Verification failed',
-        text2: error?.message || 'Please try again'
-      });
-    }
-  }, [isVerifyingMeter, verificationStatus, selectedProvider, watchedMeterNumber, electricityServices, watchedIsPrepaid, lastVerifiedMeter, lastVerifiedProvider, lastVerifiedType]);
-
-  const handleMeterTypeChange = useCallback((newIsPrepaid: boolean) => {
-    setValue('isPrepaid', newIsPrepaid);
-    if (lastVerifiedType !== newIsPrepaid) {
-      setVerificationStatus('idle');
-      setCustomerInfo(null);
-      setLastVerifiedMeter('');
-      setLastVerifiedProvider(null);
-      setLastVerifiedType(null);
-    }
-  }, [setValue, lastVerifiedType]);
-
-  const handleClearVerification = useCallback(() => {
-    setVerificationStatus('idle');
-    setCustomerInfo(null);
-    setLastVerifiedMeter('');
-    setLastVerifiedProvider(null);
-    setLastVerifiedType(null);
-    setValue('meterNumber', '');
-  }, [setValue]);
-
-  // Auto-verify meter when conditions are met
+  const amount = Number(amountText) || 0
+  const amountOk = amount >= MIN && amount <= MAX
   useEffect(() => {
-    const timer = setTimeout(() => {
-      if (
-        selectedProvider &&
-        watchedMeterNumber &&
-        watchedMeterNumber.length >= 8 &&
-        watchedMeterNumber.length <= 15 &&
-        !isVerifyingMeter &&
-        verificationStatus !== 'loading' &&
-        !(lastVerifiedMeter === watchedMeterNumber &&
-          lastVerifiedProvider === selectedProvider &&
-          lastVerifiedType === watchedIsPrepaid &&
-          verificationStatus === 'success')
-      ) {
-        handleVerifyMeter();
+    setQuote(null)
+    if (!unified || !provider?.service_id || !amountOk) { setQuoting(false); return }
+    let stale = false
+    setQuoting(true)
+    const timer = setTimeout(async () => {
+      const q = await getQuote({ service: 'electricity', service_id: provider.service_id as string, amount })
+      if (stale) return
+      setQuote(q); setQuoting(false)
+    }, 350)
+    return () => { stale = true; clearTimeout(timer) }
+  }, [unified, provider?.service_id, amount, amountOk])
+
+  const charge = unified ? (quote?.charge ?? 0) : Math.ceil(Math.round(amount * rate * 100) / 100)
+  const total = unified ? (quote?.final ?? amount) : amount + charge
+  const quoteReady = !unified || (!!quote && !quoting)
+  const ready = !!provider && !!verified && canVend && phoneState(phone) === 'valid' && amountOk && quoteReady
+  const cbRate = unified ? 0.005 : 0.025
+
+  const spec: PurchaseSpec | null = useMemo(() => {
+    if (!ready || !provider || !verified) return null
+    const p = toLocalPhone(phone)
+    const pname = provider.name ?? 'Electricity'
+    return {
+      channel: 'electricity',
+      title: `${pname} Electricity`,
+      amount: total,
+      cashback: total,
+      allowCashback: true,
+      endpoint: unified ? '/mobile/process-transactions/' : undefined,
+      rows: [
+        { label: 'Provider', value: pname },
+        { label: 'Meter', value: `${meter} (${meterType})` },
+        { label: 'Customer', value: verified.name },
+        { label: 'Units value', value: formatNaira(amount) },
+        ...(charge > 0 ? [{ label: 'Service charge', value: formatNaira(charge) }] : []),
+      ],
+      buildBody: (method) => ({ channel: 'electricity', id: provider.id, service_id: provider.service_id, billers_code: meter, variation_code: meterType, phone: p, amount, payment_method: method, customer_name: verified.name }),
+      renderResult: (row) => {
+        const token = row?.token || row?.meta_data?.token
+        const shown = row?.formatted_token || row?.meta_data?.formatted_token || token
+        if (!token) return meterType === 'prepaid' ? <Text style={{ color: t.muted, fontSize: 12, marginTop: 8 }}>Your token will appear in your receipt shortly.</Text> : null
+        return (
+          <Tap haptic="light" onPress={async () => { await Clipboard.setStringAsync(String(token)); Toast.show({ type: 'success', text1: 'Token copied' }) }}
+            style={{ marginTop: 12, borderRadius: 18, padding: 12, alignItems: 'center', backgroundColor: t.primary + '1a' }}>
+            <Text style={{ color: t.muted, fontSize: 12 }}>Your token (tap to copy)</Text>
+            <Text selectable style={{ color: t.text, fontSize: 19, fontWeight: '700', letterSpacing: 1.5, marginTop: 4, fontVariant: ['tabular-nums'] }}>{shown}</Text>
+          </Tap>
+        )
       }
-    }, 700);
-
-    return () => clearTimeout(timer);
-  }, [
-    selectedProvider,
-    watchedMeterNumber,
-    watchedIsPrepaid,
-    isVerifyingMeter,
-    verificationStatus,
-    lastVerifiedMeter,
-    lastVerifiedProvider,
-    lastVerifiedType,
-    handleVerifyMeter
-  ]);
-
-  const onSubmit = useCallback((data: ElectricityFormInputs) => {
-    if (!selectedProvider) {
-      Toast.show({ type: 'error', text1: 'Please select a provider.' });
-      return;
     }
+  }, [ready, provider, verified, phone, total, amount, charge, meter, meterType, unified, t])
 
-    if (!data.amount || data.amount < 1000) {
-      Toast.show({ type: 'error', text1: 'Minimum amount is ₦1,000.' });
-      return;
-    }
-
-    if (verificationStatus !== 'success') {
-      Toast.show({ type: 'error', text1: 'Please verify the meter number first.' });
-      return;
-    }
-
-    setShowConfirmationModal(true);
-  }, [selectedProvider, verificationStatus]);
-
-  const handleSelectContact = useCallback((phoneNumber: string) => {
-    setValue('phoneNumber', phoneNumber);
-    trigger('phoneNumber');
-  }, [setValue, trigger]);
-
-  const handleQuickAmount = useCallback((amount: number) => {
-    setValue('amount', amount);
-    trigger('amount');
-  }, [setValue, trigger]);
+  const hint = amount > 0 && !amountOk
+    ? { text: `Enter ${formatNaira(MIN)} to ${formatNaira(MAX)}`, color: '#ef4444' }
+    : amount > 0 ? (charge > 0 ? { text: `+ ${formatNaira(charge)} service charge = ${formatNaira(total)}`, color: t.muted } : quoting ? { text: 'Checking the price…', color: t.muted } : { text: `You pay ${formatNaira(total)}`, color: t.muted })
+    : { text: `Minimum ${formatNaira(MIN)}`, color: t.muted }
 
   return (
-    <SafeAreaView edges={['bottom']} className="flex-1 bg-background h-full">
-      <StackHeader title={'Electricity'} />
+    <>
+      <CollapsingScroll title="Electricity" automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 20, paddingBottom: 130, gap: 20 }}>
 
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        className="flex-1"
-        contentContainerStyle={{ paddingBottom: 32 }}
-        refreshControl={
-          <RefreshControl
-            refreshing={loadingElectricityServices!}
-            onRefresh={refetchElectricityServices}
-            colors={[colors.primary]}
-          />
-        }
-      >
-        {/* Hero Header */}
-        <Animated.View
-          entering={FadeInDown.duration(500).delay(100)}
-          className="mx-4 mt-4 mb-5"
-        >
-          <LinearGradient
-            colors={['#f59e0b', '#ef4444', '#ec4899']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={{ borderRadius: 24, padding: 24, position: 'relative', overflow: 'hidden' }}
-          >
-            {/* Decorative circles */}
-            <View className="absolute -top-8 -right-8 w-32 h-32 bg-white/10 rounded-full" />
-            <View className="absolute -bottom-6 -left-6 w-24 h-24 bg-white/10 rounded-full" />
-            <Ionicons
-              name="sparkles"
-              size={24}
-              color="rgba(255,255,255,0.3)"
-              style={{ position: 'absolute', top: 16, right: 16 }}
-            />
+        <ProviderPicker providers={providers} value={provider} onChange={setProvider} loading={loadingProviders} />
 
-            <View className="relative z-10">
-              <View className="flex-row items-center gap-x-3 mb-1">
-                <View className="w-12 h-12 rounded-xl bg-white/20 items-center justify-center">
-                  <Ionicons name="flash" size={24} color="white" />
-                </View>
-                <View>
-                  <Text className="text-2xl font-bold text-white">Electricity</Text>
-                  <Text className="text-sm text-white/80">Pay your bills instantly</Text>
-                </View>
-              </View>
-            </View>
-          </LinearGradient>
-        </Animated.View>
-
-        {/* Quick Stats Grid */}
-        <View className="flex-row gap-x-3 mx-4 mb-5">
-          {/* Wallet Balance */}
-          <Animated.View
-            entering={FadeInLeft.duration(400).delay(200)}
-            className="flex-1 p-4 rounded-2xl bg-card border border-border/50"
-          >
-            <View className="flex-row items-center gap-x-3">
-              <View className="w-10 h-10 rounded-xl bg-primary/10 items-center justify-center">
-                <Ionicons name="wallet" size={20} color={colors.primary} />
-              </View>
-              <View className="flex-1">
-                <Text className="text-xs text-muted-foreground">Balance</Text>
-                <Text className="text-lg font-bold text-foreground" numberOfLines={1}>
-                  {formatNigerianNaira(walletBalance?.balance || 0)}
-                </Text>
-              </View>
-            </View>
-          </Animated.View>
-
-          {/* Data Bonus */}
-          <Animated.View
-            entering={FadeInRight.duration(400).delay(250)}
-            className="flex-1 p-4 rounded-2xl bg-card border border-border/50"
-          >
-            <View className="flex-row items-center gap-x-3">
-              <View className="w-10 h-10 rounded-xl bg-emerald-500/10 items-center justify-center">
-                <Ionicons name="gift" size={20} color="#10b981" />
-              </View>
-              <View className="flex-1">
-                <Text className="text-xs text-muted-foreground">Data Bonus</Text>
-                <Text className="text-lg font-bold text-foreground">
-                  {walletBalance?.data_bonus || '0MB'}
-                </Text>
-              </View>
-            </View>
-          </Animated.View>
+        <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', backgroundColor: t.fill, borderRadius: 999, padding: 4 }}>
+          {(['prepaid', 'postpaid'] as MeterType[]).map((m) => (
+            <Tap key={m} haptic="selection" wrapStyle={{ flex: 1 }} scaleTo={0.98} onPress={() => setMeterType(m)}
+              style={{ paddingVertical: 10, borderRadius: 999, alignItems: 'center', backgroundColor: meterType === m ? t.strong : 'transparent', boxShadow: meterType === m && !t.dark ? '0 1px 3px rgba(15,23,42,0.12)' : undefined }}>
+              <Text style={{ color: meterType === m ? t.text : t.muted, fontSize: 14, fontWeight: '600', textTransform: 'capitalize' }}>{m}</Text>
+            </Tap>
+          ))}
         </View>
 
-        {/* Provider Selection */}
-        <Animated.View
-          entering={FadeInDown.duration(400).delay(300)}
-          className="mx-4 mb-4"
-        >
-          <View className="bg-card rounded-2xl p-5 border border-border/50">
-            <View className="flex-row items-center gap-x-2 mb-4">
-              <Ionicons name="flash" size={18} color="#f59e0b" />
-              <Text className="text-base font-bold text-foreground">Select Provider</Text>
-            </View>
-            <ProviderSelector
-              selectedProvider={selectedProvider}
-              onSelect={setSelectedProvider}
-            />
-          </View>
-        </Animated.View>
+        <View style={{ gap: 10 }}>
+          <NumberField label="Meter number" icon="flash-outline" value={meter} onChange={setMeter} placeholder="Enter meter number" />
+          <VerifiedCard state={state} onRetry={retry} extra={verified && verified.canVend === false ? <Text style={{ color: '#ef4444', fontSize: 12 }}>This meter can't be vended right now.</Text> : null} />
+        </View>
 
-        {/* Meter Details Section - Shows when provider is selected */}
-        {selectedProvider && (
-          <Animated.View
-            entering={FadeInDown.duration(400)}
-            exiting={FadeOut.duration(200)}
-            layout={LinearTransition}
-            className="mx-4 mb-4"
-          >
-            <View className="bg-card rounded-2xl p-5 border border-border/50 space-y-5">
-              <View className="flex-row items-center gap-x-2">
-                <Ionicons name="keypad" size={18} color={colors.primary} />
-                <Text className="text-base font-bold text-foreground">Meter Details</Text>
-              </View>
+        <PhoneField value={phone} onChange={setPhone} network={null} />
 
-              {/* Meter Type Toggle */}
-              <View className='my-2'>
-                <Text className="text-sm font-semibold text-muted-foreground mb-2">
-                  Meter Type
-                </Text>
-                <MeterTypeToggle
-                  isPrepaid={watchedIsPrepaid}
-                  onToggle={handleMeterTypeChange}
-                />
-              </View>
+        <AmountCard amountText={amountText} setAmountText={setAmountText} quick={QUICK} hint={hint} />
+      </CollapsingScroll>
 
-              {/* Meter Number Input */}
-              <View className='my-2'>
-                <Text className="text-sm font-semibold text-muted-foreground mb-2">
-                  Meter Number
-                </Text>
-                <Controller
-                  control={control}
-                  name="meterNumber"
-                  render={({ field: { onChange, value } }) => (
-                    <View className="relative">
-                      <View className="absolute left-4 top-[50%] -translate-y-1/2 z-10">
-                        <Ionicons name="keypad" size={18} color={colors.mutedForeground} />
-                      </View>
-                      <TextInput
-                        placeholder="Enter meter number"
-                        value={value}
-                        placeholderTextColor={colors.mutedForeground}
-                        onChangeText={(text) => {
-                          onChange(text);
-                          if (text !== lastVerifiedMeter) {
-                            setVerificationStatus('idle');
-                            setCustomerInfo(null);
-                          }
-                        }}
-                        className={`bg-secondary/50 border rounded-xl pl-12 pr-12 py-4 text-base text-foreground font-mono ${verificationStatus === 'success'
-                          ? 'border-emerald-500/50 bg-emerald-500/5'
-                          : verificationStatus === 'error'
-                            ? 'border-red-500/50'
-                            : 'border-border/50'
-                          }`}
-                        keyboardType="numeric"
-                        maxLength={15}
-                      />
-                      {isVerifyingMeter && (
-                        <View className="absolute right-4 top-1/2 -translate-y-1/2">
-                          <Ionicons name="sync" size={18} color={colors.primary} />
-                        </View>
-                      )}
-                    </View>
-                  )}
-                />
-                {errors.meterNumber && (
-                  <Text className="text-destructive text-xs mt-1">
-                    {errors.meterNumber.message}
-                  </Text>
-                )}
-              </View>
-
-              {/* Verification Status Card */}
-              <MeterVerificationCard
-                verificationStatus={verificationStatus}
-                customerInfo={customerInfo}
-                isVerifying={isVerifyingMeter}
-                onClear={handleClearVerification}
-              />
-
-              {/* Phone Number Input */}
-              <View>
-                <Text className="text-sm font-semibold text-muted-foreground mb-2">
-                  Phone Number (for token notification)
-                </Text>
-                <Controller
-                  control={control}
-                  name="phoneNumber"
-                  render={({ field: { onChange, value } }) => (
-                    <PhoneNumberInput
-                      className="border-0 bg-secondary/50 rounded-xl text-base font-medium"
-                      value={value}
-                      onChange={onChange}
-                      error={errors.phoneNumber?.message}
-                      onSelectContact={handleSelectContact}
-                    />
-                  )}
-                />
-              </View>
-            </View>
-          </Animated.View>
-        )}
-
-        {/* Amount Section - Shows when meter is verified */}
-        {selectedProvider && verificationStatus === 'success' && (
-          <Animated.View
-            entering={FadeInDown.duration(400)}
-            exiting={FadeOut.duration(200)}
-            layout={Layout}
-            className="mx-4 mb-4"
-          >
-            <View className="bg-card rounded-2xl p-5 border border-border/50 space-y-4">
-              <View className="flex-row items-center gap-x-2">
-                <Ionicons name="wallet" size={18} color={colors.primary} />
-                <Text className="text-base font-bold text-foreground">Amount</Text>
-              </View>
-
-              {/* Quick Amounts */}
-              <View className="flex-row flex-wrap gap-2">
-                {quickAmounts.map((amt) => (
-                  <TouchableOpacity
-                    key={amt}
-                    onPress={() => handleQuickAmount(amt)}
-                    activeOpacity={0.7}
-                    className={`px-4 py-2.5 rounded-full border ${watchedAmount === amt
-                      ? 'bg-primary border-primary'
-                      : 'bg-secondary/50 border-border/50'
-                      }`}
-                  >
-                    <Text className={`font-semibold text-sm ${watchedAmount === amt ? 'text-white' : 'text-foreground'
-                      }`}>
-                      {formatNigerianNaira(amt)}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-
-              {/* Custom Amount Input */}
-              <View>
-                <Text className="text-sm font-semibold text-muted-foreground mb-2">
-                  Custom Amount
-                </Text>
-                <Controller
-                  control={control}
-                  name="amount"
-                  render={({ field: { onChange, value } }) => (
-                    <View className="relative">
-                      <View className="absolute left-4 top-1/2 -translate-y-1/2 z-10">
-                        <Text className="text-xl font-bold text-muted-foreground">₦</Text>
-                      </View>
-                      <TextInput
-                        placeholder="0"
-                        keyboardType="numeric"
-                        value={value ? value.toString() : ''}
-                        placeholderTextColor={colors.mutedForeground}
-                        onChangeText={(text) => {
-                          const numericValue = parseFloat(text) || 0;
-                          onChange(numericValue);
-                        }}
-                        className="bg-secondary/50 border border-border/50 rounded-xl pl-12 pr-4 py-4 text-2xl font-bold text-foreground text-center"
-                      />
-                    </View>
-                  )}
-                />
-                {errors.amount && (
-                  <Text className="text-destructive text-xs mt-1">
-                    {errors.amount.message}
-                  </Text>
-                )}
-              </View>
-
-              {/* Insufficient Balance Warning */}
-              {user && watchedAmount >= 1000 && !canAfford && (
-                <Animated.View
-                  entering={FadeIn.duration(200)}
-                  className="p-3 bg-red-500/10 rounded-xl flex-row items-center gap-x-2"
-                >
-                  <Ionicons name="alert-circle" size={16} color="#ef4444" />
-                  <Text className="text-red-500 text-xs font-medium flex-1">
-                    Insufficient balance. You need {formatNigerianNaira(totalAmount - (walletBalance?.balance || 0))} more.
-                  </Text>
-                </Animated.View>
-              )}
-            </View>
-          </Animated.View>
-        )}
-
-        {/* Transaction Summary */}
-        {selectedProvider && verificationStatus === 'success' && watchedAmount >= 1000 && (
-          <Animated.View
-            entering={FadeInDown.duration(400)}
-            layout={Layout}
-            className="mx-4 mb-4"
-          >
-            <LinearGradient
-              colors={['rgba(245, 158, 11, 0.05)', 'rgba(249, 115, 22, 0.05)']}
-              style={{ borderRadius: 16, padding: 20, borderWidth: 1, borderColor: 'rgba(245, 158, 11, 0.2)' }}
-            >
-              <Text className="text-sm font-bold text-foreground mb-3">
-                Transaction Summary
-              </Text>
-              <View className="space-y-2">
-                <View className="flex-row justify-between items-center">
-                  <Text className="text-muted-foreground text-sm">Electricity Amount</Text>
-                  <Text className="text-foreground font-semibold">
-                    {formatNigerianNaira(watchedAmount)}
-                  </Text>
-                </View>
-                <View className="flex-row justify-between items-center">
-                  <Text className="text-muted-foreground text-sm">
-                    Service Charge ({(commissionRate * 100).toFixed(0)}%)
-                  </Text>
-                  <Text className="text-foreground font-semibold">
-                    {formatNigerianNaira(commissionAmount)}
-                  </Text>
-                </View>
-                {dataBonusMB && (
-                  <View className="flex-row justify-between items-center">
-                    <Text className="text-muted-foreground text-sm">Data Bonus</Text>
-                    <Text className="text-emerald-500 font-semibold">+{dataBonusMB}</Text>
-                  </View>
-                )}
-                <View className="h-px bg-border/50 my-2" />
-                <View className="flex-row justify-between items-center">
-                  <Text className="text-foreground font-bold">Total</Text>
-                  <Text className="text-lg font-bold text-primary">
-                    {formatNigerianNaira(totalAmount)}
-                  </Text>
-                </View>
-              </View>
-            </LinearGradient>
-          </Animated.View>
-        )}
-
-        {/* Submit Button */}
-        <Animated.View
-          entering={FadeInDown.duration(400).delay(400)}
-          className="mx-4 mt-2"
-        >
-          <TouchableOpacity
-            onPress={handleSubmit(onSubmit)}
-            activeOpacity={0.8}
-            disabled={
-              verificationStatus !== 'success' ||
-              !watchedAmount ||
-              watchedAmount < 1000
-            }
-            className={`rounded-2xl overflow-hidden ${verificationStatus !== 'success' || !watchedAmount || watchedAmount < 1000
-              ? 'opacity-50'
-              : ''
-              }`}
-          >
-            <LinearGradient
-              colors={['#f59e0b', '#ef4444', '#ec4899']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 0 }}
-              style={{ paddingVertical: 20, alignItems: 'center', justifyContent: 'center' }}
-            >
-              <View className="flex-row items-center gap-x-3">
-                <Ionicons name="flash" size={22} color="white" />
-                <Text className="text-white font-bold text-lg">
-                  {isVerifyingMeter ? 'Verifying...' : 'Buy Electricity'}
-                </Text>
-                <Ionicons name="arrow-forward" size={20} color="white" />
-              </View>
-            </LinearGradient>
-          </TouchableOpacity>
-        </Animated.View>
-
-        <ElectricityConfirmationModal
-          isVisible={showConfirmationModal}
-          onClose={() => setShowConfirmationModal(false)}
-          electricityData={electricityData}
-        />
-      </ScrollView>
-    </SafeAreaView>
-  );
-};
-
-export default React.memo(BuyElectricityScreen);
+      <StickyFooter>
+        <Button label={ready ? `Continue · ${formatNaira(total)}` : !provider ? 'Select a company' : !verified ? 'Verify your meter' : 'Continue'} disabled={!ready} onPress={() => { Haptics.selectionAsync(); setOpen(true) }} />
+      </StickyFooter>
+      <PurchaseSheet open={open} onClose={() => setOpen(false)} spec={spec} />
+    </>
+  )
+}

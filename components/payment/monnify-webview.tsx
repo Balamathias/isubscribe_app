@@ -5,13 +5,13 @@ import {
   Text,
   TouchableOpacity,
   ActivityIndicator,
-  SafeAreaView,
   StatusBar,
   Platform,
 } from 'react-native';
 import { WebView, WebViewNavigation, WebViewMessageEvent } from 'react-native-webview';
 import { Ionicons } from '@expo/vector-icons';
 import { useThemedColors } from '@/hooks/useThemedColors';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export type MonnifyPaymentStatus = 'success' | 'failed' | 'cancelled' | 'pending';
 
@@ -27,6 +27,9 @@ interface MonnifyWebViewProps {
  * Full-screen WebView modal for Monnify checkout
  * Detects payment completion via URL changes
  */
+// react-native-webview's class typings resolve to `props: never` under the React 19 types, so type the element loosely.
+const WebViewElement = WebView as unknown as React.ComponentType<any>
+
 const MonnifyWebView: React.FC<MonnifyWebViewProps> = ({
   isVisible,
   checkoutUrl,
@@ -34,7 +37,9 @@ const MonnifyWebView: React.FC<MonnifyWebViewProps> = ({
   onPaymentComplete,
   onClose,
 }) => {
-  const { colors } = useThemedColors();
+  const { colors, theme } = useThemedColors();
+  const dark = theme === 'dark';
+  const insets = useSafeAreaInsets();
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const webViewRef = useRef<WebView>(null);
@@ -210,10 +215,13 @@ const MonnifyWebView: React.FC<MonnifyWebViewProps> = ({
       visible={isVisible}
       animationType="slide"
       presentationStyle="fullScreen"
+      statusBarTranslucent
+      navigationBarTranslucent
       onRequestClose={handleClose}
     >
-      <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
-        <StatusBar barStyle="dark-content" />
+      {/* RN's SafeAreaView does nothing on Android, and the modal draws edge to edge there: pad by the real insets (measured outside the modal). */}
+      <View style={{ flex: 1, backgroundColor: colors.background, paddingTop: insets.top, paddingBottom: insets.bottom }}>
+        <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} />
 
         {/* Header */}
         <View
@@ -309,8 +317,6 @@ const MonnifyWebView: React.FC<MonnifyWebViewProps> = ({
                     paddingHorizontal: 24,
                     paddingVertical: 12,
                     borderRadius: 12,
-                    borderWidth: 1,
-                    borderColor: colors.border,
                   }}
                 >
                   <Text style={{ color: colors.foreground, fontWeight: '500' }}>
@@ -334,7 +340,7 @@ const MonnifyWebView: React.FC<MonnifyWebViewProps> = ({
             </View>
           ) : (
             <>
-              <WebView
+              <WebViewElement
                 ref={webViewRef}
                 source={{ uri: checkoutUrl }}
                 onNavigationStateChange={handleNavigationStateChange}
@@ -354,7 +360,7 @@ const MonnifyWebView: React.FC<MonnifyWebViewProps> = ({
                 // Allow all URLs to load within the WebView
                 originWhitelist={['*']}
                 // Handle SSL errors gracefully in production
-                onShouldStartLoadWithRequest={(request) => {
+                onShouldStartLoadWithRequest={(request: any) => {
                   // Allow all requests - Monnify handles redirects internally
                   return true;
                 }}
@@ -411,7 +417,7 @@ const MonnifyWebView: React.FC<MonnifyWebViewProps> = ({
             Secured by Monnify
           </Text>
         </View>
-      </SafeAreaView>
+      </View>
     </Modal>
   );
 };

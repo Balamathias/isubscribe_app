@@ -1,7 +1,8 @@
 import React, { useEffect, useRef } from 'react';
-import { View, Text, TouchableOpacity, useColorScheme, Animated } from 'react-native';
+import { View, Text, TouchableOpacity, Animated } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS } from '@/constants/colors';
+import { useColorScheme } from '@/hooks/useColorScheme'
 
 interface FundingMethodSelectorProps {
   onSelectCheckout: () => void;
@@ -187,8 +188,6 @@ const FundingMethodSelector: React.FC<FundingMethodSelectorProps> = ({
             borderRadius: 16,
             padding: 20,
             backgroundColor: isDark ? 'rgba(255,255,255,0.04)' : '#fff',
-            borderWidth: 1,
-            borderColor: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)',
           }}
         >
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>

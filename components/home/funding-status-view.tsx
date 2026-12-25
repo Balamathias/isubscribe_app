@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
+import { LinearGradient } from '@/components/ui/solid-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useThemedColors } from '@/hooks/useThemedColors';
 import { formatNigerianNaira } from '@/utils/format-naira';
@@ -113,7 +113,7 @@ const FundingStatusView: React.FC<FundingStatusViewProps> = ({
             <TouchableOpacity
               onPress={onDone}
               activeOpacity={0.7}
-              className="py-4 rounded-2xl border border-border flex-row items-center justify-center"
+              className="py-4 rounded-2xl   flex-row items-center justify-center"
             >
               <Ionicons name="arrow-back" size={20} color={colors.foreground} />
               <Text className="text-foreground font-semibold text-base ml-2">

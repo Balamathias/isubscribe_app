@@ -2,9 +2,9 @@ import { Text, TouchableOpacity, View } from 'react-native'
 import Header from '@/components/transactions/header'
 import { Ionicons } from '@expo/vector-icons'
 import { useRouter } from 'expo-router'
-import { useColorScheme } from 'react-native'
+import { useColorScheme } from '@/hooks/useColorScheme'
 import { COLORS } from '@/constants/colors'
-import { LinearGradient } from 'expo-linear-gradient'
+import { LinearGradient } from '@/components/ui/solid-gradient'
 import { useNotification } from '@/contexts/notification-context'
 
 const ComingSoon = () => {

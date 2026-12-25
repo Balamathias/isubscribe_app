@@ -1,42 +1,28 @@
 import { useSession } from '@/components/session-context';
-import Header from '@/components/transactions/header';
-import { COLORS } from '@/constants/colors';
-import { useThemedColors } from '@/hooks/useThemedColors';
+import { Button } from '@/components/ui/button';
+import { CollapsingScroll } from '@/components/ui/collapsing-scroll';
+import { Field } from '@/components/ui/field';
+import { ContactChangeSheet } from '@/components/profile/contact-change-sheet';
+import type { ContactKind } from '@/services/contact';
+import { StickyFooter } from '@/components/purchase/sticky-footer';
+import { Tap } from '@/components/ui/tap';
+import { useTokens } from '@/hooks/useTokens';
 import { useUpdateProfile } from '@/services/api-hooks';
 import { Tables } from '@/types/database';
 import { Ionicons } from '@expo/vector-icons';
 import { useQueryClient } from '@tanstack/react-query';
-import { LinearGradient } from 'expo-linear-gradient';
 import React, { useEffect, useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  Image,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  useColorScheme,
-  View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Image, Text, View } from 'react-native';
 import Toast from 'react-native-toast-message';
 
 interface ProfileFormData {
   full_name: string;
-  phone: string;
-  email: string;
   state: string;
   username: string;
 }
 
 const ProfileUpdateScreen = () => {
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === 'dark';
-  const colors = COLORS[isDark ? 'dark' : 'light'];
-  const { theme } = useThemedColors()
+  const t = useTokens();
 
   const { profile, user } = useSession();
   const updateProfileMutation = useUpdateProfile();
@@ -44,8 +30,6 @@ const ProfileUpdateScreen = () => {
 
   const [formData, setFormData] = useState<ProfileFormData>({
     full_name: '',
-    phone: '',
-    email: '',
     state: '',
     username: '',
   });
@@ -58,8 +42,6 @@ const ProfileUpdateScreen = () => {
     if (profile || user) {
       const initialData = {
         full_name: profile?.full_name || user?.user_metadata?.full_name || '',
-        phone: profile?.phone || user?.phone || '',
-        email: profile?.email || user?.email || '',
         state: profile?.state || '',
         username: profile?.username || '',
       };
@@ -72,8 +54,6 @@ const ProfileUpdateScreen = () => {
     if (profile) {
       const hasFormChanges =
         formData.full_name !== (profile.full_name || '') ||
-        formData.phone !== (profile.phone || '') ||
-        formData.email !== (profile.email || '') ||
         formData.state !== (profile.state || '') ||
         formData.username !== (profile.username || '');
 
@@ -95,14 +75,6 @@ const ProfileUpdateScreen = () => {
       newErrors.full_name = 'Full name is required';
     }
 
-    if (formData.email && !/\S+@\S+\.\S+/.test(formData.email)) {
-      newErrors.email = 'Please enter a valid email address';
-    }
-
-    if (formData.phone && !/^\+?[\d\s-()]{10,}$/.test(formData.phone)) {
-      newErrors.phone = 'Please enter a valid phone number';
-    }
-
     if (formData.username && formData.username.length < 3) {
       newErrors.username = 'Username must be at least 3 characters';
     }
@@ -120,8 +92,7 @@ const ProfileUpdateScreen = () => {
       const updateData: Partial<Tables<'profile'>> = {};
 
       if (formData.full_name.trim()) updateData.full_name = formData.full_name.trim();
-      if (formData.phone.trim()) updateData.phone = formData.phone.trim();
-      if (formData.email.trim()) updateData.email = formData.email.trim();
+      // email and phone are NOT sent: they change only through the verified code flow (ContactChangeSheet).
       if (formData.state.trim()) updateData.state = formData.state.trim();
       if (formData.username.trim()) updateData.username = formData.username.trim();
 
@@ -153,24 +124,12 @@ const ProfileUpdateScreen = () => {
   };
 
   const handleReset = () => {
-    Alert.alert('Reset Changes', 'Are you sure you want to discard all changes?', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Reset',
-        style: 'destructive',
-        onPress: () => {
-          const resetData = {
-            full_name: profile?.full_name || user?.user_metadata?.full_name || '',
-            phone: profile?.phone || user?.phone || '',
-            email: profile?.email || user?.email || '',
-            state: profile?.state || '',
-            username: profile?.username || '',
-          };
-          setFormData(resetData);
-          setErrors({});
-        },
-      },
-    ]);
+    setFormData({
+      full_name: profile?.full_name || user?.user_metadata?.full_name || '',
+      state: profile?.state || '',
+      username: profile?.username || '',
+    });
+    setErrors({});
   };
 
   const getInitials = () => {
@@ -185,241 +144,73 @@ const ProfileUpdateScreen = () => {
   const avatarUrl = user?.user_metadata?.picture || profile?.avatar;
   const initials = getInitials();
 
-  const renderFormField = (
-    field: keyof ProfileFormData,
-    label: string,
-    placeholder: string,
-    icon: keyof typeof Ionicons.glyphMap,
-    keyboardType: 'default' | 'email-address' | 'phone-pad' = 'default'
-  ) => (
-    <View className="mb-4">
-      <Text
-        className="font-semibold text-sm mb-2"
-        style={{ color: isDark ? '#fff' : '#111' }}
-      >
-        {label}
-      </Text>
-      <View
-        className="rounded-xl overflow-hidden"
-        style={{
-          backgroundColor: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.03)',
-          borderWidth: 1,
-          borderColor: errors[field]
-            ? '#ef4444'
-            : isDark
-              ? 'rgba(255,255,255,0.08)'
-              : 'rgba(0,0,0,0.06)',
-        }}
-      >
-        <View className="flex-row items-center">
-          <View className="pl-4">
-            <Ionicons
-              name={icon}
-              size={18}
-              color={errors[field] ? '#ef4444' : isDark ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.35)'}
-            />
-          </View>
-          <TextInput
-            value={formData[field]}
-            onChangeText={(value) => handleInputChange(field, value)}
-            placeholder={placeholder}
-            placeholderTextColor={isDark ? 'rgba(255,255,255,0.3)' : 'rgba(0,0,0,0.3)'}
-            keyboardType={keyboardType}
-            autoCapitalize={field === 'email' || field === 'username' ? 'none' : 'words'}
-            className="flex-1 py-3.5 px-3 text-sm"
-            style={{ color: isDark ? '#fff' : '#111' }}
-          />
-        </View>
+  const field = (key: keyof ProfileFormData, label: string, icon: keyof typeof Ionicons.glyphMap, extra: object = {}) => (
+    <Field label={label} icon={icon} value={formData[key]} onChangeText={(v) => handleInputChange(key, v)} error={errors[key]} {...extra} />
+  );
+
+  const saving = updateProfileMutation.isPending;
+  const [contactSheet, setContactSheet] = useState<ContactKind | null>(null);
+  const [sheetKind, setSheetKind] = useState<ContactKind>('email');
+  const openContact = (k: ContactKind) => { setSheetKind(k); setContactSheet(k); };
+  const afterContactChange = () => queryClient.invalidateQueries({ queryKey: ['getUserProfile'] });
+
+  const contactRow = (kind: ContactKind, label: string, icon: keyof typeof Ionicons.glyphMap, value?: string | null) => (
+    <Tap haptic="selection" onPress={() => openContact(kind)} accessibilityRole="button" accessibilityLabel={`${value ? 'Change' : 'Add'} ${label}`}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 60, paddingHorizontal: 16, borderRadius: 18, borderCurve: 'continuous', backgroundColor: t.fill }}>
+      <Ionicons name={icon} size={20} color={t.muted} />
+      <View style={{ flex: 1 }}>
+        <Text style={{ color: t.muted, fontSize: 13, fontWeight: '500' }}>{label}</Text>
+        <Text numberOfLines={1} style={{ color: t.text, fontSize: 16 }}>{value || 'Not set'}</Text>
       </View>
-      {errors[field] && (
-        <View className="flex-row items-center mt-1.5">
-          <Ionicons name="alert-circle" size={12} color="#ef4444" />
-          <Text className="text-xs ml-1" style={{ color: '#ef4444' }}>
-            {errors[field]}
-          </Text>
-        </View>
-      )}
-    </View>
+      <Text style={{ color: t.primary, fontSize: 15, fontWeight: '600' }}>{value ? 'Change' : 'Add'}</Text>
+    </Tap>
   );
 
   return (
-    <SafeAreaView className={`flex-1 bg-background ${theme}`} edges={['bottom']}>
-      <Header title="Edit Profile" />
-
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} className="flex-1">
-        <ScrollView
-          className="flex-1 px-5"
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingBottom: 40 }}
-        >
-          {/* Profile Picture Section */}
-          <View className="items-center py-6">
-            <View className="relative">
-              <View
-                className="w-24 h-24 rounded-full overflow-hidden"
-                style={{
-                  borderWidth: 3,
-                  borderColor: colors.primary + '30',
-                }}
-              >
-                {avatarUrl ? (
-                  <Image
-                    source={{ uri: avatarUrl }}
-                    className="w-full h-full"
-                    style={{ backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.03)' }}
-                  />
-                ) : (
-                  <View
-                    className="w-full h-full items-center justify-center"
-                    style={{ backgroundColor: colors.primary + '15' }}
-                  >
-                    {initials ? (
-                      <Text className="text-2xl font-bold" style={{ color: colors.primary }}>
-                        {initials}
-                      </Text>
-                    ) : (
-                      <Ionicons name="person" size={36} color={colors.primary} />
-                    )}
-                  </View>
-                )}
-              </View>
-
-              <TouchableOpacity
-                activeOpacity={0.9}
-                className="absolute bottom-0 right-0 w-8 h-8 rounded-full items-center justify-center"
-                style={{
-                  backgroundColor: colors.primary,
-                  borderWidth: 2,
-                  borderColor: isDark ? '#1a1a1a' : '#fff',
-                }}
-              >
-                <Ionicons name="camera" size={14} color="#fff" />
-              </TouchableOpacity>
-            </View>
-
-            <Text
-              className="text-xs mt-3"
-              style={{ color: isDark ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.35)' }}
-            >
-              Tap to change photo
-            </Text>
-          </View>
-
-          {/* Form Fields */}
-          <View
-            className="rounded-2xl p-4 mb-4"
-            style={{
-              backgroundColor: isDark ? 'rgba(255,255,255,0.02)' : '#fff',
-              borderWidth: 1,
-              borderColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
-            }}
-          >
-            <View className="flex-row items-center mb-4">
-              <View
-                className="w-8 h-8 rounded-lg items-center justify-center mr-2.5 bg-primary/20"
-              >
-                <Ionicons name="person-circle-outline" size={18} color={colors.primary} />
-              </View>
-              <Text className="font-semibold text-sm" style={{ color: isDark ? '#fff' : '#111' }}>
-                Personal Information
-              </Text>
-            </View>
-
-            {renderFormField('full_name', 'Full Name', 'Enter your full name', 'person-outline')}
-            {renderFormField('username', 'Username', 'Choose a username', 'at')}
-          </View>
-
-          <View
-            className="rounded-2xl p-4 mb-4"
-            style={{
-              backgroundColor: isDark ? 'rgba(255,255,255,0.02)' : '#fff',
-              borderWidth: 1,
-              borderColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
-            }}
-          >
-            <View className="flex-row items-center mb-4">
-              <View
-                className="w-8 h-8 rounded-lg items-center justify-center mr-2.5"
-                style={{ backgroundColor: '#3b82f6' + '15' }}
-              >
-                <Ionicons name="mail-outline" size={18} color="#3b82f6" />
-              </View>
-              <Text className="font-semibold text-sm" style={{ color: isDark ? '#fff' : '#111' }}>
-                Contact Details
-              </Text>
-            </View>
-
-            {renderFormField('email', 'Email Address', 'Enter your email', 'mail-outline', 'email-address')}
-            {renderFormField('phone', 'Phone Number', 'Enter your phone number', 'call-outline', 'phone-pad')}
-            {renderFormField('state', 'State/Region', 'Enter your state', 'location-outline')}
-          </View>
-
-          {/* Action Buttons */}
-          {hasChanges ? (
-            <View className="gap-y-3 mt-2">
-              <TouchableOpacity
-                onPress={handleSave}
-                disabled={updateProfileMutation.isPending}
-                activeOpacity={0.9}
-                className="rounded-2xl overflow-hidden"
-              >
-                <LinearGradient
-                  colors={
-                    updateProfileMutation.isPending
-                      ? [isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)', isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)']
-                      : [colors.primary, '#a855f7']
-                  }
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 0 }}
-                  className="py-4 flex-row items-center justify-center"
-                >
-                  {updateProfileMutation.isPending ? (
-                    <>
-                      <ActivityIndicator size="small" color="#fff" />
-                      <Text className="text-white font-bold text-base ml-2">Updating...</Text>
-                    </>
-                  ) : (
-                    <>
-                      <Ionicons name="checkmark-circle" size={20} color="#fff" />
-                      <Text className="text-white font-bold text-base ml-2">Save Changes</Text>
-                    </>
-                  )}
-                </LinearGradient>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                onPress={handleReset}
-                disabled={updateProfileMutation.isPending}
-                activeOpacity={0.85}
-                className="rounded-2xl py-4 flex-row items-center justify-center"
-                style={{
-                  backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
-                  opacity: updateProfileMutation.isPending ? 0.5 : 1,
-                }}
-              >
-                <Ionicons name="refresh" size={18} color={isDark ? '#fff' : '#111'} />
-                <Text className="font-semibold text-sm ml-2" style={{ color: isDark ? '#fff' : '#111' }}>
-                  Reset Changes
-                </Text>
-              </TouchableOpacity>
-            </View>
+    <>
+      <CollapsingScroll title="Edit profile" keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 160, gap: 22 }}>
+        <View style={{ alignItems: 'center', gap: 10, paddingTop: 4 }}>
+          {avatarUrl ? (
+            <Image source={{ uri: avatarUrl }} style={{ width: 96, height: 96, borderRadius: 48 }} />
           ) : (
-            <View
-              className="rounded-xl p-4 flex-row items-center mt-2"
-              style={{ backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.02)' }}
-            >
-              <Ionicons name="information-circle" size={18} color={isDark ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.35)'} />
-              <Text
-                className="text-xs flex-1 ml-2"
-                style={{ color: isDark ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.45)' }}
-              >
-                Make changes to see update options
-              </Text>
+            <View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: t.primary + '1f', alignItems: 'center', justifyContent: 'center' }}>
+              <Text style={{ color: t.primary, fontSize: 34, fontWeight: '700' }}>{initials || '?'}</Text>
             </View>
           )}
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+          <View style={{ alignItems: 'center' }}>
+            <Text style={{ color: t.text, fontSize: 20, fontWeight: '700' }}>{formData.full_name || 'Your name'}</Text>
+            {!!formData.username && <Text style={{ color: t.muted, fontSize: 15 }}>@{formData.username}</Text>}
+          </View>
+        </View>
+
+        <View style={{ gap: 14 }}>
+          {field('full_name', 'Full name', 'person-outline', { autoCapitalize: 'words', textContentType: 'name', autoComplete: 'name' })}
+          {field('username', 'Username', 'at', { autoCapitalize: 'none', autoCorrect: false })}
+        </View>
+        <View style={{ gap: 14 }}>
+          {field('state', 'State', 'location-outline', { autoCapitalize: 'words' })}
+        </View>
+        <View style={{ gap: 10 }}>
+          <Text style={{ color: t.muted, fontSize: 13, fontWeight: '600', letterSpacing: 0.6, textTransform: 'uppercase', paddingHorizontal: 4 }}>Contact</Text>
+          {contactRow('email', 'Email', 'mail-outline', profile?.email || user?.email)}
+          {contactRow('phone', 'Phone number', 'call-outline', profile?.phone)}
+          <Text style={{ color: t.muted, fontSize: 13, paddingHorizontal: 4 }}>Each change needs your transaction PIN and a code sent to the new address or number.</Text>
+        </View>
+      </CollapsingScroll>
+
+      <ContactChangeSheet kind={sheetKind} open={contactSheet !== null} onClose={() => setContactSheet(null)} onChanged={afterContactChange} />
+
+      {hasChanges && (
+        <StickyFooter>
+          <View style={{ gap: 6 }}>
+            <Button label="Save changes" loading={saving} onPress={handleSave} />
+            <Tap haptic="selection" onPress={handleReset} wrapStyle={{ alignSelf: 'center' }} style={{ paddingVertical: 8, paddingHorizontal: 16 }}>
+              <Text style={{ color: t.muted, fontSize: 15, fontWeight: '600' }}>Discard changes</Text>
+            </Tap>
+          </View>
+        </StickyFooter>
+      )}
+    </>
   );
 };
 

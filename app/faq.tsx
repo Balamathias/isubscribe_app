@@ -4,14 +4,7 @@ import { COLORS } from '@/constants/colors';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useCallback, useMemo, useState } from 'react';
-import {
-  FlatList,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  useColorScheme,
-  View
-} from 'react-native';
+import { FlatList, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import Animated, {
   FadeIn,
   Layout,
@@ -22,6 +15,7 @@ import Animated, {
   withTiming
 } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useColorScheme } from '@/hooks/useColorScheme'
 
 interface FAQ {
   id: string;
@@ -160,7 +154,7 @@ const FAQItem = React.memo(({ item, index, isExpanded, onToggle }: {
     >
       <TouchableOpacity
         onPress={handlePress}
-        className="bg-transparent rounded-xl p-4 shadow-none border border-border"
+        className="bg-transparent rounded-xl p-4 shadow-none  "
         activeOpacity={0.7}
       >
         <View className="flex-row items-center justify-between">
@@ -181,7 +175,7 @@ const FAQItem = React.memo(({ item, index, isExpanded, onToggle }: {
         {isExpanded && (
           <Animated.View
             style={contentStyle}
-            className="mt-3 pt-3 border-t border-border"
+            className="mt-3 pt-3  "
           >
             <Text className="text-muted-foreground text-sm leading-6">
               {item.answer}
@@ -336,7 +330,7 @@ const FAQScreen = () => {
   const categoryKeyExtractor = useCallback((item: typeof categories[0]) => item.id, []);
 
   return (
-    <SafeAreaView className={`flex-1 bg-background ${theme}`} edges={['bottom']}>
+    <SafeAreaView className="flex-1 bg-background" edges={['bottom']}>
       <StarryBackground intensity='high'>
         <Header title={'Frequently Asked Questions'} />
 
@@ -360,7 +354,7 @@ const FAQScreen = () => {
             )}
           </Animated.View>
 
-          <Animated.View entering={FadeIn.delay(300)} className="mb-4">
+          <Animated.View entering={FadeIn.delay(300)} style={{ marginBottom: 16 }}>
             <FlatList
               data={categories}
               renderItem={renderCategoryItem}
@@ -373,7 +367,7 @@ const FAQScreen = () => {
             />
           </Animated.View>
 
-          <Animated.View entering={FadeIn.delay(400)} className="mb-4">
+          <Animated.View entering={FadeIn.delay(400)} style={{ marginBottom: 16 }}>
             <Text className="text-muted-foreground text-sm">
               {filteredFAQs.length} {filteredFAQs.length === 1 ? 'question' : 'questions'} found
             </Text>

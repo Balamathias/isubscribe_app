@@ -99,7 +99,7 @@ const RatingCard = ({ item, index }: { item: Tables<'ratings'> & { profile: Tabl
           </View>
         )}
 
-        <View className="flex-row items-center justify-between mt-3 border-t border-input" />
+        <View className="flex-row items-center justify-between mt-3  " />
       </View>
     </Animated.View>
   );
@@ -209,7 +209,7 @@ const RatingsDisplayModal: React.FC<RatingsDisplayModalProps> = ({
             renderItem={({ item, index }) => (
               <RatingCard item={item} index={index} />
             )}
-            ListHeaderComponent={ratings.length > 0 ? renderHeader : null}
+            ListHeaderComponent={ratings.length > 0 ? renderHeader : undefined}
             ListEmptyComponent={renderEmpty}
             nestedScrollEnabled
             showsVerticalScrollIndicator={true}
@@ -219,7 +219,7 @@ const RatingsDisplayModal: React.FC<RatingsDisplayModalProps> = ({
             refreshControl={
               <RefreshControl
                 refreshing={isPending}
-                onRefresh={refetch}
+                onRefresh={() => { void refetch() }}
                 colors={['#7B2FF2']}
               />
             }

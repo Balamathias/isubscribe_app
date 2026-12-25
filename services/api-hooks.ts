@@ -1,10 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 import {
     createRating,
     deleteAccount,
-    generatePalmpayAccount,
     getAccount,
     getAppConfig,
+    getFundingFee,
+    getActivePromo,
+    getPromoPlans,
+    claimPromo,
+    type FundingChannel,
     getBeneficiaries,
     getLatestTransactions,
     getNotifications,
@@ -47,9 +52,11 @@ import {
 
 export const QUERY_KEYS = {
     getAccount: 'getAccount',
-    generatePalmpayAccount: 'generatePalmpayAccount',
     getUserProfile: 'getUserProfile',
     getWalletBalance: 'getWalletBalance',
+    fundingFee: 'fundingFee',
+    activePromo: 'activePromo',
+    promoPlans: 'promoPlans',
     getLatestTransactions: 'getLatestTransactions',
     getRecentDataPurchases: 'getRecentDataPurchases',
     getTransactions: 'getTransactions',
@@ -100,17 +107,13 @@ export const useGetAccount = (id?: string) => useQuery({
     refetchOnWindowFocus: true,
 })
 
-export const useGeneratePalmpayAccount = () => useMutation({
-    mutationKey: [QUERY_KEYS.generatePalmpayAccount],
-    mutationFn: generatePalmpayAccount,
-})
-
 export const useGetUserProfile = () => useQuery({
     queryKey: [QUERY_KEYS.getUserProfile],
     queryFn: getUserProfile,
 })
 
-export const useGetWalletBalance = () => useQuery({
+export const useGetWalletBalance = (enabled: boolean = true) => useQuery({
+    enabled,
     queryKey: [QUERY_KEYS.getWalletBalance],
     queryFn: getWalletBalance,
     // Wallet balance should be considered fresh for only 5 seconds
@@ -123,7 +126,8 @@ export const useGetWalletBalance = () => useQuery({
     refetchOnReconnect: 'always',
 })
 
-export const useGetLatestTransactions = () => useQuery({
+export const useGetLatestTransactions = (enabled: boolean = true) => useQuery({
+    enabled,
     queryKey: [QUERY_KEYS.getLatestTransactions],
     queryFn: getLatestTransactions,
     // Transactions should be considered fresh for only 5 seconds
@@ -194,7 +198,8 @@ export const useGetNotifications = () => useQuery({
     refetchOnMount: true
 })
 
-export const useGetBeneficiaries = (limit: number = 5) => useQuery({
+export const useGetBeneficiaries = (limit: number = 5, enabled: boolean = true) => useQuery({
+    enabled,
     queryKey: [QUERY_KEYS.getBeneficiaries, limit],
     queryFn: () => getBeneficiaries(limit),
 })
@@ -325,7 +330,13 @@ export const useGuestTransactionStatus = (
  */
 export const useListEducationServices = () => useQuery({
     queryKey: [QUERY_KEYS.listEducationServices],
-    queryFn: listEducationServices,
+    // A failed request used to come back as an empty "success" and was cached for 5 minutes as "no services". Fail instead.
+    queryFn: async () => {
+        const r = await listEducationServices()
+        if (!r?.data) throw new Error(r?.message || 'Could not load education services')
+        return r
+    },
+    retry: 2,
     staleTime: 5 * 60 * 1000, // Consider fresh for 5 minutes
 });
 
@@ -387,3 +398,47 @@ export const useGetRecentTransferRecipients = (limit: number = 5, enabled?: bool
     enabled: enabled !== false,
     staleTime: 60 * 1000, // Consider fresh for 1 minute
 });
+
+/**
+ * The funding fee for a deposit of `amount` on `channel`. `quote` is only set once the amount stops changing and the
+ * quote has loaded; `isError` means "unknown", which the UI must say instead of promising the full amount.
+ */
+export const useFundingFeeQuote = (amount: number, channel: FundingChannel) => {
+    const [debounced, setDebounced] = useState(amount)
+    useEffect(() => {
+        const t = setTimeout(() => setDebounced(amount), 350)
+        return () => clearTimeout(t)
+    }, [amount])
+    const settled = debounced === amount
+    const q = useQuery({
+        queryKey: [QUERY_KEYS.fundingFee, channel, debounced],
+        queryFn: () => getFundingFee(debounced, channel),
+        enabled: debounced > 0,
+        staleTime: 15_000,
+        retry: 1,
+    })
+    return {
+        quote: settled && amount > 0 ? q.data : undefined,
+        isCalculating: amount > 0 && (!settled || q.isLoading),
+        isError: amount > 0 && settled && q.isError,
+    }
+}
+
+
+/** The live and next promo. Refreshed every minute so a promo switches on (and off) without an app restart. */
+export const useActivePromo = () => useQuery({
+    queryKey: [QUERY_KEYS.activePromo],
+    queryFn: getActivePromo,
+    staleTime: 30_000,
+    refetchInterval: 60_000,
+})
+
+export const usePromoPlans = (enabled: boolean) => useQuery({
+    queryKey: [QUERY_KEYS.promoPlans],
+    queryFn: getPromoPlans,
+    enabled,
+    staleTime: 0,
+    gcTime: 0,
+})
+
+export const useClaimPromo = () => useMutation({ mutationFn: claimPromo })

@@ -1,12 +1,14 @@
 import StarryBackground from '@/components/starry-background'
 import Header from '@/components/transactions/header'
 import { COLORS } from '@/constants/colors'
+import { openWhatsApp, whatsappLink } from '@/lib/whatsapp'
 import { Ionicons } from '@expo/vector-icons'
 import { router } from 'expo-router'
 import React from 'react'
-import { Linking, Text, TouchableOpacity, useColorScheme, View } from 'react-native'
+import { Linking, Text, TouchableOpacity, View } from 'react-native'
 import Animated, { FadeIn, SlideInDown } from 'react-native-reanimated'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { useColorScheme } from '@/hooks/useColorScheme'
 
 const HelpScreen = () => {
   const colorScheme = useColorScheme()
@@ -14,7 +16,7 @@ const HelpScreen = () => {
   const colors = COLORS[theme]
 
   const handleWhatsAppPress = () => {
-    Linking.openURL(`whatsapp://send?phone=+2347049597498&text=${encodeURIComponent('My dearest gentle isubscribe,\n\n> Please briefly describe how we may help you...')}`)
+    openWhatsApp(whatsappLink('My dearest gentle isubscribe,\n\n> Please briefly describe how we may help you...'))
   }
 
   const handleEmailPress = () => {
@@ -26,7 +28,7 @@ const HelpScreen = () => {
   }
 
   return (
-    <SafeAreaView className={`flex-1 bg-background ${theme}`}>
+    <SafeAreaView className="flex-1 bg-background">
       <Header title={'Help & Support'} />
 
       <View className="flex-1 p-5">
@@ -44,7 +46,7 @@ const HelpScreen = () => {
         <View className="gap-4">
           <Animated.View entering={FadeIn.delay(300)}>
             <TouchableOpacity 
-              className="bg-card rounded-2xl p-4 flex-row items-center justify-between shadow-sm border border-border"
+              className="bg-secondary rounded-2xl p-4 flex-row items-center justify-between shadow-sm  "
               onPress={handleFAQPress}
             >
               <View className="flex-row items-center flex-1">
@@ -64,7 +66,7 @@ const HelpScreen = () => {
 
           <Animated.View entering={FadeIn.delay(400)}>
             <TouchableOpacity 
-              className="bg-card rounded-2xl p-4 flex-row items-center justify-between shadow-sm border border-border"
+              className="bg-secondary rounded-2xl p-4 flex-row items-center justify-between shadow-sm  "
               onPress={handleWhatsAppPress}
             >
               <View className="flex-row items-center flex-1">
@@ -84,7 +86,7 @@ const HelpScreen = () => {
 
           <Animated.View entering={FadeIn.delay(500)}>
             <TouchableOpacity 
-              className="bg-card rounded-2xl p-4 flex-row items-center justify-between shadow-sm border border-border"
+              className="bg-secondary rounded-2xl p-4 flex-row items-center justify-between shadow-sm  "
               onPress={handleEmailPress}
             >
               <View className="flex-row items-center flex-1">
@@ -103,7 +105,7 @@ const HelpScreen = () => {
           </Animated.View>
         </View>
 
-        <Animated.View entering={FadeIn.delay(600)} className="mt-auto py-5">
+        <Animated.View entering={FadeIn.delay(600)} style={{ marginTop: 'auto', paddingVertical: 20 }}>
           <Text className="text-muted-foreground text-sm text-center">
             Our support team is available Monday to Friday, 9:00 AM - 5:00 PM WAT
           </Text>

@@ -5,9 +5,10 @@ import { APP_VERSION } from '@/constants';
 import { COLORS } from '@/constants/colors';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { Image, Linking, ScrollView, Text, TouchableOpacity, useColorScheme, View } from 'react-native';
+import { Image, Linking, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useColorScheme } from '@/hooks/useColorScheme'
 
 const AboutScreen = () => {
   const colorScheme = useColorScheme();
@@ -38,7 +39,7 @@ const AboutScreen = () => {
   };
 
   return (
-    <SafeAreaView className={`flex-1 bg-background ${theme}`} edges={['bottom']}>
+    <SafeAreaView className="flex-1 bg-background" edges={['bottom']}>
       <StarryBackground intensity="light">
         <Header title={'About isubscribe'} />
 
@@ -47,7 +48,7 @@ const AboutScreen = () => {
           showsVerticalScrollIndicator={false}
         >
           {/* Hero Section */}
-          <Animated.View entering={FadeInDown.duration(600)} className="items-center mb-8">
+          <Animated.View entering={FadeInDown.duration(600)} style={{ alignItems: 'center', marginBottom: 32 }}>
             <View className="bg-primary/5 rounded-2xl p-6 w-full">
               <View className="items-center">
                 <Image 
@@ -64,8 +65,8 @@ const AboutScreen = () => {
           </Animated.View>
 
           {/* Mission */}
-          <Animated.View entering={FadeInDown.duration(600).delay(200)} className="mb-8">
-            <View className="bg-secondary/70 rounded-xl p-4 border border-border">
+          <Animated.View entering={FadeInDown.duration(600).delay(200)} style={{ marginBottom: 32 }}>
+            <View className="bg-secondary/70 rounded-xl p-4  ">
               <Text className="text-foreground font-bold text-lg mb-2">Our Mission</Text>
               <Text className="text-muted-foreground text-sm leading-6">
                 To simplify digital transactions and bill payments for Nigerians by providing a secure, 
@@ -75,13 +76,13 @@ const AboutScreen = () => {
           </Animated.View>
 
           {/* Services Grid */}
-          <Animated.View entering={FadeInDown.duration(600).delay(400)} className="mb-8">
+          <Animated.View entering={FadeInDown.duration(600).delay(400)} style={{ marginBottom: 32 }}>
             <Text className="text-foreground font-bold text-lg mb-4">Our Services</Text>
             <View className="flex-row flex-wrap justify-between">
               {features.map((feature, index) => (
                 <View
                   key={feature.title}
-                  className="bg-secondary/70 rounded-xl p-4 border border-border w-[48%] mb-3 items-center"
+                  className="bg-secondary/70 rounded-xl p-4   w-[48%] mb-3 items-center"
                 >
                   <View className="bg-primary/10 rounded-full p-3 mb-2">
                     <Ionicons name={feature.icon as any} size={24} color={colors.primary} />
@@ -95,31 +96,9 @@ const AboutScreen = () => {
           </Animated.View>
 
           {/* Stats */}
-          <Animated.View entering={FadeInDown.duration(600).delay(600)} className="mb-8">
-            <View className="bg-primary/5 rounded-xl p-6">
-              <Text className="text-foreground font-bold text-lg mb-4 text-center">
-                Trusted by Thousands
-              </Text>
-              <View className="flex-row justify-around">
-                <View className="items-center">
-                  <Text className="text-primary font-bold text-xl">50K+</Text>
-                  <Text className="text-muted-foreground text-xs">Users</Text>
-                </View>
-                <View className="items-center">
-                  <Text className="text-primary font-bold text-xl">1M+</Text>
-                  <Text className="text-muted-foreground text-xs">Transactions</Text>
-                </View>
-                <View className="items-center">
-                  <Text className="text-primary font-bold text-xl">99.9%</Text>
-                  <Text className="text-muted-foreground text-xs">Uptime</Text>
-                </View>
-              </View>
-            </View>
-          </Animated.View>
-
           {/* Contact */}
-          <Animated.View entering={FadeInDown.duration(600).delay(800)} className="mb-8">
-            <View className="bg-secondary/70 rounded-xl p-4 border border-border">
+          <Animated.View entering={FadeInDown.duration(600).delay(800)} style={{ marginBottom: 32 }}>
+            <View className="bg-secondary/70 rounded-xl p-4  ">
               <Text className="text-foreground font-bold text-lg mb-3">Get in Touch</Text>
               <Text className="text-muted-foreground text-sm mb-2">📧 hello@isubscribe.ng</Text>
               <Text className="text-muted-foreground text-sm mb-2">📞 +234 704 959 7498</Text>
@@ -140,7 +119,7 @@ const AboutScreen = () => {
           </Animated.View>
 
           {/* Version */}
-          <Animated.View entering={FadeInDown.duration(600).delay(1000)} className="mb-8">
+          <Animated.View entering={FadeInDown.duration(600).delay(1000)} style={{ marginBottom: 32 }}>
             <View className="bg-secondary rounded-xl p-4">
               <Text className="text-center text-muted-foreground text-xs">
                 Version {appConfig?.app_version || APP_VERSION} • Built with ❤️ in Nigeria

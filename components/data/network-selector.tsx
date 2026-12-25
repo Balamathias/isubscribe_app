@@ -1,9 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import React, { useEffect } from 'react';
-import { Image, Text, TouchableOpacity, useColorScheme, View } from 'react-native';
+import { Image, Text, TouchableOpacity, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useVerifyPhone } from '../../services/api-hooks';
 import { COLORS } from '@/constants/colors';
+import { useColorScheme } from '@/hooks/useColorScheme'
 
 interface Network {
   id: string;
@@ -58,8 +59,6 @@ const NetworkItem: React.FC<{
               : isDark
                 ? 'rgba(255,255,255,0.04)'
                 : '#f8f8f8',
-            borderWidth: isSelected ? 0 : 1,
-            borderColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
           },
         ]}
       >
@@ -148,9 +147,7 @@ const NetworkSelector: React.FC<NetworkSelectorProps> = ({
     <View
       className="w-full rounded-2xl p-4"
       style={{
-        backgroundColor: isDark ? 'rgba(255,255,255,0.02)' : '#fff',
-        borderWidth: 1,
-        borderColor: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.04)',
+        backgroundColor: 'transparent',
       }}
     >
       {/* Header */}

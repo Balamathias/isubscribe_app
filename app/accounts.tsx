@@ -1,4 +1,4 @@
-import FundWalletBottomSheet, { CreditCard } from '@/components/home/fund-wallet-sheet'
+import FundWalletBottomSheet, { CreditCard, TransferFeeNotice } from '@/components/home/fund-wallet-sheet'
 import GenerateAccountForm from '@/components/home/generate-account-form'
 import Header from '@/components/transactions/header'
 import { COLORS } from '@/constants/colors'
@@ -71,7 +71,7 @@ const Accounts = () => {
   );
 
   return (
-    <SafeAreaView className={`flex-1 bg-background p-4 ${theme}`}>
+    <SafeAreaView className="flex-1 bg-background p-4" edges={['bottom']}>
         <Header title={'Accounts'} />
       {isPending ? (
         <ActivityIndicator color={COLORS.light.primary} size={'large'}/>
@@ -101,9 +101,13 @@ const Accounts = () => {
             )}
           </View>
 
+          <View className="mt-4">
+            <TransferFeeNotice monnify={!!hasReservedAccount} palmpay={!!hasPalmPayAccount} />
+          </View>
+
           {/* Generate Additional Account Option */}
           {(hasPalmPayAccount || hasReservedAccount) && !(hasPalmPayAccount && hasReservedAccount) && (
-            <View className="mt-8 p-4 bg-card border border-border/20 rounded-xl shadow-sm">
+            <View className="mt-8 p-4 bg-secondary   rounded-xl shadow-sm">
               <View className="flex-row items-center justify-between">
                 <View className="flex-1 mr-4">
                   <Text className="text-foreground font-semibold text-lg mb-1">

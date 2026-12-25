@@ -13,10 +13,15 @@ import { useCreatePushToken } from "@/services/api-hooks";
 import { getGreeting } from "@/utils";
 import { Ionicons } from "@expo/vector-icons";
 import { useCallback, useEffect, useState } from "react";
-import { Platform, RefreshControl, ScrollView, Text, useColorScheme, View } from "react-native";
-import PromoCarousel from "@/components/home/promo-carousel";
+import { Platform, RefreshControl, Text, View } from "react-native";
+import Animated, { interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import Avatar from "@/components/ui/avatar";
+import { formatNigerianNaira } from "@/utils/format-naira";
+import OffersCarousel from "@/components/home/offers-carousel";
 import QuickDataBuy from "@/components/data/quick-data-buy";
-import { useThemedColors } from "@/hooks/useThemedColors";
+import { useTokens } from "@/hooks/useTokens";
+import { useColorScheme } from '@/hooks/useColorScheme'
 
 
 export default function Index() {
@@ -29,7 +34,6 @@ export default function Index() {
 
   const { refetchBalance, loadingBalance, refetchTransactions, loadingTransactions, profile, user } = useSession()
   const [showRatingsModal, setShowRatingsModal] = useState(false);
-  const colors = useThemedColors().colors
 
   const handleRefresh = useCallback(() => {
     refetchTransactions()
@@ -55,46 +59,45 @@ export default function Index() {
 
   const getUserInitials = () => user?.user_metadata?.full_name?.split(' ')[0] || user?.email?.split(`@`)[0]
 
+  const t = useTokens()
+  const insets = useSafeAreaInsets()
+  const { walletBalance } = useSession()
+  const y = useSharedValue(0)
+  const onScroll = useAnimatedScrollHandler((e) => { y.value = e.contentOffset.y })
+  // The greeting fades as it scrolls away; a compact bar (avatar, name, balance) fades in once the wallet card has gone under it.
+  const greetStyle = useAnimatedStyle(() => ({ opacity: interpolate(y.value, [0, 60], [1, 0], 'clamp'), transform: [{ translateY: interpolate(y.value, [0, 60], [0, -8], 'clamp') }] }))
+  const barStyle = useAnimatedStyle(() => ({ opacity: interpolate(y.value, [120, 175], [0, 1], 'clamp'), transform: [{ translateY: interpolate(y.value, [120, 175], [-10, 0], 'clamp') }] }))
+  const first = (profile?.full_name || user?.user_metadata?.full_name || user?.email?.split('@')[0] || '').trim().split(' ')[0]
   return (
     <>
-      <ScrollView
-        className={`${theme} flex-1 bg-background/90 dark:bg-background p-4 py-2 min-h-full`}
+      <Animated.ScrollView
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        style={{ flex: 1, backgroundColor: t.bg }}
+        contentInsetAdjustmentBehavior="automatic"
+        contentContainerStyle={{ paddingHorizontal: 20, paddingTop: Platform.OS === 'android' ? insets.top : 0, paddingBottom: 140, gap: 22 }}
         showsVerticalScrollIndicator={false}
-        refreshControl={
-          <RefreshControl
-            refreshing={loadingTransactions || loadingBalance}
-            onRefresh={handleRefresh}
-            colors={[COLORS.light.primary]}
-            style={{ backgroundColor: 'transparent' }}
-          />
-        }
+        refreshControl={<RefreshControl refreshing={loadingTransactions || loadingBalance} onRefresh={handleRefresh} tintColor={t.primary} colors={[t.primary]} />}
       >
-        <Header />
+        <Animated.View style={greetStyle}><Header /></Animated.View>
+        <WalletBox />
+        <QuickActions />
+        <QuickDataBuy />
+        <OffersCarousel />
+        <RecentTransactions />
+        <CustomerReviewsCard onPress={() => setShowRatingsModal(true)} />
+        <SocialHandles />
+      </Animated.ScrollView>
 
-        <View className="flex flex-col gap-y-3 pb-8">
-          <View className="flex flex-col">
-            <View className="flex flex-row items-center">
-              <Text className="text-lg text-muted-foreground">{getGreeting()}, </Text>
-              <Text className="text-lg font-medium dark:text-amber-400">{getUserInitials() ? getUserInitials() : 'Guest'}.</Text>
-            </View>
-            <Text className="text-sm text-muted-foreground mt-1">What would you like to subscribe today?</Text>
+      <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: 0, left: 0, right: 0, paddingTop: insets.top, backgroundColor: t.bg }, barStyle]}>
+        <View style={{ height: 52, paddingHorizontal: 20, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <Avatar size={32} fallback={first ? first.charAt(0).toUpperCase() : undefined} source={user?.user_metadata?.picture ? { uri: user.user_metadata.picture } : undefined} />
+            <Text numberOfLines={1} style={{ color: t.text, fontSize: 17, fontWeight: '700' }}>{first || 'Home'}</Text>
           </View>
-
-          <WalletBox />
-
-          <QuickActions />
-
-          <QuickDataBuy />
-
-          <PromoCarousel />
-
-          <RecentTransactions />
-
-          <CustomerReviewsCard onPress={() => setShowRatingsModal(true)} />
-
-          <SocialHandles />
+          <Text style={{ color: t.text, fontSize: 17, fontWeight: '700', fontVariant: ['tabular-nums'] }}>{formatNigerianNaira(walletBalance?.balance ?? 0)}</Text>
         </View>
-      </ScrollView>
+      </Animated.View>
 
       <UpdateModal />
 

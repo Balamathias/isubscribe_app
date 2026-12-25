@@ -3,23 +3,10 @@ import { useDeleteAccount } from '@/services/api-hooks';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  ActivityIndicator,
-  Animated,
-  Dimensions,
-  Keyboard,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  TouchableWithoutFeedback,
-  useColorScheme,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Animated, Dimensions, Keyboard, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, TouchableOpacity, TouchableWithoutFeedback, View } from 'react-native';
 import Toast from 'react-native-toast-message';
 import { useSession } from '../session-context';
+import { useColorScheme } from '@/hooks/useColorScheme'
 
 const { height: screenHeight } = Dimensions.get('window');
 
@@ -36,7 +23,7 @@ const DeleteAccountModal: React.FC<DeleteAccountModalProps> = ({
   const [confirmText, setConfirmText] = useState('');
   const [countdown, setCountdown] = useState(5);
   const [canDelete, setCanDelete] = useState(false);
-  const { user } = useSession();
+  const { user, signOut } = useSession();
   const { mutateAsync: deleteAccount, isPending } = useDeleteAccount();
 
   const colorScheme = useColorScheme();
@@ -143,9 +130,8 @@ const DeleteAccountModal: React.FC<DeleteAccountModalProps> = ({
           text1: 'Account Deleted',
           text2: 'Your account has been permanently removed',
         });
-        await supabase.auth.signOut();
         handleClose();
-        router.replace('/auth/login');
+        await signOut();   // guards take the user to sign-in
       } else {
         throw new Error(result.message || 'Failed to delete account');
       }
@@ -254,8 +240,6 @@ const DeleteAccountModal: React.FC<DeleteAccountModalProps> = ({
                     className="rounded-2xl p-5 mb-6"
                     style={{
                       backgroundColor: isDark ? 'rgba(220,38,38,0.06)' : 'rgba(220,38,38,0.04)',
-                      borderWidth: 1,
-                      borderColor: 'rgba(220,38,38,0.15)',
                     }}
                   >
                     <Text
@@ -364,7 +348,6 @@ const DeleteAccountModal: React.FC<DeleteAccountModalProps> = ({
                       className="rounded-xl px-4 py-4 text-center text-lg font-bold tracking-widest"
                       style={{
                         backgroundColor: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.03)',
-                        borderWidth: 2,
                         borderColor:
                           confirmText === 'DELETE'
                             ? '#22c55e'

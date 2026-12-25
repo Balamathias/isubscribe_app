@@ -29,27 +29,37 @@ client.interceptors.request.use(
   }
 );
 
-client.interceptors.response.use(
-  (response) => {
-    return response;
-  },
-  async (error) => {
-    const originalRequest = error.config;
+let refreshing: Promise<string | null> | null = null
 
-    if (error.response?.status === 401 && !originalRequest._retry) {
-      originalRequest._retry = true;
-
-      try {
-
-        return client(originalRequest);
-      } catch (err) {
-        return Promise.reject(err);
-      }
-    }
-
-    return Promise.reject(error);
+/** One shared refresh for any number of simultaneous 401s. */
+const refreshAccessToken = (): Promise<string | null> => {
+  if (!refreshing) {
+    refreshing = supabase.auth
+      .refreshSession()
+      .then(({ data, error }) => (error ? null : data.session?.access_token ?? null))
+      .catch(() => null)
+      .finally(() => { refreshing = null })
   }
-);
+  return refreshing
+}
+
+client.interceptors.response.use(
+  (response) => response,
+  async (error) => {
+    const original = error.config
+    if (error.response?.status === 401 && original && !original._retry) {
+      original._retry = true
+      const token = await refreshAccessToken()
+      if (token) {
+        original.headers['Authorization'] = `Bearer ${token}`
+        return client(original)
+      }
+      // The refresh token is dead: end the session cleanly; the route guards send the user to sign-in.
+      await supabase.auth.signOut().catch(() => {})
+    }
+    return Promise.reject(error)
+  }
+)
 
 client.defaults.xsrfHeaderName = 'x-csrftoken';
 client.defaults.xsrfCookieName = 'csrftoken';

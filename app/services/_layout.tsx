@@ -1,69 +1,30 @@
-import { Stack } from 'expo-router'
-import React from 'react'
-import * as SystemUI from 'expo-system-ui'
 import { useThemedColors } from '@/hooks/useThemedColors'
+import { innerScreen } from '@/lib/headers'
+import { Stack } from 'expo-router'
+import * as SystemUI from 'expo-system-ui'
+import React, { useEffect } from 'react'
 
+/**
+ * Every service screen shares one header: the native bar with a minimal back chevron; the big title and its collapse into the
+ * bar live in <CollapsingScroll>. No description lines under it.
+ */
 const Layout = () => {
   const { colors } = useThemedColors()
-  
-  SystemUI.setBackgroundColorAsync(colors.background);
+
+  useEffect(() => {
+    SystemUI.setBackgroundColorAsync(colors.background)
+  }, [colors.background])
+
+  const screen = (title: string) => innerScreen(title, colors)
 
   return (
-    <Stack
-      screenOptions={{
-        animation: 'slide_from_left',
-        animationDuration: 500,
-        animationTypeForReplace: 'pop',
-      }}
-    >
-        <Stack.Screen
-            name='data'
-            options={{ 
-              headerShown: false,
-              animationTypeForReplace: 'pop',
-              gestureDirection: 'horizontal',
-            }}
-        />
-        <Stack.Screen
-            name='airtime'
-            options={{ 
-              headerShown: false,
-              gestureEnabled: true,
-              gestureDirection: 'horizontal'
-            }}
-        />
-        <Stack.Screen
-            name='electricity'
-            options={{ 
-              headerShown: false,
-              gestureEnabled: true,
-              gestureDirection: 'horizontal'
-            }}
-        />
-        <Stack.Screen
-            name='education'
-            options={{ 
-              headerShown: false,
-              gestureEnabled: true,
-              gestureDirection: 'horizontal'
-            }}
-        />
-        <Stack.Screen
-            name='tv-cable'
-            options={{
-              headerShown: false,
-              gestureEnabled: true,
-              gestureDirection: 'horizontal'
-            }}
-        />
-        <Stack.Screen
-            name='transfer'
-            options={{
-              headerShown: false,
-              gestureEnabled: true,
-              gestureDirection: 'horizontal'
-            }}
-        />
+    <Stack screenOptions={{ animation: 'default', animationTypeForReplace: 'pop' }}>
+      <Stack.Screen name="data" options={screen('Data')} />
+      <Stack.Screen name="airtime" options={screen('Airtime')} />
+      <Stack.Screen name="electricity" options={screen('Electricity')} />
+      <Stack.Screen name="education" options={screen('Education')} />
+      <Stack.Screen name="tv-cable" options={screen('Cable TV')} />
+      <Stack.Screen name="transfer" options={screen('Send money')} />
     </Stack>
   )
 }

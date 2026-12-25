@@ -1,497 +1,162 @@
-import { COLORS } from '@/constants/colors';
-import { useLocalAuth } from '@/hooks/useLocalAuth';
-import { supabase } from '@/lib/supabase';
-import { useSignOut } from '@/services/auth-hooks';
-import { Ionicons } from '@expo/vector-icons';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useQueryClient } from '@tanstack/react-query';
-import { router } from 'expo-router';
-import { colorScheme as nwColorScheme, useColorScheme } from 'nativewind';
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, Appearance, FlatList, Modal, Pressable, Switch, Text, TouchableOpacity, View } from 'react-native';
-import Toast from 'react-native-toast-message';
-import { useSession } from '../session-context';
-import BottomSheet from '../ui/bottom-sheet';
-import DeleteAccountModal from './delete-account-modal';
-import { LinearGradient } from 'expo-linear-gradient';
+import { useSession } from '@/components/session-context'
+import Avatar from '@/components/ui/avatar'
+import BottomSheet from '@/components/ui/bottom-sheet'
+import { Tap } from '@/components/ui/tap'
+import { tintBg, useTokens } from '@/hooks/useTokens'
+import { useLocalAuth } from '@/hooks/useLocalAuth'
+import { supabase } from '@/lib/supabase'
+import { Ionicons } from '@expo/vector-icons'
+import AsyncStorage from '@react-native-async-storage/async-storage'
+import { router } from 'expo-router'
+import * as Haptics from 'expo-haptics'
+import { colorScheme as nwColorScheme } from 'nativewind'
+import React, { useEffect, useState } from 'react'
+import { Alert, Appearance, Linking, ScrollView, Switch, Text, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import Toast from 'react-native-toast-message'
+import DeleteAccountModal from './delete-account-modal'
+
+const THEME_KEY = '@isubscribe_theme_mode'
+type Mode = 'system' | 'light' | 'dark'
+type Row = {
+  key: string; title: string; subtitle?: string; icon: keyof typeof Ionicons.glyphMap; color: string
+  onPress?: () => void; toggle?: { value: boolean; onChange: () => void; disabled?: boolean }; danger?: boolean; value?: string
+}
+
+function Group({ title, rows }: { title?: string; rows: Row[] }) {
+  const t = useTokens()
+  return (
+    <View style={{ gap: 8 }}>
+      {!!title && <Text style={{ color: t.muted, fontSize: 13, fontWeight: '600', letterSpacing: 0.4, textTransform: 'uppercase', paddingHorizontal: 8 }}>{title}</Text>}
+      <View style={{ backgroundColor: t.fill, borderRadius: 24, borderCurve: 'continuous', overflow: 'hidden' }}>
+        {rows.map((r, i) => (
+          <View key={r.key}>
+            <Tap
+              disabled={!r.onPress && !r.toggle}
+              haptic={r.toggle ? undefined : 'selection'}
+              scaleTo={0.99}
+              onPress={r.toggle ? r.toggle.onChange : r.onPress}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 16, paddingVertical: 13, opacity: r.toggle?.disabled ? 0.5 : 1 }}
+            >
+              <View style={{ width: 36, height: 36, borderRadius: 11, borderCurve: 'continuous', backgroundColor: tintBg(r.color, t.dark), alignItems: 'center', justifyContent: 'center' }}>
+                <Ionicons name={r.icon} size={19} color={r.color} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: r.danger ? '#ef4444' : t.text, fontSize: 16.5, fontWeight: '500' }}>{r.title}</Text>
+                {!!r.subtitle && <Text numberOfLines={2} style={{ color: t.muted, fontSize: 13, marginTop: 2 }}>{r.subtitle}</Text>}
+              </View>
+              {r.toggle ? (
+                <Switch value={r.toggle.value} onValueChange={r.toggle.onChange} disabled={r.toggle.disabled} trackColor={{ true: t.primary }} />
+              ) : (
+                <>
+                  {!!r.value && <Text style={{ color: t.muted, fontSize: 15 }}>{r.value}</Text>}
+                  {r.onPress && !r.danger && <Ionicons name="chevron-forward" size={18} color={t.muted} />}
+                </>
+              )}
+            </Tap>
+            {i < rows.length - 1 && <View style={{ height: 1, marginLeft: 66, backgroundColor: t.fillStrong, opacity: 0.6 }} />}
+          </View>
+        ))}
+      </View>
+    </View>
+  )
+}
 
 export function SettingsList() {
-  const queryClient = useQueryClient();
-  const { colorScheme } = useColorScheme();
+  const t = useTokens()
+  const insets = useSafeAreaInsets()
+  const { user, profile, signOut } = useSession()
+  const { isBiometricSupported, isBiometricEnabled, toggleBiometric } = useLocalAuth()
+  const [showDelete, setShowDelete] = useState(false)
+  const [showTheme, setShowTheme] = useState(false)
+  const [mode, setMode] = useState<Mode>('system')
 
-  const isDark = colorScheme === 'dark';
-  const colors = COLORS[isDark ? 'dark' : 'light'];
-
-  const { isBiometricSupported, isBiometricEnabled, toggleBiometric } = useLocalAuth();
-  const { mutate: logout, isPending: loggingOut } = useSignOut();
-  const { user, refetchTransactions } = useSession();
-  const [showDeleteModal, setShowDeleteModal] = useState(false);
-  const [showLogoutModal, setShowLogoutModal] = useState(false);
-
-  const THEME_STORAGE_KEY = '@isubscribe_theme_mode';
-  const [showThemeSheet, setShowThemeSheet] = useState(false);
-  const [themeMode, setThemeMode] = useState<'system' | 'light' | 'dark'>('system');
-
-  // When following system, update on OS theme changes
+  useEffect(() => { AsyncStorage.getItem(THEME_KEY).then((v) => { if (v === 'light' || v === 'dark' || v === 'system') setMode(v) }).catch(() => {}) }, [])
   useEffect(() => {
-    if (themeMode !== 'system') return;
-    const sub = Appearance.addChangeListener(({ colorScheme }) => {
-      nwColorScheme.set((colorScheme || 'light') as 'light' | 'dark');
-    });
-    return () => sub.remove();
-  }, [themeMode]);
+    if (mode !== 'system') return
+    const sub = Appearance.addChangeListener(({ colorScheme }) => nwColorScheme.set((colorScheme || 'light') as 'light' | 'dark'))
+    return () => sub.remove()
+  }, [mode])
 
-  const applyThemeMode = async (mode: 'system' | 'light' | 'dark') => {
+  const applyTheme = async (m: Mode) => {
+    setMode(m); setShowTheme(false)
     try {
-      setThemeMode(mode);
-      await AsyncStorage.setItem(THEME_STORAGE_KEY, mode);
-      if (mode === 'system') {
-        const current = Appearance.getColorScheme() || 'light';
-        nwColorScheme.set(current as 'light' | 'dark');
-      } else {
-        nwColorScheme.set(mode);
-      }
-      Toast.show({
-        type: 'success',
-        text1: `${mode === 'system' ? 'System Default' : mode === 'dark' ? 'Dark' : 'Light'} theme applied`
-      });
-      setShowThemeSheet(false);
-    } catch (e: any) {
-      Toast.show({ type: 'error', text1: 'Theme change failed', text2: e?.message });
-    }
-  };
+      await AsyncStorage.setItem(THEME_KEY, m)
+      nwColorScheme.set(m === 'system' ? ((Appearance.getColorScheme() || 'light') as 'light' | 'dark') : m)
+    } catch (e: any) { Toast.show({ type: 'error', text1: 'Could not change theme', text2: e?.message }) }
+  }
 
-  const handleLogout = () => {
-    logout(undefined, {
-      onSuccess: () => {
+  const confirmSignOut = () =>
+    Alert.alert('Sign out?', "You'll need to sign in again to use your wallet.", [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Sign out', style: 'destructive', onPress: async () => { await signOut(); supabase.removeAllChannels() } },
+    ])
 
-        queryClient.clear();
-        supabase.removeAllChannels();
-        refetchTransactions();
+  const name = profile?.full_name || user?.user_metadata?.full_name || 'Your account'
+  const themeLabel = mode === 'system' ? 'System' : mode === 'dark' ? 'Dark' : 'Light'
 
-        Toast.show({
-          type: 'success',
-          text1: 'Signed out successfully.'
-        });
-
-        setTimeout(() => {
-          router.replace('/(tabs)');
-        }, 150);
-      },
-      onError: (error) => {
-        Toast.show({
-          type: 'error',
-          text1: 'Sign out failed!',
-          text2: error?.message
-        });
-      }
-    });
-  };
-
-  const settingsData = [
-    {
-      id: 'biometric',
-      title: 'Biometric Authentication',
-      description: isBiometricSupported
-        ? 'Use fingerprint or face ID to secure your app'
-        : 'Biometric authentication not supported on this device',
-      icon: 'finger-print-outline',
-      type: 'toggle',
-      disabled: !isBiometricSupported,
-      value: isBiometricEnabled,
-      onToggle: toggleBiometric
-    },
-    {
-      id: 'reset-pin',
-      title: 'Reset Transaction PIN',
-      description: 'Change your 4-digit transaction PIN',
-      icon: 'key-outline',
-      type: 'link',
-      onPress: () => router.push('/reset-pin')
-    },
-    {
-      id: 'profile-update',
-      title: 'Update Profile Information',
-      description: 'Update your name, email, phone number, etc.',
-      icon: 'person-outline',
-      type: 'link',
-      onPress: () => router.push('/profile-update')
-    },
-    {
-      id: 'notifications',
-      title: 'Notifications',
-      description: 'Manage notification preferences',
-      icon: 'notifications-outline',
-      type: 'toggle',
-      value: false,
-      onToggle: () => { }
-    },
-    {
-      id: 'theme',
-      title: 'Theme',
-      description: themeMode === 'system' ? 'Follow system' : (themeMode === 'dark' ? 'Dark' : 'Light'),
-      icon: themeMode === 'system' ? 'phone-portrait-outline' : (themeMode === 'dark' ? 'moon-outline' : 'sunny-outline'),
-      type: 'link',
-      onPress: () => setShowThemeSheet(true)
-    },
-    {
-      id: 'language',
-      title: 'Language',
-      description: 'Change app language',
-      icon: 'language-outline',
-      type: 'link',
-      onPress: () => { }
-    },
-    {
-      id: 'privacy',
-      title: 'Privacy',
-      description: 'Manage privacy settings',
-      icon: 'shield-outline',
-      type: 'link',
-      onPress: () => router.push('/privacy')
-    },
-    {
-      id: 'about',
-      title: 'About',
-      description: 'App version and information',
-      icon: 'information-circle-outline',
-      type: 'link',
-      onPress: () => router.push('/about')
-    },
-    {
-      id: 'auth-action',
-      title: user ? 'Logout' : 'Login',
-      description: user ? `Sign out of ${user?.email}` : 'Sign in to your account',
-      icon: user ? 'log-out-outline' : 'log-in-outline',
-      type: 'auth-action',
-      onPress: user ? () => setShowLogoutModal(true) : () => router.push('/auth/login'),
-      isDangerous: !!user,
-      isLoading: loggingOut
-    },
-    {
-      id: 'separator',
-      type: 'separator'
-    },
-    ...(user ? [{
-      id: 'delete-account',
-      title: 'Delete Account',
-      description: 'Permanently delete your account and all data',
-      icon: 'trash-outline',
-      type: 'action',
-      isDangerous: true,
-      onPress: () => setShowDeleteModal(true),
-    }] : []),
-  ];
-
-  const renderSettingItem = ({ item }: { item: any }) => {
-    if (item.type === 'separator') {
-      return <View className="h-6" />;
-    }
-
-    if (item.type === 'auth-action') {
-      return (
-        <Pressable
-          onPress={item.onPress}
-          className={`flex-row items-center p-5 rounded-3xl mb-3 border ${item.isDangerous
-            ? 'border-red-500/30'
-            : 'border-primary/30'
-            }`}
-          style={{
-            backgroundColor: item.isDangerous
-              ? 'rgba(239, 68, 68, 0.08)'
-              : `${colors.primary}08`
-          }}
-        >
-          <View
-            className={`w-12 h-12 rounded-full items-center justify-center mr-4`}
-            style={{
-              backgroundColor: item.isDangerous
-                ? 'rgba(239, 68, 68, 0.15)'
-                : `${colors.primary}15`
-            }}
-          >
-            <Ionicons
-              name={item.icon}
-              size={20}
-              color={item.isDangerous ? '#ef4444' : colors.primary}
-            />
-          </View>
-
-          <View className="flex-1">
-            <Text className={`font-semibold text-base mb-1 ${item.isDangerous ? 'text-red-500' : 'text-primary'
-              }`}>
-              {item.title}
-            </Text>
-            <Text className={`text-xs ${item.isDangerous ? 'text-red-400' : 'text-muted-foreground'
-              }`}>
-              {item.description}
-            </Text>
-          </View>
-
-          {item.isLoading ? (
-            <ActivityIndicator size="small" color={item.isDangerous ? '#ef4444' : colors.primary} />
-          ) : (
-            <Ionicons
-              name="chevron-forward"
-              size={20}
-              color={item.isDangerous ? '#ef4444' : colors.primary}
-            />
-          )}
-        </Pressable>
-      );
-    }
-
-    return (
-      <Pressable
-        className={`flex-row items-center p-5 rounded-3xl mb-3 border border-border/50 ${item.disabled ? 'opacity-50' : ''
-          }`}
-        style={{
-          backgroundColor: item.isDangerous
-            ? 'rgba(239, 68, 68, 0.08)'
-            : colors.card
-        }}
-        disabled={item.disabled}
-        onPress={item.type === 'toggle' && item.onToggle ? item.onToggle : item.onPress}
-      >
-        <View
-          className={`w-12 h-12 rounded-full items-center justify-center mr-4`}
-          style={{
-            backgroundColor: item.isDangerous
-              ? 'rgba(239, 68, 68, 0.15)'
-              : ``
-          }}
-        >
-          <Ionicons
-            name={item.icon}
-            size={20}
-            color={item.isDangerous ? '#ef4444' : colors.mutedForeground}
-          />
-        </View>
-
-        <View className="flex-1">
-          <Text className={`font-semibold text-base mb-1 ${item.isDangerous ? 'text-red-600 dark:text-red-400' : 'text-foreground'
-            }`}>
-            {item.title}
-          </Text>
-          <Text className={`text-xs ${item.isDangerous ? 'text-red-500 dark:text-red-500' : 'text-muted-foreground'
-            }`}>
-            {item.description}
-          </Text>
-        </View>
-
-        {item.type === 'toggle' ? (
-          <Switch
-            value={item.value}
-            onValueChange={item.onToggle}
-            trackColor={{ false: colors.mutedForeground, true: colors.primary }}
-            thumbColor={isDark ? '#f4f4f5' : '#f4f4f5'}
-            disabled={item.disabled}
-          />
-        ) : (
-          <Ionicons
-            name="chevron-forward"
-            size={20}
-            color={item.isDangerous ? '#ef4444' : colors.mutedForeground}
-          />
-        )}
-      </Pressable>
-    );
-  };
+  const account: Row[] = [
+    { key: 'profile', title: 'Profile', subtitle: 'Name, email and phone number', icon: 'person', color: '#3b82f6', onPress: () => router.push('/profile-update') },
+    { key: 'pin', title: 'Transaction PIN', subtitle: 'Change your 4-digit PIN', icon: 'key', color: '#f59e0b', onPress: () => router.push('/reset-pin') },
+    { key: 'bio', title: 'Biometric unlock', subtitle: isBiometricSupported ? 'Use Face ID or fingerprint to approve payments' : 'Not available on this device', icon: 'finger-print', color: '#10b981',
+      toggle: { value: isBiometricEnabled, onChange: () => { Haptics.selectionAsync(); toggleBiometric() }, disabled: !isBiometricSupported } },
+  ]
+  const preferences: Row[] = [
+    { key: 'theme', title: 'Appearance', icon: 'contrast', color: '#8b5cf6', value: themeLabel, onPress: () => setShowTheme(true) },
+    { key: 'notif', title: 'Notifications', subtitle: 'Manage in system settings', icon: 'notifications', color: '#ec4899', onPress: () => Linking.openSettings().catch(() => {}) },
+  ]
+  const help: Row[] = [
+    { key: 'krona', title: 'Ask Krona', subtitle: 'Help, support requests and purchase help', icon: 'chatbubble-ellipses', color: '#7c3aed', onPress: () => router.navigate('/(tabs)/krona') },
+    { key: 'faq', title: 'FAQ', icon: 'help-circle', color: '#06b6d4', onPress: () => router.push('/faq') },
+    { key: 'about', title: 'About iSubscribe', icon: 'information-circle', color: '#64748b', onPress: () => router.push('/about') },
+    { key: 'privacy', title: 'Privacy policy', icon: 'shield-checkmark', color: '#64748b', onPress: () => router.push('/privacy') },
+    { key: 'terms', title: 'Terms of service', icon: 'document-text', color: '#64748b', onPress: () => router.push('/terms') },
+  ]
+  const session: Row[] = [
+    { key: 'out', title: 'Sign out', subtitle: user?.email, icon: 'log-out', color: '#64748b', onPress: confirmSignOut },
+    { key: 'delete', title: 'Delete account', subtitle: 'Permanently remove your account and data', icon: 'trash', color: '#ef4444', danger: true, onPress: () => setShowDelete(true) },
+  ]
 
   return (
-    <View style={{ flex: 1 }}>
-      <View className="flex-1 bg-background p-5 pb-0 h-full">
-        <FlatList
-          data={settingsData}
-          renderItem={renderSettingItem}
-          keyExtractor={(item) => item.id}
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{
-            paddingBottom: 24,
-            flexGrow: 1
-          }}
-          style={{ flex: 1 }}
-        />
-      </View>
-      {showDeleteModal && (
-        <DeleteAccountModal
-          isVisible={showDeleteModal}
-          onClose={() => setShowDeleteModal(false)}
-        />
-      )}
-
-      {
-        showThemeSheet &&
-        <BottomSheet
-          isVisible={showThemeSheet}
-          onClose={() => setShowThemeSheet(false)}
-          title="Choose Theme"
-        >
-          <View className="gap-y-3 flex">
-            <Pressable
-              onPress={() => applyThemeMode('system')}
-              className={`flex-row items-center p-5 rounded-3xl border ${themeMode === 'system' ? 'border-primary' : 'border-border/50'
-                }`}
-            >
-              <View
-                className="w-12 h-12 rounded-full items-center justify-center mr-4"
-              >
-                <Ionicons name="phone-portrait-outline" size={20} color={colors.primary} />
-              </View>
-              <View className="flex-1">
-                <Text className="text-foreground font-semibold text-base mb-1">Use System Theme</Text>
-                <Text className="text-muted-foreground text-xs">Automatically match your device</Text>
-              </View>
-              {themeMode === 'system' && (
-                <Ionicons name="checkmark-circle" size={24} color={colors.primary} />
-              )}
-            </Pressable>
-
-            <Pressable
-              onPress={() => applyThemeMode('light')}
-              className={`flex-row items-center p-5 rounded-3xl border ${themeMode === 'light' ? 'border-primary' : 'border-border/50'
-                }`}
-            >
-              <View
-                className="w-12 h-12 rounded-full items-center justify-center mr-4"
-              >
-                <Ionicons name="sunny-outline" size={20} color="#f59e0b" />
-              </View>
-              <View className="flex-1">
-                <Text className="text-foreground font-semibold text-base mb-1">Light</Text>
-                <Text className="text-muted-foreground text-xs">Bright and vibrant</Text>
-              </View>
-              {themeMode === 'light' && (
-                <Ionicons name="checkmark-circle" size={24} color={colors.primary} />
-              )}
-            </Pressable>
-
-            <Pressable
-              onPress={() => applyThemeMode('dark')}
-              className={`flex-row items-center p-5 rounded-3xl border ${themeMode === 'dark' ? 'border-primary' : 'border-border/50'
-                }`}
-            >
-              <View
-                className="w-12 h-12 rounded-full items-center justify-center mr-4"
-                style={{ backgroundColor: '#8b5cf615' }}
-              >
-                <Ionicons name="moon-outline" size={20} color="#8b5cf6" />
-              </View>
-              <View className="flex-1">
-                <Text className="text-foreground font-semibold text-base mb-1">Dark</Text>
-                <Text className="text-muted-foreground text-xs">Cool and comfortable</Text>
-              </View>
-              {themeMode === 'dark' && (
-                <Ionicons name="checkmark-circle" size={24} color={colors.primary} />
-              )}
-            </Pressable>
-          </View>
-        </BottomSheet>
-      }
-
-      {/* Logout Confirmation Modal */}
-      <Modal
-        visible={showLogoutModal}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setShowLogoutModal(false)}
+    <>
+      <ScrollView
+        contentContainerStyle={{ paddingTop: insets.top + 6, paddingHorizontal: 20, paddingBottom: 140, gap: 24 }}
+        showsVerticalScrollIndicator={false}
       >
-        <View
-          className="flex-1 items-center justify-center px-6"
-          style={{ backgroundColor: 'rgba(0, 0, 0, 0.6)' }}
-        >
-          <View
-            className="w-full rounded-3xl p-6"
-            style={{
-              backgroundColor: isDark ? '#1a1a2e' : '#ffffff',
-              shadowColor: '#000',
-              shadowOffset: { width: 0, height: 20 },
-              shadowOpacity: 0.3,
-              shadowRadius: 30,
-              elevation: 20,
-            }}
-          >
-            {/* Icon */}
-            <View className="items-center mb-5">
-              <View
-                className="w-16 h-16 rounded-full items-center justify-center"
-                style={{ backgroundColor: 'rgba(239, 68, 68, 0.12)' }}
-              >
-                <Ionicons name="log-out-outline" size={32} color="#ef4444" />
-              </View>
-            </View>
+        <Text style={{ color: t.text, fontSize: 30, fontWeight: '700', letterSpacing: -0.5 }}>Settings</Text>
 
-            {/* Title */}
-            <Text
-              className="text-xl font-bold text-center mb-2"
-              style={{ color: isDark ? '#ffffff' : '#1a1a2e' }}
-            >
-              Sign Out?
-            </Text>
-
-            {/* Description */}
-            <Text
-              className="text-center text-base mb-6 leading-6"
-              style={{ color: isDark ? 'rgba(255,255,255,0.6)' : 'rgba(0,0,0,0.5)' }}
-            >
-              Are you sure you want to sign out of your account? You'll need to sign in again to access your wallet and transactions.
-            </Text>
-
-            {/* Buttons */}
-            <View className="gap-y-3">
-              {/* Logout Button */}
-              <TouchableOpacity
-                onPress={() => {
-                  setShowLogoutModal(false);
-                  handleLogout();
-                }}
-                activeOpacity={0.9}
-                disabled={loggingOut}
-              >
-                <View
-                  className="py-4 rounded-2xl flex-row items-center justify-center"
-                  style={{
-                    backgroundColor: '#ef4444',
-                    opacity: loggingOut ? 0.7 : 1,
-                  }}
-                >
-                  {loggingOut ? (
-                    <ActivityIndicator color="white" size="small" />
-                  ) : (
-                    <>
-                      <Ionicons name="log-out-outline" size={20} color="white" style={{ marginRight: 8 }} />
-                      <Text className="text-white font-bold text-base">
-                        Yes, Sign Out
-                      </Text>
-                    </>
-                  )}
-                </View>
-              </TouchableOpacity>
-
-              {/* Cancel Button */}
-              <TouchableOpacity
-                onPress={() => setShowLogoutModal(false)}
-                activeOpacity={0.8}
-                disabled={loggingOut}
-              >
-                <View
-                  className="py-4 rounded-2xl items-center justify-center"
-                  style={{
-                    backgroundColor: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)',
-                  }}
-                >
-                  <Text
-                    className="font-semibold text-base"
-                    style={{ color: isDark ? '#ffffff' : '#1a1a2e' }}
-                  >
-                    Cancel
-                  </Text>
-                </View>
-              </TouchableOpacity>
-            </View>
+        <Tap haptic="selection" onPress={() => router.push('/profile-update')} scaleTo={0.99}
+          style={{ backgroundColor: t.fill, borderRadius: 24, borderCurve: 'continuous', padding: 16, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+          <Avatar size={56} fallback={String(name).charAt(0).toUpperCase()} source={user?.user_metadata?.picture ? { uri: user.user_metadata.picture } : undefined} />
+          <View style={{ flex: 1 }}>
+            <Text numberOfLines={1} style={{ color: t.text, fontSize: 19, fontWeight: '700' }}>{name}</Text>
+            <Text numberOfLines={1} style={{ color: t.muted, fontSize: 14, marginTop: 2 }}>{user?.email}</Text>
           </View>
+          <Ionicons name="chevron-forward" size={18} color={t.muted} />
+        </Tap>
+
+        <Group title="Account & security" rows={account} />
+        <Group title="Preferences" rows={preferences} />
+        <Group title="Help & about" rows={help} />
+        <Group rows={session} />
+      </ScrollView>
+
+      <DeleteAccountModal isVisible={showDelete} onClose={() => setShowDelete(false)} />
+
+      <BottomSheet isVisible={showTheme} onClose={() => setShowTheme(false)} title="Appearance" height={360}>
+        <View style={{ padding: 16, gap: 8 }}>
+          {([['system', 'System', 'Match your device', 'phone-portrait'], ['light', 'Light', 'Bright and clean', 'sunny'], ['dark', 'Dark', 'Easy on the eyes', 'moon']] as const).map(([m, label, sub, icon]) => (
+            <Tap key={m} haptic="selection" onPress={() => applyTheme(m)} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, borderRadius: 20, borderCurve: 'continuous', backgroundColor: mode === m ? t.fillStrong : t.fill }}>
+              <Ionicons name={icon} size={22} color={t.primary} />
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: t.text, fontSize: 16.5, fontWeight: '600' }}>{label}</Text>
+                <Text style={{ color: t.muted, fontSize: 13 }}>{sub}</Text>
+              </View>
+              {mode === m && <Ionicons name="checkmark-circle" size={24} color={t.primary} />}
+            </Tap>
+          ))}
         </View>
-      </Modal>
-    </View>
-  );
+      </BottomSheet>
+    </>
+  )
 }

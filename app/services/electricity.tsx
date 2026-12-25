@@ -1,16 +1,6 @@
-import BuyElectricityScreen from '@/components/electricity/buy-electricity';
-import { useThemedColors } from '@/hooks/useThemedColors';
-import React from 'react';
-import { View } from 'react-native';
+import BuyElectricity from '@/components/electricity/buy-electricity'
+import React from 'react'
 
-const ElectricityScreen = () => {
-  const { theme } = useThemedColors()
-  return (
-    <View className={`flex flex-1 bg-background/40 relative ${theme}`}>
-        <BuyElectricityScreen />
-    </View>
-
-  )
+export default function Screen() {
+  return <BuyElectricity />
 }
-
-export default ElectricityScreen

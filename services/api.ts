@@ -50,64 +50,6 @@ export const getRecentDataPurchases = async (): Promise<Response<RecentDataPurch
     }
 }
 
-export const generatePalmpayAccount = async () => {
-    const { data: user, error: userError } = await getUserProfile()
-
-    if (!user) {
-        return { data: null, error: { message: 'User not found' } };
-    }
-
-    const { data: account } = await getAccount()
-
-    if (!account || !account?.palmpay_account_number) {
-        try {
-            const { data, status } = await microservice.post<Response<any>>('https://isubscribe-ai-microservice.onrender.com/api/v1/palmpay/create_virtual_account/', {
-                email: user.email || '',
-                customer_name: user?.full_name || '',
-            })
-
-            console.log(data)
-
-            if (status === 201) {
-                const req = data
-
-                const { data: accountData, error } = await supabase.from('account').upsert({
-                    id: account?.id,
-                    palmpay_account_number: req.data.virtual_account_no,
-                    palmpay_account_name: req.data.virtual_account_name,
-                    metadata: {
-                        palmpay: req.data
-                    },
-                    user: user.id,
-                    updated_at: new Date().toISOString(),
-                }).select().single()
-
-                if (error) {
-                    console.log(`Error`, error)
-                    return { data: accountData, error }
-                }
-
-                return { data: accountData, error: null }
-            } else {
-                return {
-                    data: null,
-                    error: { message: `Palmpay account creation failed with status: ${status}` }
-                }
-            }
-        } catch (error: any) {
-            console.error('Error creating Palmpay account:', error);
-            return {
-                data: null,
-                error: {
-                    message: error?.response?.data?.message || error?.message || 'Failed to create Palmpay account'
-                }
-            }
-        }
-    } else {
-        return { data: null, error: { message: 'Palmpay account already exists, please refresh.' } }
-    }
-}
-
 export interface WalletBalance {
     balance: number,
     cashback_balance: number,
@@ -162,14 +104,13 @@ export const getLatestTransactions = async (): Promise<Response<Tables<'history'
     }
 }
 
-export const getTransactions = async (limit: number = 30, offset: number = 0): Promise<PaginatedResponse<Tables<'history'>[]>> => {
+export interface TransactionFilters { search?: string; status?: string; type?: string; date_from?: string; date_to?: string; sort?: 'asc' | 'desc' }
+
+export const getTransactions = async (limit: number = 30, offset: number = 0, filters?: TransactionFilters): Promise<PaginatedResponse<Tables<'history'>[]>> => {
     try {
-        const { data, status } = await microservice.get('/mobile/transactions/', {
-            params: {
-                limit,
-                offset
-            }
-        })
+        const params: Record<string, any> = { limit, offset }
+        for (const [k, v] of Object.entries(filters ?? {})) if (v) params[k] = v
+        const { data, status } = await microservice.get('/mobile/transactions/', { params })
         return data
     } catch (error: any) {
         return {
@@ -1003,3 +944,113 @@ export const getRecentTransferRecipients = async (
         }
     }
 }
+
+/** Where a deposit comes from; the fee can differ per channel (set in admin Pricing). */
+export type FundingChannel = 'checkout' | 'monnify_transfer' | 'palmpay_transfer'
+export interface FundingFeeQuote { fee: number; credit: number; enabled: boolean }
+
+/** What a deposit costs in funding fee, from the same database function that credits the wallet. Throws if unreadable. */
+export const getFundingFee = async (amount: number, channel: FundingChannel): Promise<FundingFeeQuote> => {
+    const { data } = await microservice.get('/mobile/funding-fee/', { params: { amount, channel } })
+    const q = data?.data
+    if (!q || typeof q.fee !== 'number' || typeof q.credit !== 'number') throw new Error('Fee quote unavailable')
+    return q
+}
+
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Dynamic promos (admin managed; the same data the website uses)
+// ---------------------------------------------------------------------------------------------------------------------
+export interface PromoTheme { palette?: string; from?: string; to?: string; accent?: string; emoji?: string }
+export interface ActivePromo {
+    slug: string
+    name: string
+    kind: string
+    headline: string | null
+    subtitle: string | null
+    bonus_name: string | null
+    cta_label: string | null
+    not_active_message: string | null
+    banner_image_url: string | null
+    theme: PromoTheme | null
+    max_plan_price: number
+    starts_at: string
+    ends_at: string
+    claims_per_user: number
+    phase: 'live' | 'upcoming' | 'off' | 'ended'
+    mode?: 'claim' | 'spin'
+    spins_per_user?: number
+}
+
+/** The promo running now (`active`) and the next scheduled one (`upcoming`). Never throws: no promo is a valid answer. */
+export const getActivePromo = async (): Promise<{ active: ActivePromo | null; upcoming: ActivePromo | null }> => {
+    try {
+        const { data } = await microservice.get('/mobile/promo/active/')
+        return { active: data?.data?.active ?? null, upcoming: data?.data?.upcoming ?? null }
+    } catch {
+        return { active: null, upcoming: null }
+    }
+}
+
+export interface PromoPlan {
+    id: number | string
+    category: 'super' | 'best' | 'regular'
+    network_name: string
+    final_price: number
+    name?: string | null
+    quantity?: string | null
+    duration?: string | null
+    value?: string | null
+}
+
+/** One gift plan per network for this user, or [] with the server's reason (already claimed, not live, fully claimed). */
+export const getPromoPlans = async (): Promise<{ plans: PromoPlan[]; message: string }> => {
+    const { data } = await microservice.get('/mobile/promo/plans/')
+    return { plans: Array.isArray(data?.data) ? data.data : [], message: data?.message || '' }
+}
+
+export interface PromoClaimResult { ok: boolean; pending: boolean; message: string }
+
+/** Claim the free gift. Server rules (eligibility, one per user, caps) decide; we just relay the outcome. */
+export const claimPromo = async (body: { phone: string; category: string; plan_id: number | string }): Promise<PromoClaimResult> => {
+    try {
+        const { data } = await microservice.post('/mobile/promo/claim/', body)
+        const pending = /pending/i.test(data?.message || '')
+        return { ok: !pending, pending, message: data?.message || 'Promo claimed successfully!' }
+    } catch (error: any) {
+        const d = error?.response?.data
+        return { ok: false, pending: false, message: d?.message || (typeof d?.error === 'string' ? d.error : '') || error?.message || 'Could not claim the promo.' }
+    }
+}
+
+// ---- the spin wheel (promo mode = spin): the draw, the odds and every limit live on the server ---------------------------
+export type SpinKind = 'value' | 'extra_spin' | 'perk' | 'nothing'
+export interface WheelPrize { id: number; kind: SpinKind; label: string; emoji: string; color: string | null }
+export interface SpinRecord {
+    id: string; spin_no: number; prize_id: number | null; kind: SpinKind; label: string; emoji: string; blurb: string
+    status: 'done' | 'won' | 'claiming' | 'delivered' | 'failed' | 'expired' | 'void' | 'needs_review'
+    claim_by: string | null; phone: string | null; plan_name: string | null
+}
+export interface SpinResult extends SpinRecord { spins_left: number; spins_allowed: number }
+export interface WheelState {
+    active: boolean
+    promo?: ActivePromo
+    prizes?: WheelPrize[]
+    spins_allowed?: number; spins_used?: number; spins_left?: number
+    spins?: SpinRecord[]
+    eligible?: boolean
+    winners?: { name: string; label: string; emoji: string }[]
+}
+export interface ClaimResult { status: 'delivered' | 'processing' | 'failed'; message: string; label?: string }
+
+const wheelCall = async <T,>(call: () => Promise<{ data: any }>): Promise<T> => {
+    try {
+        const { data } = await call()
+        return data?.data as T
+    } catch (error: any) {
+        throw new Error(error?.response?.data?.message || (error?.code === 'ECONNABORTED' ? 'That took too long. Please try again.' : error?.message) || 'Something went wrong')
+    }
+}
+export const getWheelState = () => wheelCall<WheelState>(() => microservice.get('/mobile/promo/spin/state/'))
+export const spinTheWheel = () => wheelCall<SpinResult>(() => microservice.post('/mobile/promo/spin/', {}, { timeout: 30_000 }))
+export const claimWheelPrize = (spin_id: string, phone: string) => wheelCall<ClaimResult>(() => microservice.post('/mobile/promo/spin/claim/', { spin_id, phone }, { timeout: 60_000 }))

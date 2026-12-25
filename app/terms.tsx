@@ -3,9 +3,10 @@ import Header from '@/components/transactions/header';
 import { COLORS } from '@/constants/colors';
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { ScrollView, Text, useColorScheme, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useColorScheme } from '@/hooks/useColorScheme'
 
 const TermsScreen = () => {
   const colorScheme = useColorScheme();
@@ -153,7 +154,7 @@ We aim to respond to all inquiries within 24 hours.`
   ];
 
   return (
-    <SafeAreaView className={`flex-1 bg-background ${theme}`} edges={['bottom']}>
+    <SafeAreaView className="flex-1 bg-background" edges={['bottom']}>
       <StarryBackground intensity="light">
         {/* Header */}
         <Header title={'Terms of Service'} />
@@ -163,7 +164,7 @@ We aim to respond to all inquiries within 24 hours.`
           showsVerticalScrollIndicator={false}
         >
           {/* Introduction */}
-          <Animated.View entering={FadeIn.delay(200)} className="mb-6">
+          <Animated.View entering={FadeIn.delay(200)} style={{ marginBottom: 24 }}>
             <View className="bg-primary/10 rounded-xl p-4 mb-4">
               <View className="flex-row items-center mb-2">
                 <Ionicons name="document-text" size={24} color={colors.primary} />
@@ -180,8 +181,8 @@ We aim to respond to all inquiries within 24 hours.`
           </Animated.View>
 
           {/* Important Notice */}
-          <Animated.View entering={FadeIn.delay(300)} className="mb-6">
-            <View className="bg-orange-500/10 border border-orange-500/20 rounded-xl p-4">
+          <Animated.View entering={FadeIn.delay(300)} style={{ marginBottom: 24 }}>
+            <View className="bg-orange-500/10   rounded-xl p-4">
               <View className="flex-row items-center mb-2">
                 <Ionicons name="warning" size={20} color="#f97316" />
                 <Text className="text-orange-600 dark:text-orange-400 font-semibold ml-2">
@@ -200,9 +201,9 @@ We aim to respond to all inquiries within 24 hours.`
             <Animated.View
               key={section.title}
               entering={FadeIn.delay(400 + index * 50)}
-              className="mb-6"
+              style={{ marginBottom: 24 }}
             >
-              <View className="bg-secondary/80 rounded-xl p-4 border border-border">
+              <View className="bg-secondary/80 rounded-xl p-4  ">
                 <Text className="text-foreground font-bold text-base mb-3">
                   {index + 1}. {section.title}
                 </Text>
@@ -214,8 +215,8 @@ We aim to respond to all inquiries within 24 hours.`
           ))}
 
           {/* Agreement Confirmation */}
-          <Animated.View entering={FadeIn.delay(1000)} className="mb-6">
-            <View className="bg-green-500/10 border border-border rounded-xl p-4">
+          <Animated.View entering={FadeIn.delay(1000)} style={{ marginBottom: 24 }}>
+            <View className="bg-green-500/10   rounded-xl p-4">
               <View className="flex-row items-center mb-2">
                 <Ionicons name="checkmark-circle" size={20} color="#22c55e" />
                 <Text className="text-green-600 dark:text-green-400 font-semibold ml-2">
@@ -230,7 +231,7 @@ We aim to respond to all inquiries within 24 hours.`
           </Animated.View>
 
           {/* Footer */}
-          <Animated.View entering={FadeIn.delay(1200)} className="mb-8">
+          <Animated.View entering={FadeIn.delay(1200)} style={{ marginBottom: 32 }}>
             <View className="bg-secondary rounded-xl p-4">
               <Text className="text-center text-muted-foreground text-xs">
                 These Terms & Conditions are governed by the laws of the Federal Republic of Nigeria. 

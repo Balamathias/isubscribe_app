@@ -75,7 +75,16 @@
           ]
         }
       ],
-      "./plugins/with-android-theme"
+      "./plugins/with-android-theme",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "enableBackgroundPlayback": false,
+          "enableBackgroundRecording": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

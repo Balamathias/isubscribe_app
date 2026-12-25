@@ -1,8 +1,9 @@
 import { microservice } from '@/services/ai.ms'
 
 export interface KronaAction { type: 'action'; kind: 'airtime' | 'data' | 'open_page'; title: string; subtitle: string; cta: string; href: string }
-export interface KronaReply { conversation_id: string; reply: string; fallback: boolean; ticket: { number: number; id: string } | null; actions?: KronaAction[] }
-export interface KronaMsg { role: 'user' | 'assistant'; content: string; created_at?: string; ticket?: { number: number; id: string } | null; actions?: KronaAction[] }
+export interface KronaReply { conversation_id: string; reply: string; fallback: boolean; ticket: TicketRef | null; actions?: KronaAction[] }
+export interface KronaMsg { role: 'user' | 'assistant'; content: string; created_at?: string; ticket?: TicketRef | null; actions?: KronaAction[] }
+export interface TicketRef { number: number; id: string; whatsapp_url?: string | null }
 export interface KronaConversationRow { id: string; title: string; updated_at?: string }
 
 type Result<T> = { data: T | null; error?: { message: string }; status?: number }
@@ -50,6 +51,7 @@ export const toAppHref = (href: string): string | null => {
     '/dashboard/settings': '/(tabs)/settings',
     '/dashboard': '/(tabs)',
     '/dashboard/share': '/(tabs)/settings',
+    '/dashboard/promo': '/promo',
   }
   const target = map[path]
   return target ? `${target}${suffix}` : null
@@ -58,7 +60,12 @@ export const toAppHref = (href: string): string | null => {
 
 // ---- support requests (a person on the team replies here) -------------------------------------------------------------
 export interface SupportMessage { id: string; from: 'you' | 'support' | 'krona' | 'system'; body: string; created_at: string }
-export interface SupportTicket { id: string; number: number; subject: string; status: 'open' | 'pending' | 'resolved' | 'closed' | string; messages: SupportMessage[] }
+export interface SupportTicket { id: string; number: number; subject: string; status: 'open' | 'pending' | 'resolved' | 'closed' | string; whatsapp_url?: string | null; messages: SupportMessage[] }
+
+/** "Talk to a person". One request per conversation while it is open: the server adds to it instead of opening another. */
+export const createSupportTicket = async (body: { subject: string; message: string; conversation_id?: string | null }): Promise<Result<TicketRef>> => {
+  try { return (await microservice.post('/mobile/support/tickets/', { ...body, conversation_id: body.conversation_id || undefined })).data } catch (e) { return fail(e) }
+}
 
 export const getSupportTicket = async (id: string): Promise<Result<SupportTicket>> => {
   const pid = pathId(id); if (!pid) return badId()

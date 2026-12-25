@@ -978,6 +978,8 @@ export interface ActivePromo {
     ends_at: string
     claims_per_user: number
     phase: 'live' | 'upcoming' | 'off' | 'ended'
+    mode?: 'claim' | 'spin'
+    spins_per_user?: number
 }
 
 /** The promo running now (`active`) and the next scheduled one (`upcoming`). Never throws: no promo is a valid answer. */
@@ -1020,3 +1022,35 @@ export const claimPromo = async (body: { phone: string; category: string; plan_i
         return { ok: false, pending: false, message: d?.message || (typeof d?.error === 'string' ? d.error : '') || error?.message || 'Could not claim the promo.' }
     }
 }
+
+// ---- the spin wheel (promo mode = spin): the draw, the odds and every limit live on the server ---------------------------
+export type SpinKind = 'value' | 'extra_spin' | 'perk' | 'nothing'
+export interface WheelPrize { id: number; kind: SpinKind; label: string; emoji: string; color: string | null }
+export interface SpinRecord {
+    id: string; spin_no: number; prize_id: number | null; kind: SpinKind; label: string; emoji: string; blurb: string
+    status: 'done' | 'won' | 'claiming' | 'delivered' | 'failed' | 'expired' | 'void' | 'needs_review'
+    claim_by: string | null; phone: string | null; plan_name: string | null
+}
+export interface SpinResult extends SpinRecord { spins_left: number; spins_allowed: number }
+export interface WheelState {
+    active: boolean
+    promo?: ActivePromo
+    prizes?: WheelPrize[]
+    spins_allowed?: number; spins_used?: number; spins_left?: number
+    spins?: SpinRecord[]
+    eligible?: boolean
+    winners?: { name: string; label: string; emoji: string }[]
+}
+export interface ClaimResult { status: 'delivered' | 'processing' | 'failed'; message: string; label?: string }
+
+const wheelCall = async <T,>(call: () => Promise<{ data: any }>): Promise<T> => {
+    try {
+        const { data } = await call()
+        return data?.data as T
+    } catch (error: any) {
+        throw new Error(error?.response?.data?.message || (error?.code === 'ECONNABORTED' ? 'That took too long. Please try again.' : error?.message) || 'Something went wrong')
+    }
+}
+export const getWheelState = () => wheelCall<WheelState>(() => microservice.get('/mobile/promo/spin/state/'))
+export const spinTheWheel = () => wheelCall<SpinResult>(() => microservice.post('/mobile/promo/spin/', {}, { timeout: 30_000 }))
+export const claimWheelPrize = (spin_id: string, phone: string) => wheelCall<ClaimResult>(() => microservice.post('/mobile/promo/spin/claim/', { spin_id, phone }, { timeout: 60_000 }))

@@ -1,4 +1,5 @@
 import { Ambient, ConfettiBurst } from '@/components/promo/particles'
+import { SpinGame } from '@/components/promo/spin/spin-game'
 import { PrizeWheel, SEGMENTS, degreesToLand, type WheelSegment } from '@/components/promo/wheel'
 import { useSession } from '@/components/session-context'
 import { useCountdown } from '@/hooks/useCountdown'
@@ -57,6 +58,12 @@ function Chip({ icon, text }: { icon: keyof typeof Ionicons.glyphMap; text: stri
  * says is yours, so the wheel always lands on what really happened.
  */
 export default function PromoScreen() {
+  const { data: promos } = useActivePromo()
+  // A wheel promo is a different game (several spins, random prizes); everything else is the one-free-gift claim below.
+  return promos?.active?.mode === 'spin' ? <SpinGame promo={promos.active} /> : <ClaimPromoScreen />
+}
+
+function ClaimPromoScreen() {
   const insets = useSafeAreaInsets()
   const { width } = useWindowDimensions()
   const qc = useQueryClient()
@@ -177,9 +184,10 @@ export default function PromoScreen() {
   }
 
   const rules = [
-    shown.claims_per_user ? { icon: 'gift-outline' as const, text: `${shown.claims_per_user} gift per person` } : null,
+    shown.mode === 'spin' ? { icon: 'refresh-outline' as const, text: `${shown.spins_per_user ?? 3} spins each` }
+      : shown.claims_per_user ? { icon: 'gift-outline' as const, text: `${shown.claims_per_user} gift per person` } : null,
     shown.ends_at ? { icon: 'time-outline' as const, text: `Ends ${new Date(shown.ends_at).toLocaleDateString('en-NG', { day: 'numeric', month: 'short' })}` } : null,
-    shown.max_plan_price ? { icon: 'sparkles-outline' as const, text: `Worth up to ${formatNaira(shown.max_plan_price)}` } : null,
+    shown.mode !== 'spin' && shown.max_plan_price ? { icon: 'sparkles-outline' as const, text: `Worth up to ${formatNaira(shown.max_plan_price)}` } : null,
   ].filter(Boolean) as { icon: keyof typeof Ionicons.glyphMap; text: string }[]
 
   // WELCOME ------------------------------------------------------------------------------------------------------------

@@ -51,6 +51,7 @@ export const toAppHref = (href: string): string | null => {
     '/dashboard/settings': '/(tabs)/settings',
     '/dashboard': '/(tabs)',
     '/dashboard/share': '/(tabs)/settings',
+    '/dashboard/promo': '/promo',
   }
   const target = map[path]
   return target ? `${target}${suffix}` : null

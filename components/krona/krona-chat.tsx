@@ -14,7 +14,7 @@ import { Ionicons } from '@expo/vector-icons'
 import * as Haptics from 'expo-haptics'
 import { router } from 'expo-router'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { ActivityIndicator, FlatList, Keyboard, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native'
+import { ActivityIndicator, FlatList, Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native'
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -33,13 +33,11 @@ const Dot = ({ delay, color }: { delay: number; color: string }) => {
 const ActionCard = ({ a }: { a: KronaAction }) => {
   const { colors } = useThemedColors()
   const target = toAppHref(a.href)
-  // The app's giveaway screen does not have the spin wheel yet: open the website for it.
-  const web = a.href.split('?')[0] === '/dashboard/promo' ? 'https://www.isubscribe.ng/dashboard/promo' : null
   return (
     <Tap
-      disabled={!target && !web}
+      disabled={!target}
       haptic="light"
-      onPress={() => { if (web) Linking.openURL(web).catch(() => {}); else if (target) router.push(target as any) }}
+      onPress={() => { if (target) router.push(target as any) }}
       style={{ backgroundColor: colors.muted, borderRadius: 18, borderCurve: 'continuous', padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 }}
     >
       <View style={{ flex: 1 }}>

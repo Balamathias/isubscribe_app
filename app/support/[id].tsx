@@ -1,5 +1,6 @@
 import { FloatingComposer } from '@/components/ui/floating-composer'
 import { GlassSurface } from '@/components/ui/glass-surface'
+import { WhatsAppButton } from '@/components/ui/whatsapp-button'
 import { Tap } from '@/components/ui/tap'
 import { useThemedColors } from '@/hooks/useThemedColors'
 import { useTokens } from '@/hooks/useTokens'
@@ -84,6 +85,7 @@ export default function SupportThread() {
             </View>
             <Text numberOfLines={1} style={{ flex: 1, color: t.muted, fontSize: 14 }}>{ticket?.subject}</Text>
           </View>
+          {!closed && !!ticket?.whatsapp_url && <View style={{ paddingHorizontal: 20, paddingBottom: 10 }}><WhatsAppButton url={ticket.whatsapp_url} /></View>}
           <FlatList
             ref={list}
             data={messages}

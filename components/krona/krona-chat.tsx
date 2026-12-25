@@ -3,16 +3,18 @@ import { Tap } from '@/components/ui/tap'
 import { KronaMark } from '@/components/krona/krona-mark'
 import { Markdown } from '@/components/krona/markdown'
 import { FloatingComposer } from '@/components/ui/floating-composer'
+import { WhatsAppButton } from '@/components/ui/whatsapp-button'
+import { openWhatsApp } from '@/lib/whatsapp'
 import { GlassSurface } from '@/components/ui/glass-surface'
 import { useThemedColors } from '@/hooks/useThemedColors'
 import { useTokens } from '@/hooks/useTokens'
-import { getKronaConversation, getKronaConversations, KronaAction, KronaMsg, sendKronaMessage, toAppHref } from '@/services/krona'
+import { createSupportTicket, getKronaConversation, getKronaConversations, KronaAction, KronaMsg, sendKronaMessage, toAppHref } from '@/services/krona'
 import { Icon } from '@/components/ui/icon'
 import { Ionicons } from '@expo/vector-icons'
 import * as Haptics from 'expo-haptics'
 import { router } from 'expo-router'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { ActivityIndicator, FlatList, Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native'
+import { ActivityIndicator, FlatList, Keyboard, KeyboardAvoidingView, Linking, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native'
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -31,11 +33,13 @@ const Dot = ({ delay, color }: { delay: number; color: string }) => {
 const ActionCard = ({ a }: { a: KronaAction }) => {
   const { colors } = useThemedColors()
   const target = toAppHref(a.href)
+  // The app's giveaway screen does not have the spin wheel yet: open the website for it.
+  const web = a.href.split('?')[0] === '/dashboard/promo' ? 'https://www.isubscribe.ng/dashboard/promo' : null
   return (
     <Tap
-      disabled={!target}
+      disabled={!target && !web}
       haptic="light"
-      onPress={() => { if (target) router.push(target as any) }}
+      onPress={() => { if (web) Linking.openURL(web).catch(() => {}); else if (target) router.push(target as any) }}
       style={{ backgroundColor: colors.muted, borderRadius: 18, borderCurve: 'continuous', padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 }}
     >
       <View style={{ flex: 1 }}>
@@ -73,6 +77,7 @@ const Bubble = ({ m }: { m: KronaMsg }) => {
           <Ionicons name="chevron-forward" size={16} color={t.primary} />
         </Pressable>
       )}
+      <WhatsAppButton url={m.ticket?.whatsapp_url} />
       {m.actions?.map((a, i) => <ActionCard key={i} a={a} />)}
     </View>
   )
@@ -87,6 +92,8 @@ export default function KronaChat() {
   const [conversationId, setConversationId] = useState<string | null>(null)
   const [text, setText] = useState('')
   const [sending, setSending] = useState(false)
+  const [escalating, setEscalating] = useState(false)
+  const [fallback, setFallback] = useState(false)     // Krona could not answer: offer a person prominently
   const [historyOpen, setHistoryOpen] = useState(false)
   const [kbOpen, setKbOpen] = useState(false)
   useEffect(() => {
@@ -107,6 +114,7 @@ export default function KronaChat() {
     setSending(true)
     const res = await sendKronaMessage(t, conversationId)
     setSending(false)
+    setFallback(!res.data || res.data.fallback)
     if (res.data) {
       setConversationId(res.data.conversation_id)
       setMessages((m) => [...m, { role: 'assistant', content: res.data!.reply, ticket: res.data!.ticket, actions: res.data!.actions }])
@@ -118,12 +126,30 @@ export default function KronaChat() {
     }
   }, [conversationId, qc, sending])
 
-  const newChat = () => { Haptics.selectionAsync(); setMessages([]); setConversationId(null); setText('') }
+  const talkToPerson = async () => {
+    if (escalating || sending) return
+    setEscalating(true)
+    const lastUser = [...messages].reverse().find((m) => m.role === 'user')?.content || 'I need help from the support team'
+    const res = await createSupportTicket({ subject: lastUser.slice(0, 80), message: lastUser, conversation_id: conversationId })
+    setEscalating(false)
+    if (!res.data) {
+      setMessages((m) => [...m, { role: 'assistant', content: res.error?.message || "I couldn't send that to support. Please try again." }])
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error)
+      return
+    }
+    const ticket = res.data
+    setFallback(false)
+    setMessages((m) => [...m, { role: 'assistant', content: `I've passed this to our support team (request #${ticket.number}). Continue on WhatsApp to chat with them.`, ticket }])
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
+    openWhatsApp(ticket.whatsapp_url)
+  }
+
+  const newChat = () => { Haptics.selectionAsync(); setMessages([]); setConversationId(null); setText(''); setFallback(false) }
 
   const open = async (id: string) => {
     setHistoryOpen(false)
     const res = await getKronaConversation(id)
-    if (res.data) { setConversationId(res.data.id); setMessages(res.data.messages) }
+    if (res.data) { setConversationId(res.data.id); setMessages(res.data.messages); setFallback(false) }
   }
 
   const empty = messages.length === 0
@@ -164,6 +190,15 @@ export default function KronaChat() {
           </View>
         ) : (
           messages.map((m, i) => <Bubble key={i} m={m} />)
+        )}
+        {!empty && !sending && (
+          <Tap haptic="light" disabled={escalating} onPress={talkToPerson} accessibilityRole="button"
+            style={fallback
+              ? { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.primary, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 11 }
+              : { alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 6 }}>
+            {escalating ? <ActivityIndicator size="small" color={fallback ? '#fff' : colors.mutedForeground} /> : <Ionicons name="headset-outline" size={fallback ? 17 : 14} color={fallback ? '#fff' : colors.mutedForeground} />}
+            <Text style={{ color: fallback ? '#fff' : colors.mutedForeground, fontSize: fallback ? 15 : 13, fontWeight: fallback ? '700' : '500' }}>{fallback ? 'Send to support' : 'Talk to a person'}</Text>
+          </Tap>
         )}
         {sending && (
           <View style={{ flexDirection: 'row', gap: 5, paddingVertical: 6 }}>

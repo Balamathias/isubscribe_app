@@ -1,6 +1,7 @@
 import StarryBackground from '@/components/starry-background'
 import Header from '@/components/transactions/header'
 import { COLORS } from '@/constants/colors'
+import { openWhatsApp, whatsappLink } from '@/lib/whatsapp'
 import { Ionicons } from '@expo/vector-icons'
 import { router } from 'expo-router'
 import React from 'react'
@@ -15,7 +16,7 @@ const HelpScreen = () => {
   const colors = COLORS[theme]
 
   const handleWhatsAppPress = () => {
-    Linking.openURL(`whatsapp://send?phone=+2347049597498&text=${encodeURIComponent('My dearest gentle isubscribe,\n\n> Please briefly describe how we may help you...')}`)
+    openWhatsApp(whatsappLink('My dearest gentle isubscribe,\n\n> Please briefly describe how we may help you...'))
   }
 
   const handleEmailPress = () => {

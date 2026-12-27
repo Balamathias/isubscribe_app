@@ -1,4 +1,4 @@
-import { GlassCard, PhoneField } from '@/components/purchase/fields'
+import { PhoneField } from '@/components/purchase/fields'
 import PurchaseSheet, { type PurchaseSpec } from '@/components/purchase/purchase-sheet'
 import { useSession } from '@/components/session-context'
 import { StickyFooter } from '@/components/purchase/sticky-footer'
@@ -34,9 +34,8 @@ export default function BuyEducation() {
   const { data: servicesData, isLoading, isError, refetch } = useListEducationServices()
   const { mutateAsync: verifyProfile } = useVerifyEducationMerchant()
 
-  const [type, setType] = useState<ServiceType>('jamb')
+  const [type, setType] = useState<ServiceType>('waec')
   const [service, setService] = useState<EducationService | null>(null)
-  const [quantity, setQuantity] = useState(1)
   const [profileId, setProfileId] = useState('')
   const [phone, setPhone] = useState(() => toLocalPhone(profile?.phone || ''))
   const [verified, setVerified] = useState<string | null>(null)
@@ -54,9 +53,9 @@ export default function BuyEducation() {
   }, [servicesData])
   const services = byType[type]
   const needsProfile = type === 'jamb' || type === 'de'
-  const total = (service?.price ?? 0) * quantity
+  const total = service?.price ?? 0
 
-  useEffect(() => { setService(null); setQuantity(1); setProfileId(''); setVerified(null); setVerifyError(null) }, [type])
+  useEffect(() => { setService(null); setProfileId(''); setVerified(null); setVerifyError(null) }, [type])
 
   useEffect(() => {
     setVerified(null); setVerifyError(null)
@@ -89,12 +88,11 @@ export default function BuyEducation() {
       allowCashback: true,
       rows: [
         { label: 'Service', value: service.name || service.variation_code },
-        { label: 'Quantity', value: `${quantity} ${quantity === 1 ? 'PIN' : 'PINs'}` },
         ...(needsProfile ? [{ label: 'Profile', value: `${profileId}${verified && verified !== 'Verified' ? ` · ${verified}` : ''}` }] : []),
         { label: 'Phone', value: p },
       ],
       buildBody: (method) => ({
-        channel: 'education', service_type: type, variation_code: service.variation_code, phone: p, quantity, payment_method: method, amount: total,
+        channel: 'education', service_type: type, variation_code: service.variation_code, phone: p, quantity: 1, payment_method: method, amount: total,
         ...(needsProfile ? { billers_code: profileId, profile_id: profileId } : {})
       }),
       renderResult: (row) => {
@@ -110,7 +108,7 @@ export default function BuyEducation() {
         )
       }
     }
-  }, [ready, service, phone, total, quantity, needsProfile, profileId, verified, type, t])
+  }, [ready, service, phone, total, needsProfile, profileId, verified, type, t])
 
   return (
     <>
@@ -159,17 +157,6 @@ export default function BuyEducation() {
             {!!verified && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, padding: 14, borderRadius: 18, backgroundColor: '#10b9811a' }}><Ionicons name="checkmark-circle" size={22} color="#10b981" /><Text style={{ color: t.text, fontSize: 16, fontWeight: '600', flex: 1 }}>{verified}</Text></View>}
             {!!verifyError && <View style={{ flexDirection: 'row', gap: 8, padding: 14, borderRadius: 18, backgroundColor: '#ef44441a' }}><Ionicons name="alert-circle" size={18} color="#ef4444" /><Text style={{ color: t.text, fontSize: 14, flex: 1 }}>{verifyError}</Text></View>}
           </View>
-        )}
-
-        {!!service && type === 'waec' && (
-          <GlassCard style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 14 }}>
-            <Text style={{ color: t.text, fontSize: 16, fontWeight: '600' }}>Quantity</Text>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-              <Tap haptic="selection" onPress={() => setQuantity((q) => Math.max(1, q - 1))} style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: t.fill, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="remove" size={20} color={t.text} /></Tap>
-              <Text style={{ color: t.text, fontSize: 20, fontWeight: '700', minWidth: 24, textAlign: 'center', fontVariant: ['tabular-nums'] }}>{quantity}</Text>
-              <Tap haptic="selection" onPress={() => setQuantity((q) => Math.min(5, q + 1))} style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: t.fill, alignItems: 'center', justifyContent: 'center' }}><Ionicons name="add" size={20} color={t.text} /></Tap>
-            </View>
-          </GlassCard>
         )}
 
         <PhoneField value={phone} onChange={setPhone} network={null} />

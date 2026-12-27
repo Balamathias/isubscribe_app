@@ -1,7 +1,8 @@
 import { supabase } from '@/lib/supabase';
 import axios from 'axios';
 
-const API_URL = 'https://isubscribe-ai-microservice.vercel.app/api/v1';
+// Our own domain: Airtel Nigeria does not answer *.vercel.app.
+const API_URL = 'https://api.isubscribe.ng/api/v1';
 // const API_URL = 'https://c97f929eb901.ngrok-free.app/api/v1';
 
 

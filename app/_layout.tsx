@@ -10,6 +10,7 @@ import { Appearance, AppState } from 'react-native';
 
 import { SessionProvider } from '@/components/session-context';
 import { AppToast } from '@/config/toast-config';
+import { CaptchaHost } from '@/components/auth/captcha-host';
 import { useThemedColors } from '@/hooks/useThemedColors';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from '@/lib/query-client';
@@ -179,6 +180,7 @@ function AppContent() {
           <GestureHandlerRootView style={{ flex: 1 }}>
             <SessionProvider>
                 <Routes />
+                <CaptchaHost />
                 <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
                 <AppToast />
             </SessionProvider>

@@ -1,3 +1,4 @@
+import { captchaToken } from '@/lib/captcha'
 import { microservice } from './ai.ms'
 import { makeRedirectUri } from 'expo-auth-session'
 import * as WebBrowser from 'expo-web-browser'
@@ -59,6 +60,7 @@ export const friendlyAuthError = (error: any): string => {
   const msg = (error?.message as string | undefined) ?? ''
   if (code === 'invalid_credentials' || /invalid login credentials/i.test(msg)) return 'Email or password is incorrect.'
   if (code === 'over_request_rate_limit' || code === 'over_email_send_rate_limit' || /rate limit|too many/i.test(msg)) return 'Too many attempts. Please wait a minute and try again.'
+  if (code === 'captcha_failed' || /captcha/i.test(msg)) return 'We could not confirm you are human. Please try again.'
   if (code === 'otp_expired' || /expired|invalid.*(token|otp)/i.test(msg)) return 'That code is invalid or has expired. Request a new one.'
   if (code === 'weak_password') return 'Choose a stronger password.'
   if (/network|fetch failed|timeout/i.test(msg)) return 'No connection. Check your internet and try again.'
@@ -68,7 +70,8 @@ export const friendlyAuthError = (error: any): string => {
 export const signIn = async (email: string, password: string) => {
   const { error } = await supabase.auth.signInWithPassword({
     email: email.trim().toLowerCase(),
-    password
+    password,
+    options: { captchaToken: await captchaToken() },
   })
 
   if (error) throw error
@@ -87,7 +90,7 @@ export const signUp = async ({ email, password, metadata={} }: { email: string, 
 
     if (status?.exists) {
         if (!status.onboarded) {
-            await supabase.auth.resend({ email, type: "signup" })
+            await supabase.auth.resend({ email, type: "signup", options: { captchaToken: await captchaToken() } })
             return { message: 'Account created successfully.', status: 200, statusText: 'OK', data: null}
         }
         return { error: { message: `User with this email - ${email} already exists.` } }
@@ -99,6 +102,7 @@ export const signUp = async ({ email, password, metadata={} }: { email: string, 
         phone: metadata?.phone,
         options: {
             data: metadata,
+            captchaToken: await captchaToken(),
         }
     })
 
@@ -146,7 +150,7 @@ export async function resendOtp(payload: { email: string }) {
   const { error, data  } = await supabase.auth.resend({
     type: 'signup',
     email: payload?.email,
-   
+    options: { captchaToken: await captchaToken() },
   })
 
   if (error) {
@@ -159,6 +163,7 @@ export async function resendOtp(payload: { email: string }) {
 export const requestPasswordResetOTP = async (email: string) => {
   const { data, error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
     redirectTo: redirectTo,
+    captchaToken: await captchaToken(),
   })
 
   if (error) throw error

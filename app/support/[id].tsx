@@ -17,7 +17,8 @@ import Toast from 'react-native-toast-message'
 
 const STATUS: Record<string, { label: string; color: string }> = {
   open: { label: 'Open', color: '#3b82f6' },
-  pending: { label: 'Waiting for you', color: '#f59e0b' },
+  pending: { label: 'In review', color: '#f59e0b' },
+  waiting_customer: { label: 'Waiting for you', color: '#f59e0b' },
   resolved: { label: 'Resolved', color: '#10b981' },
   closed: { label: 'Closed', color: '#64748b' },
 }
@@ -55,6 +56,9 @@ export default function SupportThread() {
     lastSupport.current = n
     if (messages.length) setTimeout(() => list.current?.scrollToEnd({ animated: true }), 80)
   }, [messages.length]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // loading the thread marks it read on the server: refresh the list so the badge clears
+  useEffect(() => { if (messages.length) qc.invalidateQueries({ queryKey: ['support-tickets'] }) }, [messages.length, qc])
 
   const send = async () => {
     const body = text.trim()

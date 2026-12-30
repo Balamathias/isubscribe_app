@@ -1,5 +1,6 @@
 import { NativeTabs } from 'expo-router/unstable-native-tabs'
 import React from 'react'
+import { useSupportTickets } from '@/hooks/useSupportTickets'
 import { useTokens } from '@/hooks/useTokens'
 import { DynamicColorIOS, Platform } from 'react-native'
 
@@ -12,6 +13,7 @@ const accent = Platform.OS === 'ios' ? DynamicColorIOS({ light: '#7c3aed', dark:
  */
 export default function TabsLayout() {
   const t = useTokens()
+  const { unread } = useSupportTickets()
   // Android's Material bar defaults to the system's lavender surface; give it the app's own background, a soft brand pill
   // behind the selected tab, and muted/brand icon + label colours. (iOS keeps the system glass.)
   const android = Platform.OS === 'android' ? {
@@ -44,6 +46,7 @@ export default function TabsLayout() {
           renderingMode="template"
         />
         <NativeTabs.Trigger.Label>Krona</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Badge hidden={!unread}>{String(unread)}</NativeTabs.Trigger.Badge>
       </NativeTabs.Trigger>
     </NativeTabs>
   )

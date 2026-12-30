@@ -60,11 +60,15 @@ export const toAppHref = (href: string): string | null => {
 
 // ---- support requests (a person on the team replies here) -------------------------------------------------------------
 export interface SupportMessage { id: string; from: 'you' | 'support' | 'krona' | 'system'; body: string; created_at: string }
-export interface SupportTicket { id: string; number: number; subject: string; status: 'open' | 'pending' | 'resolved' | 'closed' | string; whatsapp_url?: string | null; messages: SupportMessage[] }
+export interface SupportTicket { id: string; number: number; subject: string; status: 'open' | 'pending' | 'waiting_customer' | 'resolved' | 'closed' | string; unread?: boolean; whatsapp_url?: string | null; messages: SupportMessage[] }
 
 /** "Talk to a person". One request per conversation while it is open: the server adds to it instead of opening another. */
 export const createSupportTicket = async (body: { subject: string; message: string; conversation_id?: string | null }): Promise<Result<TicketRef>> => {
   try { return (await microservice.post('/mobile/support/tickets/', { ...body, conversation_id: body.conversation_id || undefined })).data } catch (e) { return fail(e) }
+}
+
+export const getSupportTickets = async (): Promise<Result<Omit<SupportTicket, 'messages'>[]>> => {
+  try { return (await microservice.get('/mobile/support/tickets/')).data } catch (e) { return fail(e) }
 }
 
 export const getSupportTicket = async (id: string): Promise<Result<SupportTicket>> => {

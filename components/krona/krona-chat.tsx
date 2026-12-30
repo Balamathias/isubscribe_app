@@ -2,6 +2,7 @@ import { useSession } from '@/components/session-context'
 import { Tap } from '@/components/ui/tap'
 import { KronaMark } from '@/components/krona/krona-mark'
 import { Markdown } from '@/components/krona/markdown'
+import { useSupportTickets } from '@/hooks/useSupportTickets'
 import { FloatingComposer } from '@/components/ui/floating-composer'
 import { WhatsAppButton } from '@/components/ui/whatsapp-button'
 import { openWhatsApp } from '@/lib/whatsapp'
@@ -86,6 +87,7 @@ export default function KronaChat() {
   const insets = useSafeAreaInsets()
   const { profile } = useSession()
   const qc = useQueryClient()
+  const { unreadTickets } = useSupportTickets()
   const [messages, setMessages] = useState<KronaMsg[]>([])
   const [conversationId, setConversationId] = useState<string | null>(null)
   const [text, setText] = useState('')
@@ -163,6 +165,16 @@ export default function KronaChat() {
           <Icon sf="square.and.pencil" ion="create-outline" color={colors.foreground} size={22} />
         </Pressable>
       </View>
+
+      {unreadTickets.slice(0, 3).map((ticket) => (
+        <Tap key={ticket.id} haptic="selection" onPress={() => router.push({ pathname: '/support/[id]', params: { id: ticket.id } } as any)}
+          accessibilityRole="button" accessibilityLabel={`New reply on support request ${ticket.number}`}
+          style={{ marginHorizontal: 18, marginBottom: 6, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.muted, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 11 }}>
+          <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: '#7c3aed' }} />
+          <Text numberOfLines={1} style={{ flex: 1, color: colors.foreground, fontSize: 14, fontWeight: '600' }}>Support replied · #{ticket.number} {ticket.subject}</Text>
+          <Icon sf="chevron.right" ion="chevron-forward" color={colors.mutedForeground} size={14} />
+        </Tap>
+      ))}
 
       <ScrollView
         ref={scroller}

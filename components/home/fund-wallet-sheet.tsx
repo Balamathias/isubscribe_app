@@ -445,7 +445,7 @@ const FundWalletBottomSheet: React.FC<FundWalletBottomSheetProps> = ({ isVisible
   const getTitle = () => {
     switch (flow) {
       case 'checkout_form':
-        return 'Fund Wallet';
+        return 'Fund wallet';
       case 'processing':
         return 'Processing';
       case 'success':
@@ -455,7 +455,7 @@ const FundWalletBottomSheet: React.FC<FundWalletBottomSheetProps> = ({ isVisible
       case 'generate_account':
         return 'Create Account';
       default:
-        return 'Fund Your Wallet';
+        return 'Fund wallet';
     }
   };
 

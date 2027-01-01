@@ -453,7 +453,7 @@ const FundWalletBottomSheet: React.FC<FundWalletBottomSheetProps> = ({ isVisible
       case 'failed':
         return 'Failed';
       case 'generate_account':
-        return 'Create Account';
+        return 'Your account number';
       default:
         return 'Fund wallet';
     }

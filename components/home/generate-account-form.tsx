@@ -1,11 +1,11 @@
-import { useThemedColors } from '@/hooks/useThemedColors';
-import { useGenerateReservedAccount } from '@/services/api-hooks';
-import { Ionicons } from '@expo/vector-icons';
+import { useTokens } from '@/hooks/useTokens';
+import { QUERY_KEYS, useGenerateReservedAccount } from '@/services/api-hooks';
 import { useQueryClient } from '@tanstack/react-query';
 import React, { useState } from 'react';
-import { ActivityIndicator, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Linking, Text, TextInput, View } from 'react-native';
 import Toast from 'react-native-toast-message';
 import BottomSheet from '../ui/bottom-sheet';
+import { Tap } from '../ui/tap';
 
 interface GenerateAccountFormProps {
   isVisible: boolean;
@@ -15,246 +15,91 @@ interface GenerateAccountFormProps {
   isInline?: boolean;
 }
 
-const GenerateAccountForm: React.FC<GenerateAccountFormProps> = ({
-  isVisible,
-  onClose,
-  onSuccess,
-  isInline = false,
-}) => {
-  const [selectedMethod, setSelectedMethod] = useState<'bvn' | 'nin'>('nin');
-  const [inputValue, setInputValue] = useState('');
-  const [errors, setErrors] = useState<string>('');
+const IDS = {
+  nin: { label: 'NIN', code: '*346#' },
+  bvn: { label: 'BVN', code: '*565*0#' },
+} as const;
+type Kind = keyof typeof IDS;
 
-  const { colors } = useThemedColors()
-  
+/** Opens the member's own bank account number. Same one-field form as the web. */
+const GenerateAccountForm: React.FC<GenerateAccountFormProps> = ({ isVisible, onClose, onSuccess, isInline = false }) => {
+  const [kind, setKind] = useState<Kind>('nin');
+  const [value, setValue] = useState('');
+  const [error, setError] = useState('');
+  const t = useTokens();
   const queryClient = useQueryClient();
-  const generateAccountMutation = useGenerateReservedAccount();
+  const { mutateAsync, isPending } = useGenerateReservedAccount();
+  const id = IDS[kind];
+  const ready = value.length === 11;
 
-  const validateInput = (value: string, method: 'bvn' | 'nin') => {
-    if (!value.trim()) {
-      return `${method.toUpperCase()} is required`;
-    }
-    
-    if (method === 'bvn') {
-      if (value.length !== 11 || !/^\d+$/.test(value)) {
-        return 'BVN must be exactly 11 digits';
-      }
-    } else if (method === 'nin') {
-      if (value.length !== 11 || !/^\d+$/.test(value)) {
-        return 'NIN must be exactly 11 digits';
-      }
-    }
-    
-    return '';
-  };
+  const reset = () => { setKind('nin'); setValue(''); setError(''); };
 
-  const handleSubmit = async () => {
-    const validationError = validateInput(inputValue, selectedMethod);
-    if (validationError) {
-      setErrors(validationError);
+  const submit = async () => {
+    if (!ready || isPending) return;
+    setError('');
+    const result = await mutateAsync(kind === 'nin' ? { nin: value } : { bvn: value });
+    if (!result?.data) {
+      setError(result?.message || 'We couldn’t reach the server. Check your connection and try again.');
       return;
     }
-
-    const params = selectedMethod === 'bvn' ? { bvn: inputValue } : { nin: inputValue };
-    
-    try {
-      const result = await generateAccountMutation.mutateAsync(params);
-      
-      if (result.data) {
-        Toast.show({
-          type: 'success',
-          text1: 'Account Generated Successfully!',
-          text2: 'Your reserved account has been created successfully.'
-        });
-
-        if (result?.error) {
-            Toast.show({
-                type: 'error',
-                text1: 'Generation Failed',
-                text2: result?.message || 'Failed to generate account. Please try again.'
-            });
-            return;
-        }
-        
-        // Invalidate and refetch account data
-        queryClient.invalidateQueries({ queryKey: ['getAccount'] });
-        
-        onSuccess?.();
-        onClose();
-        resetForm();
-      } else {
-        Toast.show({
-          type: 'error',
-          text1: 'Generation Failed',
-          text2: (result)?.message || 'Failed to generate account. Please try again.'
-        });
-      }
-    } catch (error: any) {
-      Toast.show({
-        type: 'error',
-        text1: 'Error',
-        text2: error.message || 'An unexpected error occurred'
-      });
-    }
+    Toast.show({ type: 'success', text1: 'Your account number is ready' });
+    // Show it at once, then let the server copy replace it.
+    queryClient.setQueriesData({ queryKey: [QUERY_KEYS.getAccount] }, { data: result.data, error: null });
+    queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.getAccount] });
+    reset();
+    onSuccess?.();
+    // Inline, the host moves to the account view itself; `onClose` there means "go back".
+    if (!isInline) onClose();
   };
 
-  const resetForm = () => {
-    setInputValue('');
-    setErrors('');
-    setSelectedMethod('nin');
-  };
-
-  const handleClose = () => {
-    resetForm();
-    onClose();
-  };
-
-  // Form content that can be rendered inline or in a BottomSheet
-  const formContent = (
-    <View className="">
-      <Text className="text-muted-foreground text-center mb-6">
-        Generate a reserved account to fund your wallet when other options are not available.
-      </Text>
-
-      {/* Back button for inline mode */}
-      {isInline && (
-        <TouchableOpacity
-          onPress={handleClose}
-          className="flex-row items-center mb-4"
-        >
-          <Ionicons name="arrow-back" size={20} color={colors.foreground} />
-          <Text className="text-foreground font-medium ml-2">Back</Text>
-        </TouchableOpacity>
-      )}
-
-      {/* Method Selection */}
-      <Text className="text-foreground font-semibold mb-3">Choose Verification Method:</Text>
-      <View className="flex-row gap-3 mb-6">
-
-        <TouchableOpacity
-          onPress={() => setSelectedMethod('nin')}
-          className={`flex-1 p-4 rounded-xl  ${
-            selectedMethod === 'nin'
-              ? 'border-primary bg-primary/10'
-              : 'border-border bg-card'
-          }`}
-        >
-          <View className="flex-row items-center justify-center">
-            <Ionicons
-              name="person-outline"
-              size={20}
-              color={selectedMethod === 'nin' ? colors.primary : colors.mutedForeground}
-            />
-            <Text className={`ml-2 font-semibold ${
-              selectedMethod === 'nin' ? 'text-primary' : 'text-muted-foreground'
-            }`}>
-              NIN
-            </Text>
-          </View>
-          <Text className={`text-xs text-center mt-1 ${
-            selectedMethod === 'nin' ? 'text-primary' : 'text-muted-foreground'
-          }`}>
-            National Identity Number
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          onPress={() => setSelectedMethod('bvn')}
-          className={`flex-1 p-4 rounded-xl  ${
-            selectedMethod === 'bvn'
-              ? 'border-primary bg-primary/10'
-              : 'border-border bg-card'
-          }`}
-        >
-          <View className="flex-row items-center justify-center">
-            <Ionicons
-              name="card-outline"
-              size={20}
-              color={selectedMethod === 'bvn' ? colors.primary : colors.mutedForeground}
-            />
-            <Text className={`ml-2 font-semibold ${
-              selectedMethod === 'bvn' ? 'text-primary' : 'text-muted-foreground'
-            }`}>
-              BVN
-            </Text>
-          </View>
-          <Text className={`text-xs text-center mt-1 ${
-            selectedMethod === 'bvn' ? 'text-primary' : 'text-muted-foreground'
-          }`}>
-            Bank Verification Number
-          </Text>
-        </TouchableOpacity>
+  const form = (
+    <View style={{ gap: 14 }}>
+      <View style={{ flexDirection: 'row', backgroundColor: t.fill, borderRadius: 999, padding: 4 }}>
+        {(Object.keys(IDS) as Kind[]).map((k) => (
+          <Tap key={k} haptic="selection" disabled={isPending} wrapStyle={{ flex: 1 }}
+            onPress={() => { setKind(k); setValue(''); setError(''); }}
+            accessibilityRole="radio" accessibilityState={{ selected: kind === k }}
+            style={{ alignItems: 'center', paddingVertical: 10, borderRadius: 999, backgroundColor: kind === k ? (t.dark ? t.fillStrong : '#ffffff') : 'transparent' }}>
+            <Text style={{ color: kind === k ? t.text : t.muted, fontSize: 14, fontWeight: '600' }}>{IDS[k].label}</Text>
+          </Tap>
+        ))}
       </View>
 
-      {/* Input Field */}
-      <Text className="text-foreground font-semibold mb-2">
-        Enter your {selectedMethod.toUpperCase()}:
-      </Text>
-      <TextInput
-        value={inputValue}
-        onChangeText={(text) => {
-          setInputValue(text);
-          setErrors('');
-        }}
-        placeholder={`Enter your ${selectedMethod.toUpperCase()}`}
-        keyboardType="numeric"
-        maxLength={11}
-        className="  rounded-xl p-4 text-foreground bg-secondary mb-2"
-        placeholderTextColor={colors.mutedForeground}
-      />
-
-      {errors ? (
-        <Text className="text-destructive text-sm mb-4">{errors}</Text>
-      ) : null}
-
-      {/* Submit Button */}
-      <TouchableOpacity
-        onPress={handleSubmit}
-        disabled={generateAccountMutation.isPending}
-        className={`p-4 rounded-xl flex-row items-center justify-center ${
-          generateAccountMutation.isPending
-            ? 'bg-muted'
-            : 'bg-primary'
-        }`}
-        style={{
-          opacity: generateAccountMutation.isPending ? 0.7 : 1
-        }}
-      >
-        {generateAccountMutation.isPending ? (
-          <>
-            <ActivityIndicator size="small" color="#fff" style={{ marginRight: 8 }} />
-            <Text className="text-white font-semibold">Generating Account...</Text>
-          </>
-        ) : (
-          <>
-            <Ionicons name="add-circle-outline" size={20} color="#fff" style={{ marginRight: 8 }} />
-            <Text className="text-white font-semibold">Generate Account</Text>
-          </>
-        )}
-      </TouchableOpacity>
-
-      {/* Info Text */}
-      <View className="mt-4 p-3 bg-muted/30 rounded-lg">
-        <View className="flex-row items-start">
-          <Ionicons name="information-circle-outline" size={16} color={colors.muted} style={{ marginRight: 8, marginTop: 2 }} />
-          <Text className="text-muted-foreground text-xs flex-1">
-            Your {selectedMethod.toUpperCase()} will be used to verify your identity and generate a secure reserved account for funding your wallet.
-          </Text>
+      <View>
+        <TextInput
+          value={value} editable={!isPending} autoFocus
+          onChangeText={(v) => { setValue(v.replace(/\D/g, '').slice(0, 11)); setError(''); }}
+          placeholder={`11-digit ${id.label}`} placeholderTextColor={t.muted} selectionColor={t.primary}
+          keyboardType="number-pad" accessibilityLabel={`Your ${id.label}`}
+          style={{ height: 56, borderRadius: 18, paddingHorizontal: 16, backgroundColor: t.fill, color: t.text, fontSize: 18, fontVariant: ['tabular-nums'] }}
+        />
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12, marginTop: 8, paddingHorizontal: 4 }}>
+          {error ? (
+            <Text accessibilityRole="alert" style={{ flex: 1, color: t.colors.destructive, fontSize: 13 }}>{error}</Text>
+          ) : (
+            <Text style={{ flex: 1, color: t.muted, fontSize: 13 }}>
+              Don’t know it? Dial{' '}
+              <Text style={{ color: t.primary }} onPress={() => Linking.openURL(`tel:${encodeURIComponent(id.code)}`)}>{id.code}</Text>
+            </Text>
+          )}
+          <Text style={{ color: t.muted, fontSize: 13, fontVariant: ['tabular-nums'] }}>{value.length}/11</Text>
         </View>
       </View>
+
+      <Tap haptic="light" onPress={submit} disabled={!ready || isPending} accessibilityRole="button"
+        style={{ height: 52, borderRadius: 18, backgroundColor: t.primary, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' }}>
+        {isPending && <ActivityIndicator size="small" color={t.onPrimary} />}
+        <Text style={{ color: t.onPrimary, fontSize: 16, fontWeight: '600' }}>{isPending ? 'Creating your number…' : 'Create account number'}</Text>
+      </Tap>
+      <Text style={{ color: t.muted, fontSize: 12, textAlign: 'center' }}>Your {id.label} goes to our banking partner to confirm it’s you.</Text>
     </View>
   );
 
-  // If inline mode, render content directly without BottomSheet wrapper
-  if (isInline) {
-    if (!isVisible) return null;
-    return formContent;
-  }
+  if (isInline) return isVisible ? form : null;
 
-  // Standard mode with BottomSheet wrapper
   return (
-    <BottomSheet isVisible={isVisible} onClose={handleClose} title="Generate Reserved Account">
-      {formContent}
+    <BottomSheet isVisible={isVisible} onClose={() => { reset(); onClose(); }} title="Your account number">
+      {form}
     </BottomSheet>
   );
 };

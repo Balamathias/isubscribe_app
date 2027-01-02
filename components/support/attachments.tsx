@@ -7,6 +7,7 @@ import React, { useState } from 'react'
 import { Modal, Pressable, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import type { LocalFile } from './files'
+import { VoicePlayer } from './voice'
 
 /** Files inside a bubble: pictures open full screen, PDFs in the in-app browser. Cached by path, as links change. */
 export function Attachments({ files, color, onLongPress }: { files?: SupportAttachment[]; color: string; onLongPress?: () => void }) {
@@ -15,7 +16,9 @@ export function Attachments({ files, color, onLongPress }: { files?: SupportAtta
   if (!files?.length) return null
   return (
     <View style={{ gap: 6, marginBottom: 4 }}>
-      {files.map((a) => a.type.startsWith('image/') ? (
+      {files.map((a) => a.type.startsWith('audio/') ? (
+        <VoicePlayer key={a.path} url={a.url} name={a.name} color={color} />
+      ) : a.type.startsWith('image/') ? (
         <Pressable key={a.path} onPress={() => a.url && setOpen(a)} onLongPress={onLongPress} accessibilityRole="imagebutton" accessibilityLabel={`Open ${a.name}`}>
           <Image source={a.url ? { uri: a.url, cacheKey: a.path } : undefined} contentFit="cover" style={{ width: 210, height: 210, borderRadius: 16 }} />
         </Pressable>
@@ -45,7 +48,7 @@ export function PendingFiles({ files, onRemove, muted, fill }: { files: LocalFil
       {files.map((f, i) => (
         <View key={f.uri}>
           {f.type.startsWith('image/') ? <Image source={{ uri: f.uri }} contentFit="cover" style={{ width: 64, height: 64, borderRadius: 14 }} accessibilityLabel={f.name} />
-            : <View style={{ height: 64, maxWidth: 180, borderRadius: 14, backgroundColor: fill, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12 }}><Ionicons name="document-text-outline" size={18} color={muted} /><Text numberOfLines={1} style={{ color: muted, fontSize: 12, flexShrink: 1 }}>{f.name}</Text></View>}
+            : <View style={{ height: 64, maxWidth: 180, borderRadius: 14, backgroundColor: fill, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12 }}><Ionicons name={f.type.startsWith('audio/') ? 'mic-outline' : 'document-text-outline'} size={18} color={muted} /><Text numberOfLines={1} style={{ color: muted, fontSize: 12, flexShrink: 1 }}>{f.name}</Text></View>}
           <Pressable hitSlop={8} onPress={() => onRemove(i)} accessibilityRole="button" accessibilityLabel={`Remove ${f.name}`}
             style={{ position: 'absolute', top: -6, right: -6, width: 22, height: 22, borderRadius: 11, backgroundColor: '#1f2937', alignItems: 'center', justifyContent: 'center' }}>
             <Ionicons name="close" size={13} color="#fff" />

@@ -59,7 +59,11 @@ export const toAppHref = (href: string): string | null => {
 
 
 // ---- support requests (a person on the team replies here) -------------------------------------------------------------
-export interface SupportMessage { id: string; from: 'you' | 'support' | 'krona' | 'system'; body: string; created_at: string }
+export interface SupportAttachment { path: string; name: string; type: string; size: number; url?: string | null }
+export interface SupportMessage {
+  id: string; from: 'you' | 'support' | 'krona' | 'system'; body: string; created_at: string
+  status?: 'sending' | 'sent' | 'delivered' | 'read'; reply_to?: string; customer_reaction?: string; staff_reaction?: string; attachments?: SupportAttachment[]
+}
 export interface SupportTicket { id: string; number: number; subject: string; status: 'open' | 'pending' | 'resolved' | 'closed' | string; whatsapp_url?: string | null; messages: SupportMessage[] }
 
 /** "Talk to a person". One request per conversation while it is open: the server adds to it instead of opening another. */
@@ -72,7 +76,21 @@ export const getSupportTicket = async (id: string): Promise<Result<SupportTicket
   try { return (await microservice.get(`/mobile/support/tickets/${pid}/`)).data } catch (e) { return fail(e) }
 }
 
-export const replySupportTicket = async (id: string, body: string): Promise<Result<SupportTicket>> => {
+export const replySupportTicket = async (id: string, body: string, replyTo?: string, files: { uri: string; name: string; type: string }[] = []): Promise<Result<SupportTicket>> => {
   const pid = pathId(id); if (!pid) return badId()
-  try { return (await microservice.post(`/mobile/support/tickets/${pid}/reply/`, { body })).data } catch (e) { return fail(e) }
+  let payload: FormData | { body: string; reply_to?: string } = { body, reply_to: replyTo }
+  if (files.length) {
+    payload = new FormData()
+    payload.append('body', body)
+    if (replyTo) payload.append('reply_to', replyTo)
+    for (const f of files) payload.append('files', { uri: f.uri, name: f.name, type: f.type } as any)
+  }
+  try {
+    return (await microservice.post(`/mobile/support/tickets/${pid}/reply/`, payload, files.length ? { headers: { 'Content-Type': 'multipart/form-data' }, timeout: 60_000 } : undefined)).data
+  } catch (e) { return fail(e) }
+}
+
+export const reactSupportMessage = async (id: string, messageId: string, emoji: string): Promise<Result<SupportTicket>> => {
+  const pid = pathId(id), mid = pathId(messageId); if (!pid || !mid) return badId()
+  try { return (await microservice.post(`/mobile/support/tickets/${pid}/messages/${mid}/reaction/`, { emoji })).data } catch (e) { return fail(e) }
 }

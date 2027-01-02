@@ -2,6 +2,7 @@ import { Attachments, PendingFiles } from '@/components/support/attachments'
 import { FILE_ONLY_TEXT, MAX_FILES, pickPdf, pickPictures, type LocalFile } from '@/components/support/files'
 import { MessageRow } from '@/components/support/message-row'
 import { Quote } from '@/components/support/quote'
+import { RecordingBar, useVoice } from '@/components/support/voice'
 import { FloatingComposer } from '@/components/ui/floating-composer'
 import { GlassSurface } from '@/components/ui/glass-surface'
 import { WhatsAppButton } from '@/components/ui/whatsapp-button'
@@ -102,9 +103,9 @@ export default function SupportThread() {
     if (messages.length) setTimeout(() => list.current?.scrollToEnd({ animated: true }), 80)
   }, [messages.length, typing]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const send = async () => {
-    const body = text.trim()
-    const sent = files, quoted = quoting
+  const send = async (voiceNote?: LocalFile) => {
+    const body = voiceNote ? '' : text.trim()
+    const sent = voiceNote ? [voiceNote] : files, quoted = quoting
     if ((!body && !sent.length) || sending || closed) return
     setSending(true); setText(''); setFiles([]); setQuoting(null)
     qc.setQueryData(['support-ticket', id], (old: any) => old ? { ...old, messages: [...old.messages, { id: `tmp-${Date.now()}`, from: 'you', body: body || FILE_ONLY_TEXT, reply_to: quoted?.id, status: 'sending', created_at: new Date().toISOString() }] } : old)
@@ -113,6 +114,14 @@ export default function SupportThread() {
     if (r.data) qc.setQueryData(['support-ticket', id], r.data)
     else { Toast.show({ type: 'error', text1: 'Message not sent', text2: r.error?.message }); setText(body); setFiles(sent); setQuoting(quoted); refresh() }
   }
+
+  const voice = useVoice({
+    onSend: (file) => { void send(file) },
+    onKeep: (file) => { setFiles((f) => [...f, file].slice(0, MAX_FILES)); Toast.show({ type: 'info', text1: 'Voice note ready', text2: 'Press send when you are.' }) },
+    onError: (message) => Toast.show({ type: 'error', text1: message }),
+  })
+  const cancelVoice = voice.cancel
+  useEffect(() => { if (closed) cancelVoice() }, [closed, cancelVoice])       // the recording bar is gone: stop listening
 
   const st = STATUS[ticket?.status ?? 'open'] ?? STATUS.open
 
@@ -178,6 +187,7 @@ export default function SupportThread() {
                     <PendingFiles files={files} onRemove={(i) => setFiles((f) => f.filter((_, n) => n !== i))} muted={t.muted} fill={t.fill} />
                   </View>
                 )}
+                {voice.recording ? <RecordingBar seconds={voice.seconds} onCancel={voice.cancel} onSend={voice.send} color={t.text} primary={t.primary} /> : (
                 <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 6 }}>
                   <Tap haptic="light" disabled={closed || sending} onPress={attach} accessibilityRole="button" accessibilityLabel="Attach a screenshot or PDF"
                     style={{ width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' }}>
@@ -187,11 +197,19 @@ export default function SupportThread() {
                     ref={input} value={text} onChangeText={(v) => { setText(v); sendTyping() }} editable={!closed} multiline maxLength={4000} placeholder={closed ? 'This request is closed' : 'Reply to the team'} placeholderTextColor={t.muted}
                     accessibilityLabel="Reply" style={{ flex: 1, color: t.text, fontSize: 16, maxHeight: 120, paddingTop: Platform.OS === 'ios' ? 9 : 6, paddingBottom: Platform.OS === 'ios' ? 9 : 6 }}
                   />
-                  <Tap haptic="light" disabled={(!text.trim() && !files.length) || sending || closed} onPress={send} accessibilityRole="button" accessibilityLabel="Send"
+                  {!text.trim() && !files.length && !sending && !closed ? (
+                  <Tap haptic="light" onPress={voice.start} accessibilityRole="button" accessibilityLabel="Record a voice note"
+                    style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: t.primary, alignItems: 'center', justifyContent: 'center' }}>
+                    <Ionicons name="mic" size={19} color="#fff" />
+                  </Tap>
+                  ) : (
+                  <Tap haptic="light" disabled={(!text.trim() && !files.length) || sending || closed} onPress={() => send()} accessibilityRole="button" accessibilityLabel="Send"
                     style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: (text.trim() || files.length) && !sending && !closed ? t.primary : t.muted + '55', alignItems: 'center', justifyContent: 'center' }}>
                     {sending ? <ActivityIndicator color="#fff" size="small" /> : <Ionicons name="arrow-up" size={18} color="#fff" />}
                   </Tap>
+                  )}
                 </View>
+                )}
               </GlassSurface>
             </View>
           </FloatingComposer>

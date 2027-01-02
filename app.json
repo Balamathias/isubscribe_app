@@ -72,7 +72,7 @@
         {
           "photosPermission": "Allow $(PRODUCT_NAME) to attach the screenshots you choose to a support request.",
           "cameraPermission": false,
-          "microphonePermission": false
+          "microphonePermission": "Allow $(PRODUCT_NAME) to record the voice notes you send to support."
         }
       ],
       [
@@ -87,8 +87,8 @@
       [
         "expo-audio",
         {
-          "microphonePermission": false,
-          "recordAudioAndroid": false,
+          "microphonePermission": "Allow $(PRODUCT_NAME) to record the voice notes you send to support.",
+          "recordAudioAndroid": true,
           "enableBackgroundPlayback": false,
           "enableBackgroundRecording": false
         }
